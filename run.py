@@ -61,12 +61,12 @@ classic_euclidean = ClassicClusteringEuclideanAlgorithm(
 
 cluster_object_dict = {
     hash_10.__str__(): hash_10,
-    hash_100.__str__(): hash_100,
-    hash_gauss_10.__str__(): hash_gauss_10,
-    hash_gauss_100.__str__(): hash_gauss_100,
-    hash_1.__str__(): hash_1,
-    classic.__str__(): classic,
-    classic_euclidean.__str__(): classic_euclidean,
+    # hash_100.__str__(): hash_100,
+    # hash_gauss_10.__str__(): hash_gauss_10,
+    # hash_gauss_100.__str__(): hash_gauss_100,
+    # hash_1.__str__(): hash_1,
+    # classic.__str__(): classic,
+    # classic_euclidean.__str__(): classic_euclidean,
 }
 
 
