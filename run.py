@@ -15,7 +15,11 @@ from readysetgo.structure_clustering.global_descriptors.atomic_distances_descrip
     AtomicDistancesDescriptor,
 )
 from water_rattle import WaterRattleBenchmark
+from lj38 import LJ38Benchmark
 from plotting import plot_water_rattle
+
+from ase.calculators.emt import EMT
+from ase.calculators.lj import LennardJones
 
 hash_10 = HashingClusteringAlgorithm(
     tolerance=0.01,
@@ -70,18 +74,37 @@ cluster_object_dict = {
 }
 
 
-water_rattle_object = WaterRattleBenchmark(
+# water_rattle_object = WaterRattleBenchmark(
+#     cluster_object_dict=cluster_object_dict,
+#     global_descriptor=AtomicDistancesDescriptor(),
+#     number_of_md=4,
+#     use_default_values=False,
+#     input_data_dir=Path("water_rattle_data"),
+#     default_ct_dict={},
+#     calculator=EMT(),
+# )
+
+# water_rattle_df = water_rattle_object.run_benchmark(
+#     cluster_tuning_file_path=Path(
+#         "water_rattle_tuning_structures/H2O_rattle_99_4MD.extxyz"
+#     ),
+#     input_rattle_file=Path("water_rattle_data/H2O_rattle_99.extxyz"),
+#     read_csv=False,
+# )
+# plot_water_rattle(water_rattle_df)
+
+lj38_object = LJ38Benchmark(
     cluster_object_dict=cluster_object_dict,
     global_descriptor=AtomicDistancesDescriptor(),
     number_of_md=4,
     use_default_values=False,
-    input_data_dir=Path("water_rattle_data"),
+    input_data_dir=Path("lj38_data"),
     default_ct_dict={},
+    calculator=LennardJones(),
 )
 
-water_rattle_df = water_rattle_object.run_benchmark(
-    cluster_tuning_file_path=Path("water_rattle_tuning_structures/H2O_rattle_99_4MD.extxyz"),
-    input_rattle_file=Path("water_rattle_data/H2O_rattle_99.extxyz"),
-    read_csv=False,
+lj38_df = lj38_object.run_benchmark(
+    cluster_tuning_file_path=Path("lj38_tuning_structures"),
+    input_rattle_file=Path("all_lj38.xyz"),
+    # read_csv=False,
 )
-plot_water_rattle(water_rattle_df)

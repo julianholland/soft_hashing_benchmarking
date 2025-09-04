@@ -7,7 +7,7 @@ class LJ38Benchmark(Benchmark):
 
     def run_benchmark(self,
                       cluster_tuning_file_path: Path = Path('.'),
-                      input_rattle_file: Path = Path("lj38/all_lj38.xyz"),
+                      input_rattle_file: Path = Path("all_lj38.xyz"),
                     # read_csv: bool = True,
                     # csv_name: str = "water_rattle_benchmark_results.csv",
                     ):
