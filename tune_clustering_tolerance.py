@@ -113,6 +113,7 @@ def tune_ct(
                 " " * 50,
                 end="\r",
             )
+        print('Final tolerance:', np.round(cluster_object.tolerance, decimals=6), 'detected unique structures:', unique_structures, 'target:', target)
         return cluster_object.tolerance
 
     max_tol = calculate_upper_limit_ct(atoms_list, 0.0001)

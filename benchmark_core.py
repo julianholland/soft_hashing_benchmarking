@@ -1,0 +1,140 @@
+import glob
+from ase.io import read, write
+from matplotlib import use
+from tqdm import tqdm
+from pathlib import Path
+from utils import run_clustering_on_atoms_list
+from tune_clustering_tolerance import tune_ct, generate_tuning_data
+from ase.calculators.emt import EMT
+from readysetgo.structure_clustering.global_descriptors.core import (
+    GlobalDescriptor,
+)
+from readysetgo.structure_clustering.clustering_algorithms.core import (
+    ClusteringAlgorithm,
+)
+
+import numpy as np
+import pandas as pd
+from abc import ABC, abstractmethod
+from ase import Atoms
+from ase.calculators.calculator import BaseCalculator
+
+
+class Benchmark(ABC):
+    def __init__(
+        self,
+        cluster_object_dict: "dict[str, ClusteringAlgorithm]",
+        global_descriptor: GlobalDescriptor,
+        number_of_md: int,
+        use_default_values: bool,
+        input_data_dir: Path,
+        default_ct_dict: dict = {},
+        calculator: BaseCalculator = EMT(),
+    ):
+        self.cluster_object_dict = cluster_object_dict
+        self.global_descriptor = global_descriptor
+        self.number_of_md = number_of_md
+        self.use_default_values = use_default_values
+        self.input_data_dir = input_data_dir
+        self.default_ct_dict = default_ct_dict
+        self.calculator = calculator
+
+    def read_input_data(self) -> "list[list[Atoms]]":
+        """
+        Read input data from the specified directory and return a list of lists of Atoms objects.
+        Each inner list corresponds to a file and contains Atoms objects read from that file.
+
+        Returns:
+            list[list[Atoms]]: A list of lists of Atoms objects.
+        """
+        new_atoms_lol = []
+        file_list = [str(p) for p in list(Path.glob(self.input_data_dir, "*xyz"))]
+        file_list.sort()
+        print("reading benchmark input data...")
+        for file in tqdm((file_list), disable=False):
+            atoms_list = read(file, ":")
+            atoms_list = [
+                atoms for atoms in atoms_list if isinstance(atoms, Atoms)
+            ]  # filter Atom objects
+            self.global_descriptor.set_attribute("structure", atoms_list[0])
+            max_distance = self.global_descriptor.get_max_possible_distance()
+            new_atoms_list = []
+            i = 0
+            for atoms in atoms_list:
+                new_atoms = atoms.copy()
+                self.global_descriptor.set_attribute("structure", new_atoms)
+                new_atoms.info["global_descriptor"] = (
+                    self.global_descriptor.make_char_vec(max_distance)
+                )
+                new_atoms.info["id"] = i
+                i += 1
+                new_atoms_list.append(new_atoms)
+            new_atoms_lol.append(new_atoms_list)
+        return new_atoms_lol
+
+    def get_all_cts(self, tunining_atoms_list) -> "dict[str, float]":
+        """
+        Get all clustering tolerances for the specified atoms list.
+        If use_default_values is True, return the default_ct_dict.
+        Otherwise, tune the clustering tolerances for each clustering algorithm
+        in the cluster_object_dict and return a dictionary of clustering tolerances.
+        Args:
+            tunining_atoms_list (list[list[Atoms]]): A list of lists of Atoms objects
+                to be used for tuning the clustering tolerances.
+        Returns:
+            dict[str, float]: A dictionary of clustering tolerances for each clustering algorithm.
+        """
+        print("Tuning clustering tolerances...")
+        if self.use_default_values:
+            cluster_tol_dict = self.default_ct_dict
+        else:
+            cluster_tol_dict = {}
+
+        cts_to_calculate = [
+            name
+            for name in self.cluster_object_dict.keys()
+            if name not in self.default_ct_dict
+        ]
+
+        for name in cts_to_calculate:
+            print(f"Tuning {name}...")
+            cluster_object = self.cluster_object_dict[name]
+            clustering_tolerance = tune_ct(
+                cluster_object=cluster_object,
+                atoms_list=tunining_atoms_list,
+                target=len(tunining_atoms_list) / (self.number_of_md + 1),
+            )
+            cluster_tol_dict[name] = clustering_tolerance
+        
+        print("Final clustering tolerances:", cluster_tol_dict)
+        
+
+        return cluster_tol_dict
+
+    def unique_structures_from_list_of_atom_lists(
+        self, new_atoms_lol: "list[list[Atoms]]", cluster_object: ClusteringAlgorithm
+    ) -> "list[int]":
+        """
+        Run a single clustering algorithm on the provided atoms list of lists.
+        Args:
+            new_atoms_lol (list[list[Atoms]]): A list of lists of Atoms objects to be clustered.
+            cluster_object (ClusteringAlgorithm): The clustering algorithm to be used.
+        Returns:
+            list[int]: A list of integers representing the number of unique structures
+                identified in each inner list of Atoms objects.
+        """
+        unique_structure_num_list = []
+        print(f"running {cluster_object.__str__()} clustering...")
+        for atoms_list in tqdm(new_atoms_lol):
+            cluster_object.set_attribute("atoms_list", atoms_list)
+            unique_structures = run_clustering_on_atoms_list(atoms_list, cluster_object)
+            unique_structure_num_list.append(unique_structures)
+
+        return unique_structure_num_list
+
+    @abstractmethod
+    def run_benchmark(
+        self,
+    ) -> pd.DataFrame:
+        NotImplementedError("Subclasses must implement this method")
+        pass
