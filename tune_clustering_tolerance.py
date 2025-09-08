@@ -83,7 +83,7 @@ def generate_tuning_data(
     if save_opt:
         Path(output_dirname).mkdir(exist_ok=True)
         write(
-            Path(output_dirname, f"{Path(input_filename).stem}_{number_of_md}MD.extxyz"),
+            Path(output_dirname, f"{Path(input_filename).stem}_rattled.xyz"),
             post_opt_structures,
         )
 

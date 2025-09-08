@@ -5,7 +5,6 @@ import numpy as np
 import pandas as pd
 from benchmark_core import Benchmark
 
-
 class WaterRattleBenchmark(Benchmark):
     """
     A class to benchmark clustering algorithms using the water rattle dataset.
@@ -49,29 +48,23 @@ class WaterRattleBenchmark(Benchmark):
         cluster_tol_dict = self.get_all_cts(
             water_rattle_tune,
         )
-
-        if read_csv and Path.exists(Path(csv_name)):
-            df = pd.read_csv(csv_name, index_col=0)
-        else:
-            data_array = np.zeros((100, len(self.cluster_object_dict)))
-            water_rattle_data_lol = self.read_input_data()
-            for i, cluster_object in enumerate(self.cluster_object_dict.values()):
-                print(cluster_object.__str__())
-                cluster_object.set_attribute(
-                    "tolerance", cluster_tol_dict[cluster_object.__str__()]
-                )
-                unique_structure_num_list = self.unique_structures_from_list_of_atom_lists(
-                    water_rattle_data_lol, cluster_object
-                )
-                data_array[:, i] = unique_structure_num_list
-            print(data_array)
-        if Path.exists(Path("water_rattle_benchmark_results.csv")):
-            df = pd.read_csv("water_rattle_benchmark_results.csv", index_col=0)
-            for i, col in enumerate(self.cluster_object_dict.keys()):
-                df[col] = data_array[:, i]
-        else:
-            df = pd.DataFrame(
-                data_array, columns=[name for name in self.cluster_object_dict.keys()]
+        
+        cluster_water_rattle_dict = {}
+        water_rattle_data_lol = self.read_input_data()
+        for i, cluster_object in enumerate(self.cluster_object_dict.values()):
+            print(cluster_object.__str__())
+            cluster_object.set_attribute(
+                "tolerance", cluster_tol_dict[cluster_object.__str__()]
             )
-        df.to_csv("water_rattle_benchmark_results.csv", index=True)
+            unique_structure_num_list = self.unique_structures_from_list_of_atom_lists(
+                water_rattle_data_lol, cluster_object
+            )
+            cluster_water_rattle_dict[cluster_object.__str__()] = unique_structure_num_list
+
+        df=self.add_data_to_df(
+            csv_name, 
+            cluster_water_rattle_dict,
+        )
+
+        df.to_csv(csv_name, index=True)
         return df

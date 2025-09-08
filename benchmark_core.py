@@ -112,7 +112,7 @@ class Benchmark(ABC):
         return cluster_tol_dict
 
     def unique_structures_from_list_of_atom_lists(
-        self, new_atoms_lol: "list[list[Atoms]]", cluster_object: ClusteringAlgorithm
+        self, new_atoms_lol: "list[list[Atoms]]", cluster_object: ClusteringAlgorithm, verbose: int =1
     ) -> "list[int]":
         """
         Run a single clustering algorithm on the provided atoms list of lists.
@@ -124,13 +124,29 @@ class Benchmark(ABC):
                 identified in each inner list of Atoms objects.
         """
         unique_structure_num_list = []
-        print(f"running {cluster_object.__str__()} clustering...")
-        for atoms_list in tqdm(new_atoms_lol):
+        if verbose > 0:
+            print(f"running {cluster_object.__str__()} clustering...")
+        for atoms_list in tqdm(new_atoms_lol, disable=verbose==0):
             cluster_object.set_attribute("atoms_list", atoms_list)
             unique_structures = run_clustering_on_atoms_list(atoms_list, cluster_object)
             unique_structure_num_list.append(unique_structures)
 
         return unique_structure_num_list
+
+    def add_data_to_df(self, filename, data_dict, index_col=[], index_col_name='y'):
+        if Path.exists(Path(filename)):
+            df = pd.read_csv(filename, index_col=0)
+            for col in self.cluster_object_dict.keys():
+                df[col] = data_dict[col]
+        else:
+            df = pd.DataFrame(
+                data_dict
+            )
+        if len(index_col) == len(df):
+            df.insert(0, index_col_name, index_col)
+            df.set_index(index_col_name, inplace=True)
+
+        return df
 
     @abstractmethod
     def run_benchmark(
