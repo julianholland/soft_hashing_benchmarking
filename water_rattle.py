@@ -4,6 +4,7 @@ from tune_clustering_tolerance import generate_tuning_data
 import numpy as np
 import pandas as pd
 from benchmark_core import Benchmark
+from matplotlib import pyplot as plt
 
 class WaterRattleBenchmark(Benchmark):
     """
@@ -27,23 +28,24 @@ class WaterRattleBenchmark(Benchmark):
         read_csv: bool = True,
         csv_name: str = "water_rattle_benchmark_results.csv",
     ):
-        # generate tuning data if not already present
-        output_dirname = str(Path(cluster_tuning_file_path.parent, "water_rattle_tuning_structures"))
         
         if not Path.exists(cluster_tuning_file_path):
             print("Generating tuning data...")
             water_rattle_tune = generate_tuning_data(
                 global_descriptor_object=self.global_descriptor,
                 calculator=self.calculator,
-                input_filename=input_rattle_file,
-                output_dirname=output_dirname,
+                atoms_list=read(input_rattle_file,":"),
+                output_file_path=Path(
+                    self.results_dir, cluster_tuning_file_path.name
+                ),
                 save_opt=True,
-                number_of_md=self.number_of_md,
+                number_of_rattled_strucs=self.number_of_rattled_strucs,
+                rattle_type="md",
             )
 
         else:
             water_rattle_tune = read(cluster_tuning_file_path, ":")
-
+ 
         # tune clustering tolerances
         cluster_tol_dict = self.get_all_cts(
             water_rattle_tune,
@@ -68,3 +70,14 @@ class WaterRattleBenchmark(Benchmark):
 
         df.to_csv(csv_name, index=True)
         return df
+
+    def plot_results(self, data: pd.DataFrame):
+        plt.figure(figsize=(10, 6))
+        for col in data.columns:
+            plt.plot(data.index, data[col], label=col)
+        plt.xlabel("Rattle Size")
+        plt.ylabel("Unique Structures")
+        plt.title("Water Rattle Benchmark Results")
+        plt.legend()
+        plt.savefig("water_rattle_benchmark_results.png")
+        plt.show()
