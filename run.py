@@ -31,16 +31,16 @@ alg_list = [
     # 'hash_rand_1000',
     # 'hash_gauss_10',
     # 'hash_gauss_25',
-    # 'hash_gauss_100',
+    'hash_gauss_100',
     # 'hash_gauss_250',
     # 'hash_gauss_1000', 
-    'hash_gauss_2500', 
+    # 'hash_gauss_2500', 
 ]
 cluster_object_dict = set_up_clustering_algorithms(AR=0.5, algorithms=alg_list)
 print(cluster_object_dict.keys())
 benchmarks_to_run = [
-    "lj38",
-    #  "saddlepoint",
+    # "lj38",
+     "saddlepoint",
     #  "water_rattle"
 ]
 
@@ -69,7 +69,7 @@ if "lj38" in benchmarks_to_run:
     lj38_object = LJ38Benchmark(
         cluster_object_dict=cluster_object_dict,
         global_descriptor=AtomicDistancesDescriptor(),
-        number_of_rattled_strucs=19,
+        number_of_rattled_strucs=4,
         use_default_values=False,
         input_data_dir=Path("lj38_data"),
         results_dir=Path("lj38_results"),
@@ -80,7 +80,7 @@ if "lj38" in benchmarks_to_run:
 
     lj38_df = lj38_object.run_benchmark(
         rattled_lj38_file_path=Path(
-            lj38_object.results_dir, "md300_20_all_lj38.xyz"
+            lj38_object.results_dir, "md300_5_all_lj38.xyz"
         ),
         input_data_file_path=Path(lj38_object.input_data_dir, "all_lj38.xyz"),
         range_min_max=True,

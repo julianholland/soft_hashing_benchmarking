@@ -1,9 +1,6 @@
-import glob
 from ase.io import read, write
-from matplotlib import use
 from tqdm import tqdm
 from pathlib import Path
-from tune_clustering_tolerance import tune_ct, generate_tuning_data
 from ase.calculators.emt import EMT
 from readysetgo.structure_clustering.global_descriptors.core import (
     GlobalDescriptor,
@@ -78,7 +75,107 @@ class Benchmark(ABC):
             new_atoms_lol.append(new_atoms_list)
         return new_atoms_lol
 
-    def get_all_cts(self, tunining_atoms_list) -> "dict[str, float]":
+    def target_structure_binary_search(
+        self,
+        cluster_object: ClusteringAlgorithm,
+        atoms_list: "list[Atoms]",
+        steps: int = 20,
+        target_structures: int = 100,
+        start_min: float = 0.0,
+        start_max: float = 5.0,
+        unique_condition: str = "ar",
+        verbose: int = 0,
+        target_upper: bool = True,
+    ):
+        """
+        Perform a binary search to find the optimal tolerance for the clustering algorithm
+        that results in a number of unique structures close to the target number.
+        """
+        cluster_object.set_attribute("atoms_list", atoms_list)
+        # print('atoms_list:', len(atoms_list))
+        tolerance = start_max / 2
+        best_min = start_min
+        best_max = start_max
+        exact_list = []
+        all_diff_dict = {}
+        for _ in range(steps):
+            cluster_object.set_attribute("tolerance", tolerance)
+            unique_structures = self.unique_structures_from_list_of_atom_lists(
+                [atoms_list],
+                cluster_object,
+                unique_condition=unique_condition,
+                verbose=0,
+            )[0]
+            all_diff_dict[tolerance] = np.abs(unique_structures - target_structures)
+            # more tolerance means less unique structures
+            if (
+                unique_structures < target_structures
+            ):  # if unique structures is less than target we need to decrease tolerance
+                # decrease tolerance by moving max down
+                if verbose > 1:
+                    print(
+                        f"{unique_structures} found for tolerance: {tolerance}. Decreasing tolerance"
+                    )
+                best_max = tolerance
+            elif (
+                unique_structures > target_structures
+            ):  # if unique structures is more than target we need to increase tolerance
+                # increase tolerance by moving min up
+                if verbose > 1:
+                    print(
+                        f"{unique_structures} found for tolerance: {tolerance}. Increasing tolerance"
+                    )
+                best_min = tolerance
+            else:  # we found the exact number of unique structures save and continue searching
+                exact_list.append(tolerance)
+                if (
+                    target_structures == 1 
+                ) or target_upper:  # if target is 1 lower the tolerance until we find more than 1
+                    if verbose > 1:
+                        print(
+                            f"{unique_structures} found for tolerance: {tolerance}. Decreasing tolerance"
+                        )
+                    best_max = tolerance
+                elif target_structures == len(
+                    atoms_list
+                ) or not target_upper:  # if target is max increase tolerance until we find less than max
+                    if verbose > 1:
+                        print(
+                            f"{unique_structures} found for tolerance: {tolerance}. Increasing tolerance"
+                        )
+                    best_min = tolerance
+                else:  # target structures is not one or the total length default to reducing the tolerance further
+                    if verbose > 1:
+                        print(
+                            f"{unique_structures} found for tolerance: {tolerance}. Decreasing tolerance"
+                        )
+
+                        best_max = tolerance
+            if verbose > 0:
+                print(
+                    f"Current tolerance: {tolerance}, unique structures: {unique_structures}, target: {target_structures}. iter {_}/{steps}", end="\r"
+                )
+            tolerance = (best_min + best_max) / 2
+        # print('exact_list', exact_list)
+        if len(exact_list) > 0:
+            if target_upper:
+                tolerance = max(exact_list)
+            else:
+                tolerance = min(exact_list)
+            
+        else:
+            tolerance = [
+                tol
+                for tol, diff in all_diff_dict.items()
+                if diff == min(all_diff_dict.values())
+            ][0]
+        if verbose > 0:
+            print(
+                f"Final tolerance: {tolerance} with a difference of {all_diff_dict[tolerance]} from target structures ({target_structures}) found"
+            )
+        return tolerance
+
+    def get_all_cts(self, tuning_atoms_list, bin_search_steps=20, unique_condition="ar", verbose=0) -> "dict[str, float]":
         """
         Get all clustering tolerances for the specified atoms list.
         If use_default_values is True, return the default_ct_dict.
@@ -90,7 +187,8 @@ class Benchmark(ABC):
         Returns:
             dict[str, float]: A dictionary of clustering tolerances for each clustering algorithm.
         """
-        print("Tuning clustering tolerances...")
+        if verbose > 0:
+            print("Tuning clustering tolerances...")
         if self.use_default_values:
             cluster_tol_dict = self.default_ct_dict
         else:
@@ -103,16 +201,29 @@ class Benchmark(ABC):
         ]
 
         for name in cts_to_calculate:
-            print(f"Tuning {name}...")
+            if verbose > 0:
+                print(f"Tuning {name}...")
             cluster_object = self.cluster_object_dict[name]
-            clustering_tolerance = tune_ct(
+            clustering_tolerance = self.target_structure_binary_search(
+                steps=bin_search_steps,
                 cluster_object=cluster_object,
-                atoms_list=tunining_atoms_list,
-                target=len(tunining_atoms_list) / (self.number_of_rattled_strucs + 1),
+                atoms_list=tuning_atoms_list,
+                target_structures=int(
+                    len(tuning_atoms_list) / (self.number_of_rattled_strucs + 1)
+                ),
+                unique_condition=unique_condition,
+                verbose=verbose,
+                target_upper=False,
             )
+            # clustering_tolerance = tune_ct(
+            #     cluster_object=cluster_object,
+            #     atoms_list=tunining_atoms_list,
+            #     target=len(tunining_atoms_list) / (self.number_of_rattled_strucs + 1),
+            # )
             cluster_tol_dict[name] = clustering_tolerance
-
-        print("Final clustering tolerances:", cluster_tol_dict)
+        
+        if verbose > 0:
+            print("Final clustering tolerances:", cluster_tol_dict)
 
         return cluster_tol_dict
 
@@ -120,24 +231,37 @@ class Benchmark(ABC):
         self,
         atoms_list: "list[Atoms]",
         cluster_object: ClusteringAlgorithm,
-        vote: bool = False,
+        unique_condition: str = "ar",
+        verbose: int = 0,
     ) -> "Union[float, int]":
-    
         if isinstance(cluster_object, HashingClusteringAlgorithm):
             cluster_object.set_attribute("atoms_list", [])
-            hash_dict=cluster_object.create_hashing_dict()
+            hash_dict = cluster_object.create_hashing_dict()
             ar_structures = 0
             vote_structures = 0
+            mu_structures = 0
 
             for atoms in atoms_list:
-                unique_structure, uniqueness_vote, hash_dict= cluster_object.add_new_atoms(atoms, hash_dict)
+                unique_structure, uniqueness_vote_array, hash_dict = (
+                    cluster_object.add_new_atoms(atoms, hash_dict)
+                )
                 ar_structures += int(unique_structure)
-                vote_structures += uniqueness_vote
+                vote_structures += np.max(uniqueness_vote_array)
+                # mu_structures += 1-(np.log(np.max(uniqueness_vote_array)+(1/len(hash_dict)))/-np.log(len(hash_dict)))
+                mu= np.log((len(hash_dict) * np.max(uniqueness_vote_array)) + 1) / np.log(len(hash_dict) + 1)
 
-            if vote:
+                mu_structures += mu
+               
+                if verbose > 0:
+                    print(
+                        f"Structure ID {atoms.info['id']} uniqueness vote array: {uniqueness_vote_array}, membership score: {mu}"
+                    )
+            if unique_condition == "vote":
                 new_structures = vote_structures
-            else:
+            elif unique_condition == "ar":
                 new_structures = ar_structures
+            elif unique_condition == "membership_score":
+                new_structures = mu_structures
 
         else:
             cluster_object.set_attribute("atoms_list", atoms_list)
@@ -146,14 +270,18 @@ class Benchmark(ABC):
             group_dict = cluster_object.group()
             new_structures = len(group_dict)
 
+        if verbose:
+            print(
+                f"Found {new_structures} unique structures using {cluster_object.__str__()}"
+            )
         return new_structures
 
     def unique_structures_from_list_of_atom_lists(
         self,
         new_atoms_lol: "list[list[Atoms]]",
         cluster_object: ClusteringAlgorithm,
-        vote: bool = False,
-        verbose: int = 1,
+        unique_condition: str = "ar",
+        verbose: int = 0,
     ) -> "list[int]":
         """
         Run a single clustering algorithm on the provided atoms list of lists.
@@ -171,14 +299,19 @@ class Benchmark(ABC):
             print(f"running {cluster_object.__str__()} clustering...")
         for atoms_list in tqdm(new_atoms_lol, disable=verbose == 0):
             cluster_object.set_attribute("atoms_list", atoms_list)
-            unique_structures = self.run_clustering_on_atoms_list(atoms_list, cluster_object, vote)
+            unique_structures = self.run_clustering_on_atoms_list(
+                atoms_list, cluster_object, unique_condition, verbose=verbose
+            )
             unique_structure_num_list.append(unique_structures)
 
         return unique_structure_num_list
 
-    def add_data_to_df(self, filename, data_dict, index_col=[], index_col_name="y"):
-        if Path.exists(Path(filename)):
-            print(f"adding data to existing {filename}")
+    def add_data_to_df(
+        self, filename, data_dict, index_col=[], index_col_name="y", reset=False, verbose=0
+    ):
+        if Path.exists(Path(filename)) and not reset:
+            if verbose > 0:
+                print(f"adding data to existing {filename}")
             df = pd.read_csv(filename, index_col=0)
             for col in data_dict.keys():
                 df[col] = data_dict[col]

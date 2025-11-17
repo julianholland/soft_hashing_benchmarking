@@ -3,7 +3,7 @@ from numpy.random import f, normal
 from readysetgo.structure_clustering.clustering_algorithms import HashingClusteringAlgorithm
 from benchmark_core import Benchmark
 from tune_clustering_tolerance import generate_tuning_data, tune_ct
-from utils import target_structure_binary_search, quick_plot_from_csv
+from utils import quick_plot_from_csv
 from pathlib import Path
 from ase.io import read
 from ase import Atoms
@@ -54,17 +54,15 @@ class LJ38Benchmark(Benchmark):
             cluster_object.set_attribute("atoms_list", lj38_rattled_atoms_list)
 
             if range_min_max:
-                min_tol = target_structure_binary_search(
+                min_tol = self.target_structure_binary_search(
                     cluster_object,
-                    self,
                     lj38_rattled_atoms_list,
                     target_structures=int(len(lj38_rattled_atoms_list) / (self.number_of_rattled_strucs + 1)) + 20,
                     start_max=1.0,
                     vote=vote,
                 )
-                max_tol = target_structure_binary_search(
+                max_tol = self.target_structure_binary_search(
                     cluster_object,
-                    self,
                     lj38_rattled_atoms_list,
                     target_structures=int(len(lj38_rattled_atoms_list) / (self.number_of_rattled_strucs + 1)) - 20,
                     start_max=1.0,
@@ -136,9 +134,8 @@ class LJ38Benchmark(Benchmark):
             if tolerance is not None:
                 cluster_object.set_attribute("tolerance", tolerance)
             else:
-                tol = target_structure_binary_search(
+                tol = self.target_structure_binary_search(
                     cluster_object,
-                    self,
                     atoms_list,
                     target_structures=int(len(atoms_list) / (self.number_of_rattled_strucs + 1)),
                     

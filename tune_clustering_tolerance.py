@@ -1,3 +1,5 @@
+from math import log
+from sys import stdout
 from tqdm import tqdm
 from ase.optimize import BFGS
 from ase.md.langevin import Langevin
@@ -13,33 +15,46 @@ from readysetgo.structure_clustering.clustering_algorithms.hashing_clustering_al
 )
 
 
-def run_md(structure, seed, name, calculator, save_traj):
+def run_md(structure, seed, md_temp, name, calculator, save_traj, verbose=0):
     md_structure = structure.copy()
     md_structure.calc = calculator
     md_structure.info["md_seed"] = seed
+    if verbose > 1:
+        logfile = stdout
+    else:
+        logfile = None
     if save_traj:
         md_dir = "optimized_structures/md_trajectories"
         Path(md_dir).mkdir(parents=True, exist_ok=True)
         dyn = Langevin(
             md_structure,
-            temperature_K=300,
+            temperature_K=md_temp,
             friction=0.02,
             timestep=0.5 * fs,
-            logfile=f"{md_dir}/md_seed_{seed}_{name}.log",
+            logfile=logfile,
             trajectory=f"{md_dir}/md_seed_{seed}_{name}.traj",
         )
 
-    dyn.run(50)
+    dyn.run(100)
     return md_structure
 
 
-def optimize_structure(structure, calculator):
+def optimize_structure(structure, calculator, fmax, verbose=0):
+    if fmax is None or fmax <= 0:
+        return structure
     opt_structure = structure.copy()
     opt_structure.calc = calculator
-    opt = BFGS(opt_structure, logfile=None)
-    opt.run(fmax=0.05)
-
-    return opt_structure
+    if verbose > 1:
+        logfile = stdout
+    else:
+        logfile = None
+    opt = BFGS(opt_structure, logfile=logfile)
+    opt.run(fmax=fmax, steps=2000)
+    if opt.converged:
+        return opt_structure
+    else:
+        print("Warning: Optimization did not converge within the maximum number of steps.")
+        return None
 
 
 def generate_tuning_data(
@@ -50,47 +65,80 @@ def generate_tuning_data(
     save_opt,
     number_of_rattled_strucs,
     rattle_type,
+    read_output_structures=True,
     rattle_std=0.0,
+    fmax=0.01,
+    md_temp=300,
+    verbose=0,
 ) -> "list[Atoms]":
     """
     Generates the data for tuning this data will consist of a file containing atoms,
     preferably containing structures that are similar to that of the structures you actually wish to cluster.
 
     """
+    if verbose > 0:
+        print("Generating tuning data with the following parameters:")
+        print(f" - Output file path: {output_file_path}")
+        print(f" - Save optimized structures: {save_opt}")
+        print(f" - Number of rattled structures: {number_of_rattled_strucs}")
+        print(f" - Rattle type: {rattle_type}")
+        print(f" - Read output structures: {read_output_structures}")
+        print(f" - Rattle standard deviation: {rattle_std}")
+        print(f" - Fmax: {fmax}")
+        print(f" - MD temperature: {md_temp}")
 
-    max_dist_list = []
-    for atoms in atoms_list:
-        global_descriptor_object.set_attribute("structure", atoms)
-        max_distance = global_descriptor_object.get_max_possible_distance()
-        max_dist_list.append(max_distance)
-    max_distance = np.max(np.array(max_dist_list))
+    if read_output_structures and os.path.exists(output_file_path):
+        if verbose > 0:
+            print(f"Reading existing tuning data from {output_file_path}")
+        post_opt_structures = read(output_file_path, index=":")
+        if not isinstance(post_opt_structures, list):
+            post_opt_structures = [post_opt_structures]
+        
+    else:
+        max_dist_list = []
+        for i, atoms in enumerate(atoms_list):
+            global_descriptor_object.set_attribute("structure", atoms)
+            max_distance = global_descriptor_object.get_max_possible_distance()
+            max_dist_list.append(max_distance)
+            atoms.info["id"] = i
+        max_distance = np.max(np.array(max_dist_list))
 
-    post_opt_structures = []
-    for i, atoms in tqdm(enumerate(atoms_list)):
-        structure = atoms.copy()
-        structure = optimize_structure(structure, calculator)
-        post_rattle_structures = [structure]
-        for seed in range(number_of_rattled_strucs):
-            if rattle_type == "rattle":
-                rattled_structure = structure.copy()
-                rattled_structure.rattle(stdev=rattle_std, rng=np.random)
-            else:
-                rattled_structure = run_md(
-                    structure, seed, name=str(i), calculator=calculator, save_traj=True
-                ).copy()
-                structure = optimize_structure(structure, calculator)
-            post_rattle_structures.append(rattled_structure)
+        post_opt_structures = []
+        for i, atoms in enumerate(atoms_list):
+            structure = atoms.copy()
+            structure = optimize_structure(structure, calculator, fmax, verbose=verbose)
+            if structure is None:
+                continue
+            post_rattle_structures = [structure]
+            if verbose > 0:
+                print(
+                    f"Generating {number_of_rattled_strucs} MD rattled structures"
+                )
+            for seed in tqdm(range(number_of_rattled_strucs), disable=verbose==0):
+                if rattle_type == "rattle":
+                    rattled_structure = structure.copy()
+                    # rattled_structure.rattle(stdev=rattle_std)
+                    rattled_structure.rattle(stdev=rattle_std, rng=np.random.default_rng(seed))
+                else:
+                    rattled_structure = run_md(
+                        structure, seed, md_temp=md_temp, name=str(i), calculator=calculator, save_traj=True, verbose=verbose
+                    ).copy()
+    
+                
+                post_rattle_structures.append(rattled_structure)
+            if verbose > 0:
+                print(f"Optimizing {len(post_rattle_structures)} structures")
+            for j, rattled_structure in tqdm(enumerate(post_rattle_structures), total=len(post_rattle_structures), disable=verbose==0):
+                opt_structure=optimize_structure(rattled_structure, calculator, fmax, verbose=verbose)
+                opt_structure.info["id"] = i * len(post_rattle_structures) + j
+                global_descriptor_object.set_attribute("structure", opt_structure)
 
-        for j, rattled_structure in enumerate(post_rattle_structures):
-            # opt_structure=optimize_structure(md_structure, calculator)
-            rattled_structure.info["id"] = i * len(post_rattle_structures) + j
-            global_descriptor_object.set_attribute("structure", rattled_structure)
+                opt_structure.info["global_descriptor"] = (
+                    global_descriptor_object.make_char_vec(max_distance)
+                )
+                opt_structure.info["original_structure_id"] = atoms.info["id"]
 
-            rattled_structure.info["global_descriptor"] = (
-                global_descriptor_object.make_char_vec(max_distance)
-            )
-            rattled_structure.info["original_structure_id"] = i
-            post_opt_structures.append(rattled_structure)
+                post_opt_structures.append(opt_structure)
 
     if save_opt:
         Path(output_file_path.parent).mkdir(exist_ok=True)
