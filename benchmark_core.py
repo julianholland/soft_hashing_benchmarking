@@ -129,16 +129,16 @@ class Benchmark(ABC):
             else:  # we found the exact number of unique structures save and continue searching
                 exact_list.append(tolerance)
                 if (
-                    target_structures == 1 
-                ) or target_upper:  # if target is 1 lower the tolerance until we find more than 1
+                    (target_structures == 1) or target_upper
+                ):  # if target is 1 lower the tolerance until we find more than 1
                     if verbose > 1:
                         print(
                             f"{unique_structures} found for tolerance: {tolerance}. Decreasing tolerance"
                         )
                     best_max = tolerance
-                elif target_structures == len(
-                    atoms_list
-                ) or not target_upper:  # if target is max increase tolerance until we find less than max
+                elif (
+                    target_structures == len(atoms_list) or not target_upper
+                ):  # if target is max increase tolerance until we find less than max
                     if verbose > 1:
                         print(
                             f"{unique_structures} found for tolerance: {tolerance}. Increasing tolerance"
@@ -153,7 +153,8 @@ class Benchmark(ABC):
                         best_max = tolerance
             if verbose > 0:
                 print(
-                    f"Current tolerance: {tolerance}, unique structures: {unique_structures}, target: {target_structures}. iter {_}/{steps}", end="\r"
+                    f"Current tolerance: {tolerance}, unique structures: {unique_structures}, target: {target_structures}. iter {_}/{steps}",
+                    end="\r",
                 )
             tolerance = (best_min + best_max) / 2
         # print('exact_list', exact_list)
@@ -162,7 +163,7 @@ class Benchmark(ABC):
                 tolerance = max(exact_list)
             else:
                 tolerance = min(exact_list)
-            
+
         else:
             tolerance = [
                 tol
@@ -175,7 +176,15 @@ class Benchmark(ABC):
             )
         return tolerance
 
-    def get_all_cts(self, tuning_atoms_list, bin_search_steps=20, unique_condition="ar", verbose=0) -> "dict[str, float]":
+    def get_all_cts(
+        self,
+        tuning_atoms_list: "list[Atoms]",
+        bin_search_steps: int = 20,
+        unique_condition: str = "ar",
+        target_structures: int = None,
+        target_upper: bool = False,
+        verbose: int = 0,
+    ) -> "dict[str, float]":
         """
         Get all clustering tolerances for the specified atoms list.
         If use_default_values is True, return the default_ct_dict.
@@ -184,6 +193,16 @@ class Benchmark(ABC):
         Args:
             tunining_atoms_list (list[list[Atoms]]): A list of lists of Atoms objects
                 to be used for tuning the clustering tolerances.
+            bin_search_steps (int): The number of steps to use in the binary search
+                for tuning the clustering tolerances.
+            unique_condition (str): The condition to use for determining unique structures.
+                Options are "ar" (accepted/rejected), "vote" (voting), or "membership_score".
+            target_structures (int): The target number of unique structures to aim for
+                during tuning. If None, it will be set to len(tuning_atoms_list) /
+                (number_of_rattled_strucs + 1).
+            target_upper (bool): Find the upper threshold that gives target_structures, if 
+                false find the lower threshold.
+            verbose (int): Verbosity level. If greater than 0, progress will be printed
         Returns:
             dict[str, float]: A dictionary of clustering tolerances for each clustering algorithm.
         """
@@ -200,6 +219,11 @@ class Benchmark(ABC):
             if name not in self.default_ct_dict
         ]
 
+        if target_structures is None:
+            target_structures = int(
+                len(tuning_atoms_list) / (self.number_of_rattled_strucs + 1)
+            )
+
         for name in cts_to_calculate:
             if verbose > 0:
                 print(f"Tuning {name}...")
@@ -208,20 +232,14 @@ class Benchmark(ABC):
                 steps=bin_search_steps,
                 cluster_object=cluster_object,
                 atoms_list=tuning_atoms_list,
-                target_structures=int(
-                    len(tuning_atoms_list) / (self.number_of_rattled_strucs + 1)
-                ),
+                target_structures=target_structures,
                 unique_condition=unique_condition,
                 verbose=verbose,
-                target_upper=False,
+                target_upper=target_upper,
             )
-            # clustering_tolerance = tune_ct(
-            #     cluster_object=cluster_object,
-            #     atoms_list=tunining_atoms_list,
-            #     target=len(tunining_atoms_list) / (self.number_of_rattled_strucs + 1),
-            # )
+
             cluster_tol_dict[name] = clustering_tolerance
-        
+
         if verbose > 0:
             print("Final clustering tolerances:", cluster_tol_dict)
 
@@ -248,10 +266,12 @@ class Benchmark(ABC):
                 ar_structures += int(unique_structure)
                 vote_structures += np.max(uniqueness_vote_array)
                 # mu_structures += 1-(np.log(np.max(uniqueness_vote_array)+(1/len(hash_dict)))/-np.log(len(hash_dict)))
-                mu= np.log((len(hash_dict) * np.max(uniqueness_vote_array)) + 1) / np.log(len(hash_dict) + 1)
+                mu = np.log(
+                    (len(hash_dict) * np.max(uniqueness_vote_array)) + 1
+                ) / np.log(len(hash_dict) + 1)
 
                 mu_structures += mu
-               
+
                 if verbose > 0:
                     print(
                         f"Structure ID {atoms.info['id']} uniqueness vote array: {uniqueness_vote_array}, membership score: {mu}"
@@ -307,7 +327,13 @@ class Benchmark(ABC):
         return unique_structure_num_list
 
     def add_data_to_df(
-        self, filename, data_dict, index_col=[], index_col_name="y", reset=False, verbose=0
+        self,
+        filename,
+        data_dict,
+        index_col=[],
+        index_col_name="y",
+        reset=False,
+        verbose=0,
     ):
         if Path.exists(Path(filename)) and not reset:
             if verbose > 0:
