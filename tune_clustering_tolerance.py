@@ -128,7 +128,8 @@ def generate_tuning_data(
                 post_rattle_structures.append(rattled_structure)
             if verbose > 0:
                 print(f"Optimizing {len(post_rattle_structures)} structures")
-            for j, rattled_structure in tqdm(enumerate(post_rattle_structures), total=len(post_rattle_structures), disable=verbose==0):
+            # for j, rattled_structure in tqdm(enumerate(post_rattle_structures), total=len(post_rattle_structures), disable=verbose==0):
+            for j, rattled_structure in enumerate(post_rattle_structures):
                 opt_structure=optimize_structure(rattled_structure, calculator, fmax, verbose=verbose)
                 opt_structure.info["id"] = i * len(post_rattle_structures) + j
                 global_descriptor_object.set_attribute("structure", opt_structure)

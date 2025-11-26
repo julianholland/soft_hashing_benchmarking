@@ -326,6 +326,61 @@ class Benchmark(ABC):
 
         return unique_structure_num_list
 
+    def assign_global_descriptor_to_atoms_list(
+        self,
+        atoms_list: "list[Atoms]",
+    ) -> "list[Atoms]":
+        """
+        Assign the global descriptor to each Atoms object in the provided list.
+        Args:
+            atoms_list (list[Atoms]): A list of Atoms objects to which the global descriptor will be assigned.
+        Returns:
+            list[Atoms]: The modified list of Atoms objects with the global descriptor assigned.
+        """
+        assert len(atoms_list) > 0, "atoms_list must contain at least one Atoms object"
+
+        self.global_descriptor.set_attribute("structure", atoms_list[0])
+        max_distance = self.global_descriptor.get_max_possible_distance()
+        new_atoms_list = []
+        for atoms in atoms_list:
+            new_atoms = atoms.copy()
+            self.global_descriptor.set_attribute("structure", new_atoms)
+            new_atoms.info["global_descriptor"] = (
+                self.global_descriptor.make_char_vec(max_distance)
+            )
+            new_atoms_list.append(new_atoms)
+        return new_atoms_list
+    
+    def assign_id_to_atoms_list(
+        self,
+        atoms_list: "list[Atoms]",
+        start_id: int = 0,
+    ) -> "list[Atoms]":
+        """
+        Assign a unique ID to each Atoms object in the provided list.
+        Args:
+            atoms_list (list[Atoms]): A list of Atoms objects to which the IDs will be assigned.
+        Returns:
+            list[Atoms]: The modified list of Atoms objects with unique IDs assigned.
+        """
+        assert len(atoms_list) > 0, "atoms_list must contain at least one Atoms object"
+
+        for i, atoms in enumerate(atoms_list):
+            atoms.info["id"] = start_id + i
+        return atoms_list
+
+    def calculate_temperature_from_rattled_structures(self, atoms_list: "list[Atoms]") -> float:
+        ev_per_atom_list = []
+        for atoms in atoms_list:
+            atoms.calc=self.calculator
+            atoms.get_potential_energy()
+            ev_per_atom = atoms.get_total_energy() / len(atoms)
+            ev_per_atom_list.append(ev_per_atom)
+        
+        std_dev_ev_per_atom = np.std(np.array(ev_per_atom_list))
+        temperature = float((2 / 3) * (std_dev_ev_per_atom / (8.617333e-5)))
+        return temperature
+
     def add_data_to_df(
         self,
         filename,

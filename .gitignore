@@ -2,6 +2,7 @@ archive/
 __pycache__/
 rsgo_testing/
 saddlepoint_nb_results/
+saddlepoint_lower_results/
 lj38_results/
 archive/
 optimized_structures

@@ -55,11 +55,19 @@ for path in tqdm(Path.glob(Path("saddlepoint_nb_results"), "**/*_lj_data.json"),
         }
         i += 1
 
+max_temp=30000
+
+
 df = pd.DataFrame.from_dict(all_alg_dict, orient="index")
 
 
 eh_df = df[df["algorithm"] == "HashingClusteringGaussAlgorithm_N200"]
+eh_df = eh_df[eh_df["temperature"] < max_temp]
+
 dmb_df = df[df["algorithm"] == "ClassicClusteringEuclideanAlgorithmC"]
+dmb_df = dmb_df[dmb_df["temperature"] < max_temp]
+
+
 plt.rcParams.update({
     "font.size": 18,
     "axes.titlesize": 20,
@@ -70,9 +78,10 @@ plt.rcParams.update({
 })
 fig, ax = plt.subplots(2, 1, figsize=(32, 10), gridspec_kw={"hspace": 0.35, "right": 0.88})
 
-temps = df["temperature"]
+temps = eh_df["temperature"]
 # ensure positive range for LogNorm
 positive_temps = temps[temps > 0]
+
 if positive_temps.empty:
     vmin = 1e-8
     vmax = temps.max() if temps.max() > 0 else 1.0
@@ -81,6 +90,7 @@ else:
     vmax = positive_temps.max()
 
 norm = LogNorm(vmin=vmin, vmax=vmax)
+ax[0].grid(True)
 
 sc0 = ax[0].scatter(
     eh_df["size"],
@@ -97,9 +107,9 @@ ax[0].set_title("Ensemble Hashing (N=200) Duplicate Detection")
 ax[0].set_ylim(-0.1, 1.1)
 ax[0].set_xlim(-3, 155)
 ax[0].set_xticks(np.arange(0, 151, 10))
-ax[0].grid(True)
 
 
+ax[1].grid(True)
 sc1 = ax[1].scatter(
     dmb_df["size"],
     dmb_df["Q_2GI"],
@@ -115,7 +125,7 @@ ax[1].set_title("Distance-Matrix-Based Duplicate Detection")
 ax[1].set_ylim(-0.1, 1.1)
 ax[1].set_xlim(-3, 155)
 ax[1].set_xticks(np.arange(0, 151, 10))
-ax[1].grid(True)
+
 # Shared colorbar for temperature (log scale)
 cbar = fig.colorbar(sc1, ax=ax.ravel().tolist(), shrink=0.8)
 cbar.set_label("Lennard-Jones Temperature (K)\n of Tuning Data (log scale)")

@@ -18,6 +18,7 @@ import json
 import io
 import os
 import ast
+from ase.visualize import view
 # from ase.visualize import view
 
 
@@ -65,7 +66,6 @@ def two_gi_test(
             if test_json_load(Path(working_dir, f"{i}_lj_data.json")):
                 completed_variable_list.append(i)
 
-    export_dict = {}
     for i in tqdm(variable_list):
         variable_name = f"{variable_base_name}_{'_'.join(str(i).split('.'))}"
         if i not in completed_variable_list:
@@ -158,7 +158,7 @@ def calculate_temperature_from_rattled_structures(rattled_structures):
         atoms.get_potential_energy()
         ev_per_atom = atoms.get_total_energy() / len(atoms)
         ev_per_atom_list.append(ev_per_atom)
-
+    
     std_dev_ev_per_atom = np.std(np.array(ev_per_atom_list))
     temperature = (2 / 3) * (std_dev_ev_per_atom / (8.617333e-5))
     return temperature
@@ -229,8 +229,6 @@ def save_to_json(
 
     with open(json_path, "w") as jf:
         json.dump(pyify(new_dict), jf, indent=2)
-
-
 
 def load_i_lj_data_from_json(json_input):
     """
@@ -346,7 +344,7 @@ def test_json_load(json_path):
         return False
 
 
-def calculate_q2gi(i_lj_data_dict):
+def calculate_q2gi(i_lj_data_dict, verbose: int = 0):
     left_range = [
         i_lj_data_dict["mean_displacement"][0] - i_lj_data_dict["mean_displacement"][1],
         i_lj_data_dict["mean_displacement"][0] + i_lj_data_dict["mean_displacement"][1],
@@ -371,6 +369,23 @@ def calculate_q2gi(i_lj_data_dict):
         | (i_lj_data_dict["df"].index > mid_range[1])
     ]
 
+    
+    if verbose > 1:
+        plt.hist(i_lj_data_dict["df"].index, bins=500)
+        plt.axvline(left_range[0], color='r', linestyle='dashed', linewidth=1)
+        plt.axvline(left_range[1], color='r', linestyle='dashed', linewidth=1)
+        plt.axvline(mid_range[0], color='g', linestyle='dashed', linewidth=1)
+        plt.axvline(mid_range[1], color='g', linestyle='dashed', linewidth=1)
+        plt.show()
+        print('lengths of regions:', len(left_df), len(mid_df), len(out_df))
+    
+    if len(left_df) == 0 or len(mid_df) == 0 or len(out_df) == 0:
+        print('lengths of regions:', len(left_df), len(mid_df), len(out_df))
+        print('left range:', left_range)
+        print('mid range:', mid_range)
+        raise ValueError("Insufficient data points in one of the regions to calculate Q values.")
+        
+    
     q_in = {
         x: 1 - (left_df[x].mean() + mid_df[x].mean()) / 2
         for x in i_lj_data_dict["df"].columns
@@ -749,10 +764,10 @@ def plot_benchmark_results(
 
 
 if __name__ == "__main__":
-    size_list = [5]
+    size_list = [90]
     # size_list=np.array(list(range(2, 150)))
     # std_dev_list = np.round(np.array(list(range(1, 101))) * 0.001, 3)
-    std_dev_list=[0.02, 0.05]
+    std_dev_list=[0.01]
     if len(size_list) > len(std_dev_list):
         size_name = "scan"
         std_dev_name = f"{std_dev_list[0]}"
@@ -773,7 +788,7 @@ if __name__ == "__main__":
         working_dir=Path(working_dir),
         regenerate_data=False,
         read_json=False,
-        verbose=0,
+        verbose=1,
         dummy_run=False,
     )
 

@@ -5,8 +5,8 @@ import numpy as np
 from launch_saddlpoint import plot_benchmark_results, two_gi_test
 
 runs_type_dict={
-    'std_dev_scan_size':[3, 4, 6, 150],
-    'size_scan_std_dev': [0.0005]}
+    'std_dev_scan_size':list(range(2, 20)),
+    'size_scan_std_dev': []}
 
 
 for k, v in runs_type_dict.items():

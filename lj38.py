@@ -1,3 +1,4 @@
+from calendar import c
 from matplotlib import pyplot as plt
 from numpy.random import f, normal
 from readysetgo.structure_clustering.clustering_algorithms import (
@@ -7,7 +8,7 @@ from benchmark_core import Benchmark
 from tune_clustering_tolerance import generate_tuning_data, tune_ct
 from utils import quick_plot_from_csv
 from pathlib import Path
-from ase.io import read
+from ase.io import read, write
 from ase import Atoms
 
 import pandas as pd
@@ -35,6 +36,20 @@ class LJ38Benchmark(Benchmark):
         # read in all lj38 structures
         lj38_atoms_path = Path("lj38_data/all_lj38.xyz")
         lj38_atoms_list = self.load_all_lj38_structure(lj38_atoms_path)
+        
+        if isinstance(lj38_atoms_list, list) and all(isinstance(a, Atoms) for a in lj38_atoms_list):
+            pass
+        elif isinstance(lj38_atoms_list, Atoms):
+            lj38_atoms_list = [lj38_atoms_list]
+        else:
+            raise TypeError("lj38_atoms_list must be a list of Atoms objects")
+
+        if verbose > 0:
+            print(f"Loaded {len(lj38_atoms_list)} LJ38 structures.")
+            print("Assigning global descriptors and IDs to structures...")
+        
+        lj38_atoms_list = self.assign_global_descriptor_to_atoms_list(lj38_atoms_list)
+        lj38_atoms_list = self.assign_id_to_atoms_list(lj38_atoms_list)
 
         Path.mkdir(self.results_dir, exist_ok=True)
 
@@ -47,6 +62,9 @@ class LJ38Benchmark(Benchmark):
             target_upper=False,
             verbose=verbose,
         )
+
+        for cluster_object in self.cluster_object_dict.values():
+            cluster_object.set_attribute("tolerance", cluster_tol_dict[cluster_object.__str__()])
 
         # generate tuning data
         for level in range(rattle_levels):
@@ -73,140 +91,141 @@ class LJ38Benchmark(Benchmark):
                     fmax=fmax,
                     verbose=verbose,
                 )
-            else:
-                lj38_rattled_atoms_list = read(rattled_lj38_file_path, ":")
 
+                lj38_rattled_atoms_list = self.assign_global_descriptor_to_atoms_list(lj38_rattled_atoms_list)
+                lj38_rattled_atoms_list = self.assign_id_to_atoms_list(lj38_rattled_atoms_list, start_id=len(lj38_atoms_list))
+                print('start id for rattle list', lj38_rattled_atoms_list[0].info['id'])
+                write(rattled_lj38_file_path, lj38_rattled_atoms_list)
+                
+        glob_dict={}
+        for level in range(rattle_levels):
+            rattled_lj38_file_path = Path(
+                self.results_dir,
+                f"{len(lj38_atoms_list)}_lj38_{self.number_of_rattled_strucs}_deformed_level{level}.xyz",
+            )
+            results_dict={}
+            lj38_rattled_atoms_list = read(rattled_lj38_file_path, ":")
+            temperatures = []
+            for i in set(x.info['original_structure_id'] for x in lj38_rattled_atoms_list):
+                temperatures.append(self.calculate_temperature_from_rattled_structures([x for x in lj38_rattled_atoms_list if x.info['original_structure_id'] == i]))
+            avg_temp = np.mean(temperatures)
+            for cluster_object in self.cluster_object_dict.values():
+                results_dict[cluster_object.__str__()] = [avg_temp, self.run_clustering_on_atoms_list(cluster_object=cluster_object, atoms_list=lj38_rattled_atoms_list)]
+
+                print(self.evaluate_structure_assignment_for_list(
+                    base_atoms_list=lj38_atoms_list,
+                    test_atoms_list=lj38_rattled_atoms_list,
+                    number_of_tests=len(lj38_rattled_atoms_list),
+                    verbose=verbose,
+                ))
+            glob_dict[f"level_{level}"] = {'standard_deviation': rattle_std + (level * rattle_step_size), 'temperature': avg_temp, 'results': results_dict}
             
-        
-        
+        print(glob_dict)
+
+
+    def evaluate_structure_assignment_for_list(self,
+                           base_atoms_list: "list[Atoms]", 
+                            test_atoms_list: "list[Atoms]",
+                            number_of_tests=100, 
+                            verbose=0):
+            
+        cluster_us_dict = {}
+            
+        for cluster_object in self.cluster_object_dict.values():
+            unique_structures_dict = {}
+            cluster_object.set_attribute("atoms_list", base_atoms_list)
+            
+            if isinstance(cluster_object, HashingClusteringAlgorithm):
+                struc_status_dict={}
+                all_hash_dicts={}
+                fp_record={}
+                
+                for atoms in test_atoms_list[:number_of_tests]:
+                    cluster_object.set_attribute("atoms_list", base_atoms_list)
+                    hash_dict=cluster_object.create_hashing_dict()
+                    unique_structure, uniqueness_vote, tmp_hash_dict= cluster_object.add_new_atoms(atoms, nto_hash_dict=hash_dict)
+                    
+                    all_hash_dicts[atoms.info['id']]=tmp_hash_dict
+                   
+                    predicted_unique_structures=np.mean(np.array([len(tmp_hash_dict[i]) for i in tmp_hash_dict]))
+                    unique_structures_dict[atoms.info['id']]=predicted_unique_structures
+                    status_list=[]
+                    fp_list=[]
+
+                    for normalization in tmp_hash_dict:
+                        count_change_on_cluster = len(tmp_hash_dict[normalization]) - len(base_atoms_list)
+                        list_with_test_structure = [i for i in tmp_hash_dict[normalization].values() if [j for j in i if j >= len(base_atoms_list)]][0]
+                        base_structure_id_list=[int(i) for i in list_with_test_structure if i < len(base_atoms_list)]
+                        test_structure_id=[int(i) for i in list_with_test_structure if i >= len(base_atoms_list)][0]
+
+                        if count_change_on_cluster == 0 and len(list_with_test_structure) == 2:
+
+                            # True positive if unique and clustered as new group
+                            if atoms.info['original_structure_id'] == base_structure_id_list[0]:
+                                status_list.append('TP')
+
+                            # False positive if unique but clustered with wrong group
+                            else:
+                                status_list.append('FP')
+                                if verbose > 0:
+                                    print('FP:', atoms.info['original_structure_id'], base_structure_id_list[0], tmp_hash_dict[normalization])
+                                fp_list.append((atoms.info['original_structure_id'], base_structure_id_list[0]))
+
+                        # if count change reduces this means that there is premature clustering occuring
+                        elif count_change_on_cluster <= 0:
+                            clustered_groups=[tmp_hash_dict[normalization][i] for i in tmp_hash_dict[normalization] if len(tmp_hash_dict[normalization][i])>=2]
+                            if verbose > 0:
+                                print(f'warning {len(clustered_groups)} unexpected grouping(s):\n', 
+                                    clustered_groups,
+                                    f'for test structure id: {test_structure_id}\n',
+                                    f'expected clustering with: {atoms.info["original_structure_id"]}\n',
+                                        'full hash dict:\n',tmp_hash_dict[normalization])
+                            # fp_list.append((atoms.info['original_structure_id'], int(np.floor(test_structure_id/structure_multiplier))))
+                            status_list.append('PG')
+
+                        elif count_change_on_cluster == 1 and len(list_with_test_structure) == 1:
+                            # True negative if unique and clustered as new group
+                            if atoms.info['original_structure_id'] not in [int(a.info['id']) for a in base_atoms_list]:
+                                status_list.append('TN')
+                            # False negative if not unique but clustered as new group
+                            else:
+                                status_list.append('FN')
+                        
+                
+                    status_dict={}
+                    for status in ['TP', 'TN', 'FP',  'FN', 'PG']:
+                        counts=status_list.count(status)
+                        status_dict[status]=counts/len(status_list)
+                    struc_status_dict[atoms.info['id']]=status_dict
+
+                    if len(fp_list) > 0:
+                        fp_record[atoms.info['id']]=fp_list
+
+            # elif isinstance(cluster_object, ClassicClusteringAlgorithm):                
+
+            #     fp_record={}
+            #     struc_status_dict={}
+            #     all_hash_dicts={}
+            #     # raise NotImplementedError("Only HashingClusteringAlgorithm is implemented in this testing function.")
+            #     # cluster_object.set_attribute("tolerance", tolerance)
+            #     for atoms in test_atoms_list[:number_of_tests]:
+            #         new_list=base_atoms_list + [atoms]  
+            #         # print(atoms.info['id'])
+            #         cluster_object.set_attribute("atoms_list", new_list)
+            #         cluster_object.set_attribute("dist_mat", np.array([]))
+            #         cluster_object.set_attribute("global_descriptor_array", np.array([]))
+            #         group_dict= cluster_object.group()
+            #         predicted_unique_structures=len(group_dict)
+            #         unique_structures_dict[atoms.info['id']]=group_dict
+            #         # print('global_descriptor_array', cluster_object.global_descriptor_array)
+            #         all_hash_dicts[atoms.info['id']]=cluster_object.dist_mat
+                    
+
+                cluster_us_dict[str(cluster_object)]=unique_structures_dict
         
         if verbose > 0:
-            print(
-                f"Generating {self.number_of_rattled_strucs} x {len(lj38_atoms_list)} tuning structures with rattle std: {rattle_std}"
-            )
-        lj38_rattled_atoms_list = generate_tuning_data(
-            global_descriptor_object=self.global_descriptor,
-            calculator=self.calculator,
-            atoms_list=lj38_atoms_list,
-            output_file_path=Path(
-                self.results_dir,
-                f"{len(lj38_atoms_list)}_lj38_{self.number_of_rattled_strucs}_deformed.xyz",
-            ),
-            save_opt=False,
-            number_of_rattled_strucs=self.number_of_rattled_strucs,
-            rattle_type="rattle",
-            rattle_std=rattle_std,
-            read_output_structures=regenerate_data is False,
-            fmax=fmax,
-            verbose=verbose,
-        )
-
-        for cluster_object in self.cluster_object_dict.values():
-            print("LJ38 benchmark for", cluster_object.__str__())
-            cluster_object.set_attribute("atoms_list", lj38_rattled_atoms_list)
-
-            if range_min_max:
-                min_tol = self.target_structure_binary_search(
-                    cluster_object,
-                    lj38_rattled_atoms_list,
-                    target_structures=int(
-                        len(lj38_rattled_atoms_list)
-                        / (self.number_of_rattled_strucs + 1)
-                    )
-                    + 20,
-                    start_max=1.0,
-                    vote=vote,
-                )
-                max_tol = self.target_structure_binary_search(
-                    cluster_object,
-                    lj38_rattled_atoms_list,
-                    target_structures=int(
-                        len(lj38_rattled_atoms_list)
-                        / (self.number_of_rattled_strucs + 1)
-                    )
-                    - 20,
-                    start_max=1.0,
-                    vote=vote,
-                )
-
-                print(f"min_tol {min_tol} max_tol {max_tol}")
-                tol_array = np.linspace(min_tol, max_tol, num=steps)
-            else:
-                tuned_tol = cluster_tol_dict[cluster_object.__str__()]
-                tol_array = np.linspace(
-                    tuned_tol - (tuned_tol * 0.5),
-                    tuned_tol + (tuned_tol * 0.5),
-                    num=steps,
-                )
-
-            unique_structures_by_tolerance_list = []
-
-            extra_info_list = []
-            for tolerance in tqdm(tol_array):
-                cluster_object.set_attribute("tolerance", tolerance)
-                unique_structures = self.unique_structures_from_list_of_atom_lists(
-                    [lj38_rattled_atoms_list], cluster_object, vote, verbose=0
-                )[0]
-                if isinstance(cluster_object, HashingClusteringAlgorithm):
-                    extra_info_list.append(
-                        self.hash_dict_check(
-                            lj38_rattled_atoms_list,
-                            cluster_object=cluster_object,
-                            tolerance=tolerance,
-                        )
-                    )
-                # print("tolerance", tolerance, "unique strucs", unique_structures)
-                unique_structures_by_tolerance_list.append(unique_structures)
-
-            dict_str = f"{cluster_object.__str__()}_{'vote' if vote else 'ar'}"
-            cluster_object_unique_structures_dict[dict_str] = (
-                unique_structures_by_tolerance_list
-            )
-            cluster_object_extra_info_dict[dict_str] = {
-                "Average Groups Error": np.abs(
-                    np.array(extra_info_list)[:, 0] - self.struc_cap
-                )
-                / 20,
-                "Separation Score": np.array(extra_info_list)[:, 1],
-                "Completeness Score": np.array(extra_info_list)[:, 2],
-            }
-
-        df = self.add_data_to_df(
-            Path(
-                self.results_dir, f"{rattled_lj38_file_path.stem}_benchmark_results.csv"
-            ),
-            cluster_object_unique_structures_dict,
-            np.linspace(0, 1, num=steps),
-            "Relative Tolerance",
-        )
-        if cluster_object_extra_info_dict:
-            for cluster_object_extra_info in cluster_object_extra_info_dict.values():
-                print(cluster_object_extra_info)
-                ei_df = pd.DataFrame(cluster_object_extra_info)
-                print(ei_df)
-                ei_df.insert(0, "Relative Tolerance", np.linspace(0, 1, num=steps))
-                ei_df.set_index("Relative Tolerance", inplace=True)
-                ei_df.to_csv(
-                    Path(
-                        self.results_dir,
-                        f"{rattled_lj38_file_path.stem}_extra_info.csv",
-                    ),
-                    index=True,
-                )
-                quick_plot_from_csv(
-                    Path(
-                        self.results_dir,
-                        f"{rattled_lj38_file_path.stem}_extra_info.csv",
-                    )
-                )
-
-        df.to_csv(
-            Path(
-                self.results_dir, f"{rattled_lj38_file_path.stem}_benchmark_results.csv"
-            ),
-            index=True,
-        )
-        return df
+            print('Completed testing addition of new atoms.', len(base_atoms_list), 'base structures,', len(test_atoms_list), 'test structures.')
+        return struc_status_dict
 
     def hash_dict_check(
         self,
