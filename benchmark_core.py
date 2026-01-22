@@ -223,6 +223,8 @@ class Benchmark(ABC):
             target_structures = int(
                 len(tuning_atoms_list) / (self.number_of_rattled_strucs + 1)
             )
+            if verbose > 0:
+                print('setting target structures to: ', target_structures)
 
         for name in cts_to_calculate:
             if verbose > 0:
@@ -254,34 +256,36 @@ class Benchmark(ABC):
     ) -> "Union[float, int]":
         if isinstance(cluster_object, HashingClusteringAlgorithm):
             cluster_object.set_attribute("atoms_list", [])
-            hash_dict = cluster_object.create_hashing_dict()
+            hash_array= cluster_object.create_preinitialized_hashing_array(size=1002)
+            # hash_dict = cluster_object.create_hashing_dict()
             ar_structures = 0
             vote_structures = 0
-            mu_structures = 0
+            # mu_structures = 0
 
             for atoms in atoms_list:
-                unique_structure, uniqueness_vote_array, hash_dict = (
-                    cluster_object.add_new_atoms(atoms, hash_dict)
+                unique_structure, uniqueness_vote_array, hash_array = (
+                    cluster_object.add_new_atoms(hash_array, atoms)
                 )
+                # print(uniqueness_vote_array)
                 ar_structures += int(unique_structure)
                 vote_structures += np.max(uniqueness_vote_array)
                 # mu_structures += 1-(np.log(np.max(uniqueness_vote_array)+(1/len(hash_dict)))/-np.log(len(hash_dict)))
-                mu = np.log(
-                    (len(hash_dict) * np.max(uniqueness_vote_array)) + 1
-                ) / np.log(len(hash_dict) + 1)
+                # mu = np.log(
+                #     (len(hash_array) * np.max(uniqueness_vote_array)) + 1
+                # ) / np.log(len(hash_array) + 1)
 
-                mu_structures += mu
+                # mu_structures += mu
 
-                if verbose > 0:
-                    print(
-                        f"Structure ID {atoms.info['id']} uniqueness vote array: {uniqueness_vote_array}, membership score: {mu}"
-                    )
+                # if verbose > 0:
+                #     print(
+                #         f"Structure ID {atoms.info['id']} uniqueness vote array: {uniqueness_vote_array}, membership score: {mu}"
+                #     )
             if unique_condition == "vote":
                 new_structures = vote_structures
             elif unique_condition == "ar":
                 new_structures = ar_structures
-            elif unique_condition == "membership_score":
-                new_structures = mu_structures
+            # elif unique_condition == "membership_score":
+            #     new_structures = mu_structures
 
         else:
             cluster_object.set_attribute("atoms_list", atoms_list)

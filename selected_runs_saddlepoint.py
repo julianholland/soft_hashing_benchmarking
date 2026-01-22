@@ -1,65 +1,100 @@
 from pathlib import Path
 
-from tqdm import std
 import numpy as np
-from launch_saddlpoint import plot_benchmark_results, two_gi_test
+from single_saddlepoint import two_gi_test
+from plot_saddlepoint import plot_temp_weighted_interpolation_paths, plot_q2gi_bars, plot_q2gi_lines, plot_adv
+from saddlepoint import SaddlePointBenchmark
+from readysetgo.structure_clustering.global_descriptors.atomic_distances_descriptor import AtomicDistancesDescriptor
+from set_up_clustering_algs import set_up_clustering_algorithms
+from ase.calculators.lj import LennardJones
 
-runs_type_dict={
-    'std_dev_scan_size':list(range(2, 20)),
-    'size_scan_std_dev': []}
+
+n = 200
+alg_list = [
+    f"hash_gauss_{n}",
+    "classic_e_c",
+]
+cluster_object_dict = set_up_clustering_algorithms(AR=0.5, algorithms=alg_list)
+run=False
+if run:
+    for i in range(11, 65):
+        runs_type_dict={
+            'std_dev_scan_size':np.round(np.array([0.001, 0.002, 0.005, 0.01, 0.02, 0.04]), decimals=5), #
+            'size_scan_std_dev': [i]}
 
 
-for k, v in runs_type_dict.items():
-    print(f"{k}: {v}")
-    if k == 'std_dev_scan_size':
-        std_dev_list = np.round(np.array(list(range(1, 101))) * 0.001, 3)
-        variable_name = "LJ Cluster Size"
+        job_types={}
+        for std in runs_type_dict['std_dev_scan_size']:
+            for size in runs_type_dict['size_scan_std_dev']:
+                job_types[f'std_{std}_size_{size}']=[std, size]
 
-        for item in v:    
-            working_dir = Path(f"saddlepoint_nb_results/{k}_{item}")
-            size_list = [item]   
-            print('size_list:', size_list)
+        print(job_types)
+                
+
+        for job, params in job_types.items():
+            print(f"{job}:{params}")
+            # std_dev_list = np.round(np.array(list(range(1, 101))) * 0.001, 3)
+
+            working_dir = Path(f"saddlepoint_nb_results/{job}")
             print(f"Working directory: {working_dir}")
-            i_lj_data_dict = two_gi_test(
-                size_list=size_list,
-                std_dev_list=std_dev_list,
+
+            sp_benchmark_obj = SaddlePointBenchmark(
+                input_data_dir=Path("saddlepoint_data"),
+                cluster_object_dict=cluster_object_dict,
+                global_descriptor=AtomicDistancesDescriptor(),
+                calculator=LennardJones(),
+                results_dir=Path(working_dir),
+                use_default_values=False,
+                struc_cap=0,
+                number_of_rattled_strucs=500,
+            )
+            lj_data_dict = two_gi_test(
+                std_dev=params[0],
+                size=params[1],
+                saddlepoint_object=sp_benchmark_obj,
                 working_dir=Path(working_dir),
                 regenerate_data=False,
                 read_json=True,
-                verbose=0,
+                verbose=1,
                 dummy_run=False,
             )
-        
-            plot_benchmark_results(
-                working_dir,
-                variable_list=std_dev_list,
-                variable_name=variable_name,
+            print(lj_data_dict)
+
+
+
+        plot_q2gi_bars(
+                fig_file_name=f"saddlepoint_q2gi_bars_size_{params[1]}.png",
+                working_dir=working_dir.parent,
+                size=params[1],
                 dpi=300,
-                plots=["all"]
             )
 
-    elif k == 'size_scan_std_dev':
-        size_list = np.array(range(2, 150))
-        variable_name = "Rattle Std Dev (Å)"
+        plot_temp_weighted_interpolation_paths(working_dir=working_dir.parent,
+                                            fig_file_name=f'temp_interpolation_path_size_{params[1]}.png',
+                                            size=params[1],
+                                            dpi=300)
 
-        for item in v:    
-            working_dir = Path(f"saddlepoint_nb_results/{k}_{item}")
-            std_dev_list = [item]   
-            print(f"Working directory: {working_dir}")
-            i_lj_data_dict = two_gi_test(
-                size_list=size_list,
-                std_dev_list=std_dev_list,
-                working_dir=Path(working_dir),
-                regenerate_data=False,
-                read_json=True,
-                verbose=0,
-                dummy_run=False,
-            )
+        plot_temp_weighted_interpolation_paths(working_dir=working_dir.parent,
+                                            fig_file_name=f'temp_interpolation_path_size_{params[1]}_zoom.png',
+                                            size=params[1],
+                                            dpi=300,
+                                            zoom=True)
+        # plot_benchmark_results(
+        #     working_dir,
+        #     variable_list=params[1],
+        #     variable_name='LJ Cluster Size',
+        #     dpi=300,
+        #     plots=["all"]
+        # )
 
-            plot_benchmark_results(
-                working_dir,
-                variable_list=size_list,
-                variable_name=variable_name,
-                dpi=300,
-                plots=["all"]
-            )
+plot_q2gi_lines(
+        fig_file_name="saddlepoint_q2gi_lines.png",
+        working_dir=Path("saddlepoint_nb_results"),
+        std_devs=[0.001, 0.002, 0.005, 0.01, 0.02, 0.04],
+        # std_devs=[0.002, 0.02, 0.04],
+        # size_range=[2, 11],
+        dpi=300,
+    )
+
+# plot_adv(working_dir=Path("saddlepoint_nb_results"),
+#          job_list=["std_0.001_size_2", "std_0.01_size_2"])

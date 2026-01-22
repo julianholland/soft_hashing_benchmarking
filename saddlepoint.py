@@ -27,7 +27,7 @@ class SaddlePointBenchmark(Benchmark):
             )
 
         else:
-            raise ValueError("lj_cluster_size must be between 2 and 150")
+            raise ValueError(f"lj_cluster_size must be between 2 and 150. Not {lj_cluster_size}")
 
         lj_cluster = optimize_structure(
             lj_cluster, calculator=self.calculator, fmax=0.05
@@ -150,7 +150,6 @@ class SaddlePointBenchmark(Benchmark):
 
     def run_benchmark(
         self,
-        variable_name,
         lj_cluster_size=2,
         unique_condition="membership_score",
         fmax=0.05,
@@ -187,7 +186,7 @@ class SaddlePointBenchmark(Benchmark):
                 calculator=self.calculator,
                 atoms_list=[lj_cluster],
                 output_file_path=Path(
-                    self.results_dir, f"lj_deformed_{variable_name}_tuning_data.xyz"
+                    self.results_dir, "lj_deformed_tuning_data.xyz"
                 ),
                 save_opt=True,
                 number_of_rattled_strucs=self.number_of_rattled_strucs,
@@ -233,7 +232,7 @@ class SaddlePointBenchmark(Benchmark):
                 plt.legend()
                 plt.show()
             write(
-                Path(self.results_dir, f"lj_deformed_{variable_name}_tuning_data.xyz"),
+                Path(self.results_dir, "lj_deformed_tuning_data.xyz"),
                 lj_deformed_atoms_list_rc,
                 format="extxyz",
             )
@@ -252,13 +251,13 @@ class SaddlePointBenchmark(Benchmark):
             write(
                 Path(
                     self.results_dir,
-                    f"saddlepoint_full_{variable_name}_tuning_data.xyz",
+                    f"saddlepoint_full_tuning_data.xyz",
                 ),
                 saddlepoint_tuning_atoms_list,
                 format="extxyz",
             )
             cluster_tol_dict = self.get_all_cts(
-                saddlepoint_tuning_atoms_list,
+                tuning_atoms_list=saddlepoint_tuning_atoms_list,
                 bin_search_steps=bin_search_steps,
                 unique_condition="ar",
                 verbose=verbose,

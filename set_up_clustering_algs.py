@@ -16,10 +16,10 @@ from readysetgo.structure_clustering.clustering_algorithms.classic_clustering_al
 from readysetgo.structure_clustering.clustering_algorithms.hashing_clustering_gauss_algorithm import (
     HashingClusteringGaussAlgorithm,
 )
-from readysetgo.structure_clustering.clustering_algorithms.hashing_clustering_rand_algorithm import (
+from readysetgo.structure_clustering.clustering_algorithms.experimental.hashing_clustering_rand_algorithm import (
     HashingClusteringRandAlgorithm,
 )
-from readysetgo.structure_clustering.clustering_algorithms.piecemeal_hashing_clustering_algorithm import (
+from readysetgo.structure_clustering.clustering_algorithms.experimental.piecemeal_hashing_clustering_algorithm import (
     PiecemealHashingClusteringAlgorithm,
 )
 

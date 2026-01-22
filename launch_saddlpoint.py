@@ -280,7 +280,7 @@ def load_i_lj_data_from_json(json_input):
                     df.index = pd.to_numeric(df.index, errors="coerce").astype(float)
                 # convert other columns to numeric where possible
                 for c in df.columns:
-                    df[c] = pd.to_numeric(df[c], errors="ignore")
+                    df[c] = pd.to_numeric(df[c])
         except Exception:
             df = None
 
@@ -764,7 +764,7 @@ def plot_benchmark_results(
 
 
 if __name__ == "__main__":
-    size_list = [90]
+    size_list = [2]
     # size_list=np.array(list(range(2, 150)))
     # std_dev_list = np.round(np.array(list(range(1, 101))) * 0.001, 3)
     std_dev_list=[0.01]
@@ -788,7 +788,7 @@ if __name__ == "__main__":
         working_dir=Path(working_dir),
         regenerate_data=False,
         read_json=False,
-        verbose=1,
+        verbose=2,
         dummy_run=False,
     )
 
