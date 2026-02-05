@@ -14,12 +14,17 @@ alg_list = [
     f"hash_gauss_{n}",
     "classic_e_c",
 ]
-cluster_object_dict = set_up_clustering_algorithms(AR=0.5, algorithms=alg_list)
-run=False
+cluster_object_dict = set_up_clustering_algorithms(AR=0.5, algorithms=alg_list, )
+base_dir = Path("saddlepoint_nb_results")
+std_dev_list = np.round(np.array([0.001, 0.002, 0.005, 0.01, 0.02, 0.04]), decimals=5)
+run=True
+
 if run:
-    for i in range(11, 65):
+    global_descriptor = AtomicDistancesDescriptor()
+    global_descriptor.set_attribute('dimensions', 128)
+    for i in range(40, 65):
         runs_type_dict={
-            'std_dev_scan_size':np.round(np.array([0.001, 0.002, 0.005, 0.01, 0.02, 0.04]), decimals=5), #
+            'std_dev_scan_size':std_dev_list, 
             'size_scan_std_dev': [i]}
 
 
@@ -35,13 +40,13 @@ if run:
             print(f"{job}:{params}")
             # std_dev_list = np.round(np.array(list(range(1, 101))) * 0.001, 3)
 
-            working_dir = Path(f"saddlepoint_nb_results/{job}")
+            working_dir = Path(base_dir, Path(job))
             print(f"Working directory: {working_dir}")
 
             sp_benchmark_obj = SaddlePointBenchmark(
                 input_data_dir=Path("saddlepoint_data"),
                 cluster_object_dict=cluster_object_dict,
-                global_descriptor=AtomicDistancesDescriptor(),
+                global_descriptor=global_descriptor,
                 calculator=LennardJones(),
                 results_dir=Path(working_dir),
                 use_default_values=False,
@@ -64,17 +69,17 @@ if run:
 
         plot_q2gi_bars(
                 fig_file_name=f"saddlepoint_q2gi_bars_size_{params[1]}.png",
-                working_dir=working_dir.parent,
+                working_dir=base_dir,
                 size=params[1],
                 dpi=300,
             )
 
-        plot_temp_weighted_interpolation_paths(working_dir=working_dir.parent,
+        plot_temp_weighted_interpolation_paths(working_dir=base_dir,
                                             fig_file_name=f'temp_interpolation_path_size_{params[1]}.png',
                                             size=params[1],
                                             dpi=300)
 
-        plot_temp_weighted_interpolation_paths(working_dir=working_dir.parent,
+        plot_temp_weighted_interpolation_paths(working_dir=base_dir,
                                             fig_file_name=f'temp_interpolation_path_size_{params[1]}_zoom.png',
                                             size=params[1],
                                             dpi=300,
@@ -89,8 +94,8 @@ if run:
 
 plot_q2gi_lines(
         fig_file_name="saddlepoint_q2gi_lines.png",
-        working_dir=Path("saddlepoint_nb_results"),
-        std_devs=[0.001, 0.002, 0.005, 0.01, 0.02, 0.04],
+        working_dir=base_dir,
+        std_devs=list(std_dev_list),
         # std_devs=[0.002, 0.02, 0.04],
         # size_range=[2, 11],
         dpi=300,

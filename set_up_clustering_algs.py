@@ -23,7 +23,7 @@ from readysetgo.structure_clustering.clustering_algorithms.experimental.piecemea
     PiecemealHashingClusteringAlgorithm,
 )
 
-def set_up_clustering_algorithms(AR=0.4, dimensions=128, algorithms=None):
+def set_up_clustering_algorithms(AR=0.4, algorithms=None):
     if algorithms is None:
         algorithms = ['classic_c', 'hash_10']
 
@@ -37,7 +37,6 @@ def set_up_clustering_algorithms(AR=0.4, dimensions=128, algorithms=None):
                 atoms_list=[],
                 normalizations=normalizations,
                 acceptance_rate=AR,
-                dimensions=dimensions,
             )
         elif 'piecemeal' in alg:
             pieces = int(alg.split('_')[-2])
@@ -54,7 +53,6 @@ def set_up_clustering_algorithms(AR=0.4, dimensions=128, algorithms=None):
                 atoms_list=[],
                 normalizations=normalizations,
                 acceptance_rate=AR,
-                dimensions=dimensions,
             )
         elif 'hash' in alg:
             
@@ -63,7 +61,6 @@ def set_up_clustering_algorithms(AR=0.4, dimensions=128, algorithms=None):
                 atoms_list=[],
                 normalizations=normalizations,
                 acceptance_rate=AR,
-                dimensions=dimensions,
             )
         elif 'classic_e_c' in alg:
             cluster_object = ClassicClusteringEuclideanAlgorithmC(

@@ -247,7 +247,7 @@ class SaddlePointBenchmark(Benchmark):
                         lj_cluster_width=lj_cluster_width,
                     )[:2]
                 )  # only two structures for tuning first and last should be the same
-
+            saddlepoint_tuning_atoms_list=self.assign_global_descriptor_to_atoms_list(saddlepoint_tuning_atoms_list)
             write(
                 Path(
                     self.results_dir,

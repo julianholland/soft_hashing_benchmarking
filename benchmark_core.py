@@ -54,24 +54,13 @@ class Benchmark(ABC):
         file_list = [str(p) for p in list(Path.glob(self.input_data_dir, "*xyz"))]
         file_list.sort()
         print("reading benchmark input data...")
+        
         for file in tqdm((file_list), disable=False):
             atoms_list = read(file, ":")
             atoms_list = [
                 atoms for atoms in atoms_list if isinstance(atoms, Atoms)
             ]  # filter Atom objects
-            self.global_descriptor.set_attribute("structure", atoms_list[0])
-            max_distance = self.global_descriptor.get_max_possible_distance()
-            new_atoms_list = []
-            i = 0
-            for atoms in atoms_list:
-                new_atoms = atoms.copy()
-                self.global_descriptor.set_attribute("structure", new_atoms)
-                new_atoms.info["global_descriptor"] = (
-                    self.global_descriptor.make_char_vec(max_distance)
-                )
-                new_atoms.info["id"] = i
-                i += 1
-                new_atoms_list.append(new_atoms)
+            new_atoms_list=self.assign_global_descriptor_to_atoms_list(atoms_list)
             new_atoms_lol.append(new_atoms_list)
         return new_atoms_lol
 
@@ -266,6 +255,7 @@ class Benchmark(ABC):
                 unique_structure, uniqueness_vote_array, hash_array = (
                     cluster_object.add_new_atoms(hash_array, atoms)
                 )
+                print('hash_array', hash_array)
                 # print(uniqueness_vote_array)
                 ar_structures += int(unique_structure)
                 vote_structures += np.max(uniqueness_vote_array)
@@ -345,6 +335,7 @@ class Benchmark(ABC):
 
         self.global_descriptor.set_attribute("structure", atoms_list[0])
         max_distance = self.global_descriptor.get_max_possible_distance()
+        print(f'dimensions of gd: {self.global_descriptor.dimensions}')
         new_atoms_list = []
         for atoms in atoms_list:
             new_atoms = atoms.copy()
@@ -353,6 +344,7 @@ class Benchmark(ABC):
                 self.global_descriptor.make_char_vec(max_distance)
             )
             new_atoms_list.append(new_atoms)
+
         return new_atoms_list
     
     def assign_id_to_atoms_list(
