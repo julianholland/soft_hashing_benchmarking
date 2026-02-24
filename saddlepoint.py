@@ -1,9 +1,6 @@
-from pandas.core import base
-from ase import Atoms, Atom, optimize
-from ase.data import atomic_numbers, vdw_radii
+from ase import Atoms
 import numpy as np
 from ase.io import read, write
-from ase.visualize import view
 from pathlib import Path
 from benchmark_core import Benchmark
 from tune_clustering_tolerance import generate_tuning_data, optimize_structure
@@ -22,23 +19,29 @@ class SaddlePointBenchmark(Benchmark):
             )
 
         elif lj_cluster_size > 2 and lj_cluster_size <= 150:
-            lj_cluster = read(
-                Path("lj_all", "xyz", f"{lj_cluster_size}.xyz"), format="xyz"
+            result = read(
+                Path("lj_all", "xyz", f"{lj_cluster_size}.xyz"), format="xyz",
+                index=0
             )
+            lj_cluster: Atoms = result if isinstance(result, Atoms) else result[0]
 
         else:
             raise ValueError(f"lj_cluster_size must be between 2 and 150. Not {lj_cluster_size}")
 
-        lj_cluster = optimize_structure(
+        optimized = optimize_structure(
             lj_cluster, calculator=self.calculator, fmax=0.05
         )
+        if optimized is not None:
+            lj_cluster = optimized
+        else:
+            raise ValueError("optimize_structure returned None, expected Atoms object.")
 
-        atom_furthest_from_com = self.select_atom_furthest_from_com(lj_cluster)
+        atom_furthest_from_com: int = self.select_atom_furthest_from_com(lj_cluster)
 
-        lj_cluster = self.rotate_atom_onto_x_axis(
+        lj_cluster: Atoms = self.rotate_atom_onto_x_axis(
             lj_cluster, atom_index=atom_furthest_from_com
         )
-        lj_cluster = self.move_com_to_origin(lj_cluster)
+        lj_cluster: Atoms = self.move_com_to_origin(lj_cluster)
 
         # swap indexes so largest x atom is first
         if atom_furthest_from_com != 0:
@@ -52,11 +55,11 @@ class SaddlePointBenchmark(Benchmark):
 
         return lj_cluster.copy()
 
-    def select_atom_furthest_from_com(self, lj_cluster):
+    def select_atom_furthest_from_com(self, lj_cluster: Atoms) -> int:
         com = lj_cluster.get_center_of_mass()
         distances = np.linalg.norm(lj_cluster.positions - com, axis=1)
         furthest_atom_index = np.argmax(distances)
-        return furthest_atom_index
+        return int(furthest_atom_index)
 
     def move_com_to_origin(self, lj_cluster):
         new_structure = lj_cluster.copy()
@@ -81,22 +84,23 @@ class SaddlePointBenchmark(Benchmark):
 
     def generate_saddlepoint_structures(
         self,
-        lj_cluster,
-        steps=3,
-        lj_cluster_width=None,
-        offset=0.0,
-        range=None,
-        add_mid=False,
-    ):
+        lj_cluster: Atoms,
+        steps: int = 3,
+        lj_cluster_width: float | None = None,
+        offset: float = 0.0,
+        range: tuple | None = None,
+        add_mid: bool = False,
+    )-> list[Atoms]:
         base_cell = 10.0
 
-        moving_atom_index = np.argmax(lj_cluster.positions[:, 0])
+        moving_atom_index = int(np.argmax(lj_cluster.positions[:, 0]))
         moving_atom = lj_cluster[moving_atom_index]
         if lj_cluster_width is None:
             lj_cluster_width = np.max(lj_cluster.positions[:, 0]) - np.min(
                 lj_cluster.positions[:, 0]
             )
-        this_cell = base_cell + (lj_cluster_width * 2)
+        assert lj_cluster_width is not None
+        this_cell = base_cell + (float(lj_cluster_width) * 2)
 
         lj_cluster = self.move_com_to_origin(lj_cluster)
         lj_cluster = self.rotate_atom_onto_x_axis(lj_cluster, atom_index=0)
@@ -167,7 +171,7 @@ class SaddlePointBenchmark(Benchmark):
             bin_search_steps = 2
 
         # retrieve lj cluster and find width
-        lj_cluster = self.get_base_gm_lj_structure(lj_cluster_size)
+        lj_cluster: Atoms = self.get_base_gm_lj_structure(lj_cluster_size)
         lj_cluster_width = np.max(lj_cluster.positions[:, 0]) - np.min(
             lj_cluster.positions[:, 0]
         )
@@ -197,18 +201,7 @@ class SaddlePointBenchmark(Benchmark):
                 md_temp=md_temp,
                 verbose=verbose,
             )
-            # if verbose > 0:
-            #     print(f'mean x pos after tuning: {np.mean(np.array([atoms[0].position[0] for atoms in lj_deformed_atoms_list]))}')
 
-            # convert rattle data to standard orientation
-            # lj_deformed_atoms_list_c = [
-            #     self.move_com_to_origin(lj_deformed_atoms)
-            #     for lj_deformed_atoms in lj_deformed_atoms_list
-            # ]
-            # lj_deformed_atoms_list_rc = [
-            #     self.rotate_atom_onto_x_axis(lj_deformed_atoms, atom_index=0)
-            #     for lj_deformed_atoms in lj_deformed_atoms_list_c
-            # ]
             if verbose > 0:
                 print(
                     f"mean x pos after rot center: {np.mean(np.array([atoms[0].position[0] for atoms in lj_deformed_atoms_list_rc]))}"
@@ -237,7 +230,7 @@ class SaddlePointBenchmark(Benchmark):
                 format="extxyz",
             )
 
-            # generate saddlepoint tuning data
+            # generate saddlepoint structures from rattled structures
             saddlepoint_tuning_atoms_list = []
             for lj_deformed_atoms in lj_deformed_atoms_list_rc:
                 saddlepoint_tuning_atoms_list.extend(
@@ -251,18 +244,22 @@ class SaddlePointBenchmark(Benchmark):
             write(
                 Path(
                     self.results_dir,
-                    f"saddlepoint_full_tuning_data.xyz",
+                    "saddlepoint_full_tuning_data.xyz",
                 ),
                 saddlepoint_tuning_atoms_list,
                 format="extxyz",
             )
+
+            # find clustering tolerances for each cluster object based on tuning data
+            print(len(saddlepoint_tuning_atoms_list))
             cluster_tol_dict = self.get_all_cts(
                 tuning_atoms_list=saddlepoint_tuning_atoms_list,
                 bin_search_steps=bin_search_steps,
-                unique_condition="ar",
                 verbose=verbose,
-                target_upper=True
+                ct_bound="lower"
             )
+            
+            
 
         # create default structures and interpolated structures
         # default structure moving atom x position should occur at the mean of the positions form the tuning structures
@@ -270,7 +267,7 @@ class SaddlePointBenchmark(Benchmark):
             steps=3, lj_cluster=lj_cluster
         )[:2]
 
-        moving_atom_index = np.argmax(lj_cluster.positions[:, 0])
+        moving_atom_index = int(np.argmax(lj_cluster.positions[:, 0]))
         std_dev_x = np.std(
             np.array(
                 [
@@ -298,13 +295,13 @@ class SaddlePointBenchmark(Benchmark):
         new_saddlepoint_atoms_list = self.generate_saddlepoint_structures(
             steps=int(interpolation_steps / 2),
             lj_cluster=lj_cluster,
-            offset=std_dev_x * 1.01,
+            offset=float(std_dev_x * 1.01),
         )
         new_saddlepoint_atoms_list.extend(
             self.generate_saddlepoint_structures(
                 steps=int(interpolation_steps / 4),
                 lj_cluster=lj_cluster,
-                offset=std_dev_x * 1.01,
+                offset=float(std_dev_x * 1.01),
                 range=(mean_x - std_dev_x, mean_x + std_dev_x),
             )
         )
@@ -312,7 +309,7 @@ class SaddlePointBenchmark(Benchmark):
             self.generate_saddlepoint_structures(
                 steps=int(interpolation_steps / 4),
                 lj_cluster=lj_cluster,
-                offset=std_dev_x * 1.01,
+                offset=float(std_dev_x * 1.01),
                 range=(mean_x - std_dev_x, mean_x + std_dev_x),
                 add_mid=True,
             )
@@ -361,6 +358,7 @@ class SaddlePointBenchmark(Benchmark):
                 )
             for new_atoms in tqdm(new_saddlepoint_atoms_list, disable=verbose == 0):
                 atoms_list = base_saddlepoint_atoms_list + [new_atoms]
+                atoms_list = self.assign_id_to_atoms_list(atoms_list)
                 unique_structures = (
                     self.unique_structures_from_list_of_atom_lists(
                         [atoms_list],

@@ -1,5 +1,3 @@
-from matplotlib import lines
-from readysetgo.structure_clustering import clustering_algorithms
 from saddlepoint import SaddlePointBenchmark
 from readysetgo.structure_clustering.global_descriptors.atomic_distances_descriptor import (
     AtomicDistancesDescriptor,

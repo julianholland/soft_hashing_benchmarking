@@ -1,3 +1,4 @@
+from tkinter import font
 from benchmark_core import Benchmark
 from ase import Atoms
 from ase.visualize import view
@@ -287,3 +288,34 @@ class TimingsBenchmark(Benchmark):
         plt.tight_layout()
         plt.show()
 
+
+    def plot_for_slides(self, timings_dict_of_dicts, timings_error: dict = None, extrapolate_to: int = 700000):
+        fig, ax_time = plt.subplots(1, 1, figsize=(12, 6))
+        plt.rcParams.update({'font.size': 18})
+        colours = [ "#006c66", "#a5b631"]
+        plot_grid=[True, True]
+        # Plot timing results
+        # ax_time.set_title("Duplicate Detection Algorithm Timing Benchmark")
+        for idx, (algorithm_name, timings_dict) in enumerate(timings_dict_of_dicts.items()):
+            sizes = list(timings_dict.keys())
+            times = list(timings_dict.values())
+            if 'ClassicClustering' in algorithm_name:
+                short_algorithm_name = 'distance matrix'
+            elif 'HashingClustering' in algorithm_name:
+                short_algorithm_name = 'multi hash'
+            
+            if plot_grid[idx]:
+                ax_time.plot(sizes, times, marker="o", linestyle="-", linewidth=4, markersize=4, color=colours[idx], label='')
+                ax_time.errorbar(sizes, times, yerr=list(timings_error[algorithm_name].values()) if timings_error else None, 
+                                marker="o", linestyle="-", capsize=6, elinewidth=3, color=colours[idx], label=short_algorithm_name)
+        ax_time.set_xlabel("Number of Structures in Database", fontsize=16)
+        ax_time.set_ylabel("Average Time to Check Structure (seconds)", fontsize=16)
+        ax_time.legend(loc="upper left")
+        ax_time.set_xlim(400, 5100)
+        ax_time.set_ylim(0, 0.178)
+        ax_time.tick_params(axis='both', which='major', labelsize=14)
+        ax_time.grid(True)
+
+        plt.tight_layout()
+        plt.savefig("timings_for_slides_both.png", dpi=300)
+        plt.show()

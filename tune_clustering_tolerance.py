@@ -9,9 +9,10 @@ from ase import Atoms
 import numpy as np
 import os
 from pathlib import Path
-
-from readysetgo.structure_clustering.clustering_algorithms.hashing_clustering_algorithm import (
-    HashingClusteringAlgorithm,
+from readysetgo.structure_clustering.global_descriptors.utils.format_atoms_list import assign_id_and_global_descriptor_to_atoms_list
+from readysetgo.structure_clustering.global_descriptors.core import GlobalDescriptor
+from readysetgo.structure_clustering.duplicate_detection_algorithms.hashing_duplicate_detection import (
+    HashingDuplicateDetection,
 )
 
 
@@ -39,7 +40,7 @@ def run_md(structure, seed, md_temp, name, calculator, save_traj, verbose=0):
     return md_structure
 
 
-def optimize_structure(structure, calculator, fmax, verbose=0):
+def optimize_structure(structure, calculator, fmax, verbose=0) -> Atoms|None:
     if fmax is None or fmax <= 0:
         return structure
     opt_structure = structure.copy()
@@ -55,6 +56,59 @@ def optimize_structure(structure, calculator, fmax, verbose=0):
     else:
         print("Warning: Optimization did not converge within the maximum number of steps.")
         return None
+
+def generate_rattle_tuning_data(
+    global_descriptor_object: GlobalDescriptor,
+    atoms_list: list[Atoms],
+    output_file_path: str | Path,
+    number_of_rattled_strucs: int,
+    rattle_std: float,
+    read_output_structures: bool = True,
+) -> list[Atoms]:
+    """generates a number of rattled structures based off an atoms list
+
+    Args:
+        global_descriptor_object (GlobalDescriptor): a readysetgo global descriptor object
+        atoms_list (list[Atoms]): a list of ase atoms objects
+        output_file_path (str | Path): the file path to where the rattled structures will be written
+        number_of_rattled_strucs (int): the number of rattled strucutres to generate per atom in the atoms list
+        rattle_std (float): the standard deviation of the rattle
+        read_output_structures (bool, optional): whether to read an existing file of output structures and reassign the global descriptor and ID or not. Defaults to True.
+
+    Raises:
+        TypeError: Ensures atoms list or atoms object is read in
+
+    Returns:
+        list[Atoms]: a list of rattled structures of length `len(atoms_list)*number_of_rattled_strucs`
+    """
+    if read_output_structures and os.path.exists(output_file_path):
+        print(f"Reading existing tuning data from {output_file_path}")
+        rattled_atoms_read = read(output_file_path, index=":")
+        if isinstance(rattled_atoms_read, list):
+            rattled_atoms_list = rattled_atoms_read
+        elif isinstance(rattled_atoms_read, Atoms):
+            rattled_atoms_list = [rattled_atoms_read]
+        else:
+            raise TypeError("Read structures must be either a list of Atoms objects or a single Atoms object.")
+    else:
+        rattled_atoms_list = []
+        atoms_list = assign_id_and_global_descriptor_to_atoms_list(global_descriptor_object, atoms_list)
+        for i, atoms in enumerate(atoms_list):
+            for seed in range(number_of_rattled_strucs):
+                rattled_atoms = atoms.copy()
+                rattled_atoms.rattle(stdev=rattle_std, rng=np.random.default_rng(803+seed))
+                rattled_atoms.info["original_structure_id"] = atoms.info["id"]
+                rattled_atoms_list.append(rattled_atoms)
+    
+    rattled_atoms_list = assign_id_and_global_descriptor_to_atoms_list(global_descriptor_object, rattled_atoms_list)
+    Path(output_file_path).parent.mkdir(exist_ok=True)
+    write(
+        Path(output_file_path),
+        rattled_atoms_list,
+    )
+    return rattled_atoms_list
+
+            
 
 
 def generate_tuning_data(
@@ -161,7 +215,7 @@ def tune_ct(cluster_object, atoms_list, target):
                 "tolerance", np.round(cluster_object.tolerance + step_size, decimals=6)
             )
             group_dict = cluster_object.group()
-            if isinstance(cluster_object, HashingClusteringAlgorithm):
+            if isinstance(cluster_object, HashingDuplicateDetection):
                 unique_structures = np.mean([len(v) for v in group_dict.values()])
             else:
                 unique_structures = len(group_dict)

@@ -1,9 +1,11 @@
 archive/
+C-VII/
 __pycache__/
 rsgo_testing/
 saddlepoint_*/
 timings/
-*png
+*q2gi.png
+*timings.png
 saddlepoint_lower_results/
 lj38_results/
 archive/

@@ -22,6 +22,8 @@ from readysetgo.structure_clustering.clustering_algorithms.experimental.hashing_
 from readysetgo.structure_clustering.clustering_algorithms.experimental.piecemeal_hashing_clustering_algorithm import (
     PiecemealHashingClusteringAlgorithm,
 )
+from readysetgo.structure_clustering.global_descriptors.atomic_distances_descriptor import AtomicDistancesDescriptor
+from scipy import cluster
 
 def set_up_clustering_algorithms(AR=0.4, algorithms=None):
     if algorithms is None:
@@ -82,6 +84,7 @@ def set_up_clustering_algorithms(AR=0.4, algorithms=None):
                 tolerance=0.01,
                 atoms_list=[],
             )
+        cluster_object.set_attribute("global_descriptor_object", AtomicDistancesDescriptor())
         alg_list.append(cluster_object)
 
 

@@ -72,7 +72,9 @@ memory_std_dict_of_dicts = pd.read_csv(Path(working_dir,"memory_std.csv"), index
 benchmark_object.double_test(time_dict_of_dicts)
 benchmark_object.double_test(memory_dict_of_dicts)
 
-benchmark_object.plot_results(time_dict_of_dicts, memory_dict_of_dicts, time_std_dict_of_dicts, memory_std_dict_of_dicts)
+benchmark_object.plot_for_slides(time_dict_of_dicts, time_std_dict_of_dicts)
+
+# benchmark_object.plot_results(time_dict_of_dicts, memory_dict_of_dicts, time_std_dict_of_dicts, memory_std_dict_of_dicts)
 
 # print(s_list)
 # print([s.info['global_descriptor'] for s in s_list])

@@ -11,12 +11,14 @@ from readysetgo.structure_clustering.clustering_algorithms.core import (
 from readysetgo.structure_clustering.clustering_algorithms.hashing_clustering_algorithm import (
     HashingClusteringAlgorithm,
 )
+from readysetgo.structure_clustering.clustering_algorithms.utils.tune_tolerance import tune_tolerance_value
 import numpy as np
+from numpy import dtype
 import pandas as pd
 from abc import ABC, abstractmethod
 from ase import Atoms
 from ase.calculators.calculator import BaseCalculator
-from typing import Union
+from typing import Union, Any
 
 
 class Benchmark(ABC):
@@ -64,114 +66,13 @@ class Benchmark(ABC):
             new_atoms_lol.append(new_atoms_list)
         return new_atoms_lol
 
-    def target_structure_binary_search(
-        self,
-        cluster_object: ClusteringAlgorithm,
-        atoms_list: "list[Atoms]",
-        steps: int = 20,
-        target_structures: int = 100,
-        start_min: float = 0.0,
-        start_max: float = 5.0,
-        unique_condition: str = "ar",
-        verbose: int = 0,
-        target_upper: bool = True,
-    ):
-        """
-        Perform a binary search to find the optimal tolerance for the clustering algorithm
-        that results in a number of unique structures close to the target number.
-        """
-        cluster_object.set_attribute("atoms_list", atoms_list)
-        # print('atoms_list:', len(atoms_list))
-        tolerance = start_max / 2
-        best_min = start_min
-        best_max = start_max
-        exact_list = []
-        all_diff_dict = {}
-        for _ in range(steps):
-            cluster_object.set_attribute("tolerance", tolerance)
-            unique_structures = self.unique_structures_from_list_of_atom_lists(
-                [atoms_list],
-                cluster_object,
-                unique_condition=unique_condition,
-                verbose=0,
-            )[0]
-            all_diff_dict[tolerance] = np.abs(unique_structures - target_structures)
-            # more tolerance means less unique structures
-            if (
-                unique_structures < target_structures
-            ):  # if unique structures is less than target we need to decrease tolerance
-                # decrease tolerance by moving max down
-                if verbose > 1:
-                    print(
-                        f"{unique_structures} found for tolerance: {tolerance}. Decreasing tolerance"
-                    )
-                best_max = tolerance
-            elif (
-                unique_structures > target_structures
-            ):  # if unique structures is more than target we need to increase tolerance
-                # increase tolerance by moving min up
-                if verbose > 1:
-                    print(
-                        f"{unique_structures} found for tolerance: {tolerance}. Increasing tolerance"
-                    )
-                best_min = tolerance
-            else:  # we found the exact number of unique structures save and continue searching
-                exact_list.append(tolerance)
-                if (
-                    (target_structures == 1) or target_upper
-                ):  # if target is 1 lower the tolerance until we find more than 1
-                    if verbose > 1:
-                        print(
-                            f"{unique_structures} found for tolerance: {tolerance}. Decreasing tolerance"
-                        )
-                    best_max = tolerance
-                elif (
-                    target_structures == len(atoms_list) or not target_upper
-                ):  # if target is max increase tolerance until we find less than max
-                    if verbose > 1:
-                        print(
-                            f"{unique_structures} found for tolerance: {tolerance}. Increasing tolerance"
-                        )
-                    best_min = tolerance
-                else:  # target structures is not one or the total length default to reducing the tolerance further
-                    if verbose > 1:
-                        print(
-                            f"{unique_structures} found for tolerance: {tolerance}. Decreasing tolerance"
-                        )
-
-                        best_max = tolerance
-            if verbose > 0:
-                print(
-                    f"Current tolerance: {tolerance}, unique structures: {unique_structures}, target: {target_structures}. iter {_}/{steps}",
-                    end="\r",
-                )
-            tolerance = (best_min + best_max) / 2
-        # print('exact_list', exact_list)
-        if len(exact_list) > 0:
-            if target_upper:
-                tolerance = max(exact_list)
-            else:
-                tolerance = min(exact_list)
-
-        else:
-            tolerance = [
-                tol
-                for tol, diff in all_diff_dict.items()
-                if diff == min(all_diff_dict.values())
-            ][0]
-        if verbose > 0:
-            print(
-                f"Final tolerance: {tolerance} with a difference of {all_diff_dict[tolerance]} from target structures ({target_structures}) found"
-            )
-        return tolerance
 
     def get_all_cts(
         self,
         tuning_atoms_list: "list[Atoms]",
         bin_search_steps: int = 20,
-        unique_condition: str = "ar",
-        target_structures: int = None,
-        target_upper: bool = False,
+        target_structures: int| None = None,
+        ct_bound: str|None = 'average',
         verbose: int = 0,
     ) -> "dict[str, float]":
         """
@@ -189,8 +90,8 @@ class Benchmark(ABC):
             target_structures (int): The target number of unique structures to aim for
                 during tuning. If None, it will be set to len(tuning_atoms_list) /
                 (number_of_rattled_strucs + 1).
-            target_upper (bool): Find the upper threshold that gives target_structures, if 
-                false find the lower threshold.
+            ct_bound (str|None): Specify which threshold to find: 'upper', 'lower', or 'average'.
+                If None, defaults to 'average'.
             verbose (int): Verbosity level. If greater than 0, progress will be printed
         Returns:
             dict[str, float]: A dictionary of clustering tolerances for each clustering algorithm.
@@ -219,16 +120,43 @@ class Benchmark(ABC):
             if verbose > 0:
                 print(f"Tuning {name}...")
             cluster_object = self.cluster_object_dict[name]
-            clustering_tolerance = self.target_structure_binary_search(
-                steps=bin_search_steps,
-                cluster_object=cluster_object,
-                atoms_list=tuning_atoms_list,
-                target_structures=target_structures,
-                unique_condition=unique_condition,
-                verbose=verbose,
-                target_upper=target_upper,
-            )
-
+            if ct_bound == 'upper':
+                clustering_tolerance = tune_tolerance_value(
+                    cluster_object=cluster_object,
+                    tuning_atoms_list=tuning_atoms_list,
+                    target_structures=target_structures,
+                    bin_search_steps=bin_search_steps,
+                    target_upper=True,
+                    verbose=verbose,
+                )
+            elif ct_bound == 'lower':
+                clustering_tolerance = tune_tolerance_value(
+                    cluster_object=cluster_object,
+                    tuning_atoms_list=tuning_atoms_list,
+                    target_structures=target_structures,
+                    verbose=verbose,
+                    target_upper=False,
+                )
+            
+            elif ct_bound=='average' or ct_bound is None:
+                upper_clustering_tolerance = tune_tolerance_value(
+                    cluster_object=cluster_object,
+                    tuning_atoms_list=tuning_atoms_list,
+                    target_structures=target_structures,
+                    verbose=verbose,
+                    target_upper=True,
+                )
+                lower_clustering_tolerance = tune_tolerance_value(
+                    bin_search_steps=bin_search_steps,
+                    cluster_object=cluster_object,
+                    tuning_atoms_list=tuning_atoms_list,
+                    target_structures=target_structures,
+                    verbose=verbose,
+                    target_upper=False,
+                )
+                clustering_tolerance = (upper_clustering_tolerance + lower_clustering_tolerance) / 2
+            else:
+                raise ValueError(f"ct_bound must be 'upper', 'lower', or 'average', got {ct_bound}")
             cluster_tol_dict[name] = clustering_tolerance
 
         if verbose > 0:
@@ -245,7 +173,7 @@ class Benchmark(ABC):
     ) -> "Union[float, int]":
         if isinstance(cluster_object, HashingClusteringAlgorithm):
             cluster_object.set_attribute("atoms_list", [])
-            hash_array= cluster_object.create_preinitialized_hashing_array(size=1002)
+            hash_array: np.ndarray[Any, np.dtype[int]] = cluster_object.create_preinitialised_hashing_array(len(atoms_list))
             # hash_dict = cluster_object.create_hashing_dict()
             ar_structures = 0
             vote_structures = 0
@@ -255,7 +183,7 @@ class Benchmark(ABC):
                 unique_structure, uniqueness_vote_array, hash_array = (
                     cluster_object.add_new_atoms(hash_array, atoms)
                 )
-                print('hash_array', hash_array)
+                # print('hash_array', hash_array)
                 # print(uniqueness_vote_array)
                 ar_structures += int(unique_structure)
                 vote_structures += np.max(uniqueness_vote_array)
@@ -275,6 +203,7 @@ class Benchmark(ABC):
             elif unique_condition == "ar":
                 new_structures = ar_structures
             # elif unique_condition == "membership_score":
+            # print('hashing  structures: ', new_structures )
             #     new_structures = mu_structures
 
         else:

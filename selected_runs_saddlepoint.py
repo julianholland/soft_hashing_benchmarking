@@ -2,7 +2,7 @@ from pathlib import Path
 
 import numpy as np
 from single_saddlepoint import two_gi_test
-from plot_saddlepoint import plot_temp_weighted_interpolation_paths, plot_q2gi_bars, plot_q2gi_lines, plot_adv
+from plot_saddlepoint import plot_temp_weighted_interpolation_paths, plot_q2gi_bars_slides, plot_q2gi_lines, plot_adv
 from saddlepoint import SaddlePointBenchmark
 from readysetgo.structure_clustering.global_descriptors.atomic_distances_descriptor import AtomicDistancesDescriptor
 from set_up_clustering_algs import set_up_clustering_algorithms
@@ -12,17 +12,23 @@ from ase.calculators.lj import LennardJones
 n = 200
 alg_list = [
     f"hash_gauss_{n}",
+    f"hash_gauss_{1}",
     "classic_e_c",
 ]
 cluster_object_dict = set_up_clustering_algorithms(AR=0.5, algorithms=alg_list, )
 base_dir = Path("saddlepoint_nb_results")
-std_dev_list = np.round(np.array([0.001, 0.002, 0.005, 0.01, 0.02, 0.04]), decimals=5)
+# std_dev_list = np.round(np.array(list(range(1, 8))) * 0.005, decimals=5)
+std_dev_list = [0.01, 0.02, 0.025, 0.03, 0.035, 0.04]
+size_list = [2]
+
 run=True
 
 if run:
     global_descriptor = AtomicDistancesDescriptor()
-    global_descriptor.set_attribute('dimensions', 128)
-    for i in range(40, 65):
+    
+    for i in size_list:
+        atom_number=2*i-1
+        global_descriptor.set_attribute('dimensions', int(atom_number*(atom_number-1)//2)) # natural dimensions for ADV
         runs_type_dict={
             'std_dev_scan_size':std_dev_list, 
             'size_scan_std_dev': [i]}
@@ -33,7 +39,7 @@ if run:
             for size in runs_type_dict['size_scan_std_dev']:
                 job_types[f'std_{std}_size_{size}']=[std, size]
 
-        print(job_types)
+        print(f'size: {i}, atom_number: {atom_number}, global_descriptor dimensions: {global_descriptor.dimensions}\n')
                 
 
         for job, params in job_types.items():
@@ -67,23 +73,26 @@ if run:
 
 
 
-        plot_q2gi_bars(
-                fig_file_name=f"saddlepoint_q2gi_bars_size_{params[1]}.png",
+        plot_q2gi_bars_slides(
+                fig_file_name=f"saddlepoint_q2gi_bars_slides_size_{params[1]}.png",
                 working_dir=base_dir,
                 size=params[1],
                 dpi=300,
+                N=n,
             )
 
         plot_temp_weighted_interpolation_paths(working_dir=base_dir,
                                             fig_file_name=f'temp_interpolation_path_size_{params[1]}.png',
                                             size=params[1],
-                                            dpi=300)
+                                            dpi=300,
+                                            N=n,)
 
         plot_temp_weighted_interpolation_paths(working_dir=base_dir,
                                             fig_file_name=f'temp_interpolation_path_size_{params[1]}_zoom.png',
                                             size=params[1],
                                             dpi=300,
-                                            zoom=True)
+                                            zoom=True,
+                                            N=n,)
         # plot_benchmark_results(
         #     working_dir,
         #     variable_list=params[1],
@@ -99,6 +108,7 @@ plot_q2gi_lines(
         # std_devs=[0.002, 0.02, 0.04],
         # size_range=[2, 11],
         dpi=300,
+        N=n,
     )
 
 # plot_adv(working_dir=Path("saddlepoint_nb_results"),
