@@ -1,4 +1,3 @@
-from math import log
 from sys import stdout
 from tqdm import tqdm
 from ase.optimize import BFGS
@@ -9,11 +8,11 @@ from ase import Atoms
 import numpy as np
 import os
 from pathlib import Path
-from readysetgo.structure_clustering.global_descriptors.utils.format_atoms_list import assign_id_and_global_descriptor_to_atoms_list
-from readysetgo.structure_clustering.global_descriptors.core import GlobalDescriptor
-from readysetgo.structure_clustering.duplicate_detection_algorithms.hashing_duplicate_detection import (
-    HashingDuplicateDetection,
+from readysetgo.structure_clustering.global_descriptors.utils.format_atoms_list import (
+    assign_id_and_global_descriptor_to_atoms_list,
 )
+from readysetgo.structure_clustering.global_descriptors.core import GlobalDescriptor
+from ase.calculators.calculator import BaseCalculator
 
 
 def run_md(structure, seed, md_temp, name, calculator, save_traj, verbose=0):
@@ -40,7 +39,7 @@ def run_md(structure, seed, md_temp, name, calculator, save_traj, verbose=0):
     return md_structure
 
 
-def optimize_structure(structure, calculator, fmax, verbose=0) -> Atoms|None:
+def optimize_structure(structure, calculator, fmax, verbose=0) -> Atoms | None:
     if fmax is None or fmax <= 0:
         return structure
     opt_structure = structure.copy()
@@ -54,8 +53,11 @@ def optimize_structure(structure, calculator, fmax, verbose=0) -> Atoms|None:
     if opt.converged:
         return opt_structure
     else:
-        print("Warning: Optimization did not converge within the maximum number of steps.")
+        print(
+            "Warning: Optimization did not converge within the maximum number of steps."
+        )
         return None
+
 
 def generate_rattle_tuning_data(
     global_descriptor_object: GlobalDescriptor,
@@ -89,18 +91,26 @@ def generate_rattle_tuning_data(
         elif isinstance(rattled_atoms_read, Atoms):
             rattled_atoms_list = [rattled_atoms_read]
         else:
-            raise TypeError("Read structures must be either a list of Atoms objects or a single Atoms object.")
+            raise TypeError(
+                "Read structures must be either a list of Atoms objects or a single Atoms object."
+            )
     else:
         rattled_atoms_list = []
-        atoms_list = assign_id_and_global_descriptor_to_atoms_list(global_descriptor_object, atoms_list)
+        atoms_list = assign_id_and_global_descriptor_to_atoms_list(
+            global_descriptor_object, atoms_list
+        )
         for i, atoms in enumerate(atoms_list):
             for seed in range(number_of_rattled_strucs):
                 rattled_atoms = atoms.copy()
-                rattled_atoms.rattle(stdev=rattle_std, rng=np.random.default_rng(803+seed))
+                rattled_atoms.rattle(
+                    stdev=rattle_std, rng=np.random.default_rng(803 + seed)
+                )
                 rattled_atoms.info["original_structure_id"] = atoms.info["id"]
                 rattled_atoms_list.append(rattled_atoms)
-    
-    rattled_atoms_list = assign_id_and_global_descriptor_to_atoms_list(global_descriptor_object, rattled_atoms_list)
+
+    rattled_atoms_list = assign_id_and_global_descriptor_to_atoms_list(
+        global_descriptor_object, rattled_atoms_list
+    )
     Path(output_file_path).parent.mkdir(exist_ok=True)
     write(
         Path(output_file_path),
@@ -108,22 +118,20 @@ def generate_rattle_tuning_data(
     )
     return rattled_atoms_list
 
-            
-
 
 def generate_tuning_data(
-    global_descriptor_object,
-    calculator,
-    atoms_list,
-    output_file_path,
-    save_opt,
-    number_of_rattled_strucs,
-    rattle_type,
-    read_output_structures=True,
-    rattle_std=0.0,
-    fmax=0.01,
-    md_temp=300,
-    verbose=0,
+    global_descriptor_object: GlobalDescriptor,
+    calculator: BaseCalculator,
+    atoms_list: list[Atoms],
+    output_file_path: str | Path,
+    save_opt: bool,
+    number_of_rattled_strucs: int,
+    rattle_type: str,
+    read_output_structures: bool = True,
+    rattle_std: float = 0.0,
+    fmax: float | None = 0.01,
+    md_temp: float = 300,
+    verbose: int = 0,
 ) -> "list[Atoms]":
     """
     Generates the data for tuning this data will consist of a file containing atoms,
@@ -147,7 +155,7 @@ def generate_tuning_data(
         post_opt_structures = read(output_file_path, index=":")
         if not isinstance(post_opt_structures, list):
             post_opt_structures = [post_opt_structures]
-        
+
     else:
         max_dist_list = []
         for i, atoms in enumerate(atoms_list):
@@ -165,26 +173,38 @@ def generate_tuning_data(
                 continue
             post_rattle_structures = [structure]
             if verbose > 0:
-                print(
-                    f"Generating {number_of_rattled_strucs} MD rattled structures"
-                )
-            for seed in tqdm(range(number_of_rattled_strucs), disable=verbose==0):
+                print(f"Generating {number_of_rattled_strucs} MD rattled structures")
+            for seed in tqdm(range(number_of_rattled_strucs), disable=verbose == 0):
                 if rattle_type == "rattle":
                     rattled_structure = structure.copy()
                     # rattled_structure.rattle(stdev=rattle_std)
-                    rattled_structure.rattle(stdev=rattle_std, rng=np.random.default_rng(seed))
+                    rattled_structure.rattle(
+                        stdev=rattle_std, rng=np.random.default_rng(seed)
+                    )
                 else:
                     rattled_structure = run_md(
-                        structure, seed, md_temp=md_temp, name=str(i), calculator=calculator, save_traj=True, verbose=verbose
+                        structure,
+                        seed,
+                        md_temp=md_temp,
+                        name=str(i),
+                        calculator=calculator,
+                        save_traj=True,
+                        verbose=verbose,
                     ).copy()
-    
-                
+
                 post_rattle_structures.append(rattled_structure)
             if verbose > 0:
                 print(f"Optimizing {len(post_rattle_structures)} structures")
             # for j, rattled_structure in tqdm(enumerate(post_rattle_structures), total=len(post_rattle_structures), disable=verbose==0):
             for j, rattled_structure in enumerate(post_rattle_structures):
-                opt_structure=optimize_structure(rattled_structure, calculator, fmax, verbose=verbose)
+                opt_structure = optimize_structure(
+                    rattled_structure, calculator, fmax, verbose=verbose
+                )
+                if opt_structure is None:
+                    raise ValueError(
+                        "Optimization did not converge for structure with original ID "
+                        f"{atoms.info['id']} and rattle seed {seed}."
+                    )
                 opt_structure.info["id"] = i * len(post_rattle_structures) + j
                 global_descriptor_object.set_attribute("structure", opt_structure)
 
@@ -196,44 +216,10 @@ def generate_tuning_data(
                 post_opt_structures.append(opt_structure)
 
     if save_opt:
-        Path(output_file_path.parent).mkdir(exist_ok=True)
+        Path(output_file_path).parent.mkdir(exist_ok=True)
         write(
             Path(output_file_path),
             post_opt_structures,
         )
 
     return post_opt_structures
-
-
-def tune_ct(cluster_object, atoms_list, target):
-    def calculate_upper_limit_ct(atoms_list, step_size) -> float:
-        cluster_object.set_attribute("tolerance", 0.0)
-        cluster_object.set_attribute("atoms_list", atoms_list)
-        unique_structures = target + 1
-        while unique_structures > target:
-            cluster_object.set_attribute(
-                "tolerance", np.round(cluster_object.tolerance + step_size, decimals=6)
-            )
-            group_dict = cluster_object.group()
-            if isinstance(cluster_object, HashingDuplicateDetection):
-                unique_structures = np.mean([len(v) for v in group_dict.values()])
-            else:
-                unique_structures = len(group_dict)
-
-            print(
-                f"tolerance: {np.round(cluster_object.tolerance, decimals=6)}, detected unique structures: {unique_structures}, target: {target}",
-                " " * 50,
-                end="\r",
-            )
-        print(
-            "Final tolerance:",
-            np.round(cluster_object.tolerance, decimals=6),
-            "detected unique structures:",
-            unique_structures,
-            "target:",
-            target,
-        )
-        return cluster_object.tolerance
-
-    max_tol = calculate_upper_limit_ct(atoms_list, 0.0001)
-    return max_tol

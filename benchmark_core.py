@@ -5,13 +5,11 @@ from ase.calculators.emt import EMT
 from readysetgo.structure_clustering.global_descriptors.core import (
     GlobalDescriptor,
 )
-from readysetgo.structure_clustering.clustering_algorithms.core import (
-    ClusteringAlgorithm,
+from readysetgo.structure_clustering.duplicate_detection_algorithms.core import (
+    DuplicateDetectionAlgorithm,
 )
-from readysetgo.structure_clustering.clustering_algorithms.hashing_clustering_algorithm import (
-    HashingClusteringAlgorithm,
-)
-from readysetgo.structure_clustering.clustering_algorithms.utils.tune_tolerance import tune_tolerance_value
+
+from readysetgo.structure_clustering.duplicate_detection_algorithms.utils.tune_tolerance import tune_tolerance_value
 import numpy as np
 from numpy import dtype
 import pandas as pd
@@ -24,7 +22,7 @@ from typing import Union, Any
 class Benchmark(ABC):
     def __init__(
         self,
-        cluster_object_dict: "dict[str, ClusteringAlgorithm]",
+        duplicate_detection_object_dict: dict[str, DuplicateDetectionAlgorithm],
         global_descriptor: GlobalDescriptor,
         number_of_rattled_strucs: int,
         use_default_values: bool,
@@ -34,7 +32,7 @@ class Benchmark(ABC):
         calculator: BaseCalculator = EMT(),
         struc_cap: int = 0,
     ):
-        self.cluster_object_dict = cluster_object_dict
+        self.duplicate_detection_object_dict = duplicate_detection_object_dict
         self.global_descriptor = global_descriptor
         self.number_of_rattled_strucs = number_of_rattled_strucs
         self.use_default_values = use_default_values
@@ -105,7 +103,7 @@ class Benchmark(ABC):
 
         cts_to_calculate = [
             name
-            for name in self.cluster_object_dict.keys()
+            for name in self.duplicate_detection_object_dict.keys()
             if name not in self.default_ct_dict
         ]
 
@@ -119,10 +117,10 @@ class Benchmark(ABC):
         for name in cts_to_calculate:
             if verbose > 0:
                 print(f"Tuning {name}...")
-            cluster_object = self.cluster_object_dict[name]
+            duplicate_detection_object = self.duplicate_detection_object_dict[name]
             if ct_bound == 'upper':
                 clustering_tolerance = tune_tolerance_value(
-                    cluster_object=cluster_object,
+                    duplicate_detection_object=duplicate_detection_object,
                     tuning_atoms_list=tuning_atoms_list,
                     target_structures=target_structures,
                     bin_search_steps=bin_search_steps,
@@ -131,7 +129,7 @@ class Benchmark(ABC):
                 )
             elif ct_bound == 'lower':
                 clustering_tolerance = tune_tolerance_value(
-                    cluster_object=cluster_object,
+                    duplicate_detection_object=duplicate_detection_object,
                     tuning_atoms_list=tuning_atoms_list,
                     target_structures=target_structures,
                     verbose=verbose,
@@ -140,7 +138,7 @@ class Benchmark(ABC):
             
             elif ct_bound=='average' or ct_bound is None:
                 upper_clustering_tolerance = tune_tolerance_value(
-                    cluster_object=cluster_object,
+                    duplicate_detection_object=duplicate_detection_object,
                     tuning_atoms_list=tuning_atoms_list,
                     target_structures=target_structures,
                     verbose=verbose,
@@ -148,7 +146,7 @@ class Benchmark(ABC):
                 )
                 lower_clustering_tolerance = tune_tolerance_value(
                     bin_search_steps=bin_search_steps,
-                    cluster_object=cluster_object,
+                    duplicate_detection_object=duplicate_detection_object,
                     tuning_atoms_list=tuning_atoms_list,
                     target_structures=target_structures,
                     verbose=verbose,
@@ -167,70 +165,37 @@ class Benchmark(ABC):
     def run_clustering_on_atoms_list(
         self,
         atoms_list: "list[Atoms]",
-        cluster_object: ClusteringAlgorithm,
-        unique_condition: str = "ar",
+        duplicate_detection_object: DuplicateDetectionAlgorithm,
         verbose: int = 0,
-    ) -> "Union[float, int]":
-        if isinstance(cluster_object, HashingClusteringAlgorithm):
-            cluster_object.set_attribute("atoms_list", [])
-            hash_array: np.ndarray[Any, np.dtype[int]] = cluster_object.create_preinitialised_hashing_array(len(atoms_list))
-            # hash_dict = cluster_object.create_hashing_dict()
-            ar_structures = 0
-            vote_structures = 0
-            # mu_structures = 0
-
-            for atoms in atoms_list:
-                unique_structure, uniqueness_vote_array, hash_array = (
-                    cluster_object.add_new_atoms(hash_array, atoms)
-                )
-                # print('hash_array', hash_array)
-                # print(uniqueness_vote_array)
-                ar_structures += int(unique_structure)
-                vote_structures += np.max(uniqueness_vote_array)
-                # mu_structures += 1-(np.log(np.max(uniqueness_vote_array)+(1/len(hash_dict)))/-np.log(len(hash_dict)))
-                # mu = np.log(
-                #     (len(hash_array) * np.max(uniqueness_vote_array)) + 1
-                # ) / np.log(len(hash_array) + 1)
-
-                # mu_structures += mu
-
-                # if verbose > 0:
-                #     print(
-                #         f"Structure ID {atoms.info['id']} uniqueness vote array: {uniqueness_vote_array}, membership score: {mu}"
-                #     )
-            if unique_condition == "vote":
-                new_structures = vote_structures
-            elif unique_condition == "ar":
-                new_structures = ar_structures
-            # elif unique_condition == "membership_score":
-            # print('hashing  structures: ', new_structures )
-            #     new_structures = mu_structures
-
-        else:
-            cluster_object.set_attribute("atoms_list", atoms_list)
-            cluster_object.set_attribute("global_descriptor_array", np.array([]))
-            cluster_object.set_attribute("dist_mat", np.array([]))
-            group_dict = cluster_object.group()
-            new_structures = len(group_dict)
+    ) -> int:
+  
+        duplicate_detection_object.set_attribute("atoms_list", atoms_list)
+        duplicate_detection_object.reset_duplicate_detection(reset_indexing=True)
+        duplicate_detection_object.preinitialise_global_descriptor_array(size=len(atoms_list))
+        new_structures = 0
+        for atoms in atoms_list:
+            input_descriptor = duplicate_detection_object.get_input_global_descriptor(atoms)
+            new_structures += duplicate_detection_object.duplicate_check(atoms, input_global_descriptor=input_descriptor)
+            duplicate_detection_object.add_to_global_descriptor_array(atoms, input_global_descriptor=input_descriptor)
+        
 
         if verbose:
             print(
-                f"Found {new_structures} unique structures using {cluster_object.__str__()}"
+                f"Found {new_structures} unique structures using {duplicate_detection_object.__str__()}"
             )
         return new_structures
 
     def unique_structures_from_list_of_atom_lists(
         self,
         new_atoms_lol: "list[list[Atoms]]",
-        cluster_object: ClusteringAlgorithm,
-        unique_condition: str = "ar",
+        duplicate_detection_object: DuplicateDetectionAlgorithm,
         verbose: int = 0,
     ) -> "list[int]":
         """
         Run a single clustering algorithm on the provided atoms list of lists.
         Args:
             new_atoms_lol (list[list[Atoms]]): A list of lists of Atoms objects to be clustered.
-            cluster_object (ClusteringAlgorithm): The clustering algorithm to be used.
+            duplicate_detection_object (DuplicateDetectionAlgorithm): The duplicate detection algorithm to be used.
             vote (bool): Whether to use voting for determining unique structures (only for HashingClusteringAlgorithm).
             verbose (int): Verbosity level. If greater than 0, progress will be printed
         Returns:
@@ -239,11 +204,11 @@ class Benchmark(ABC):
         """
         unique_structure_num_list = []
         if verbose > 0:
-            print(f"running {cluster_object.__str__()} clustering...")
+            print(f"running {duplicate_detection_object.__str__()} duplicate detection...")
         for atoms_list in tqdm(new_atoms_lol, disable=verbose == 0):
-            cluster_object.set_attribute("atoms_list", atoms_list)
+            duplicate_detection_object.set_attribute("atoms_list", atoms_list)
             unique_structures = self.run_clustering_on_atoms_list(
-                atoms_list, cluster_object, unique_condition, verbose=verbose
+                atoms_list, duplicate_detection_object, verbose=verbose
             )
             unique_structure_num_list.append(unique_structures)
 

@@ -4,6 +4,9 @@ from ase.io import read, write
 from pathlib import Path
 from benchmark_core import Benchmark
 from tune_clustering_tolerance import generate_tuning_data, optimize_structure
+from readysetgo.structure_clustering.global_descriptors.utils.format_atoms_list import (
+    assign_id_and_global_descriptor_to_atoms_list,
+)
 from matplotlib import pyplot as plt
 import pandas as pd
 from scipy.spatial.transform import Rotation as R
@@ -20,13 +23,14 @@ class SaddlePointBenchmark(Benchmark):
 
         elif lj_cluster_size > 2 and lj_cluster_size <= 150:
             result = read(
-                Path("lj_all", "xyz", f"{lj_cluster_size}.xyz"), format="xyz",
-                index=0
+                Path("lj_all", "xyz", f"{lj_cluster_size}.xyz"), format="xyz", index=0
             )
             lj_cluster: Atoms = result if isinstance(result, Atoms) else result[0]
 
         else:
-            raise ValueError(f"lj_cluster_size must be between 2 and 150. Not {lj_cluster_size}")
+            raise ValueError(
+                f"lj_cluster_size must be between 2 and 150. Not {lj_cluster_size}"
+            )
 
         optimized = optimize_structure(
             lj_cluster, calculator=self.calculator, fmax=0.05
@@ -90,7 +94,7 @@ class SaddlePointBenchmark(Benchmark):
         offset: float = 0.0,
         range: tuple | None = None,
         add_mid: bool = False,
-    )-> list[Atoms]:
+    ) -> list[Atoms]:
         base_cell = 10.0
 
         moving_atom_index = int(np.argmax(lj_cluster.positions[:, 0]))
@@ -154,16 +158,15 @@ class SaddlePointBenchmark(Benchmark):
 
     def run_benchmark(
         self,
-        lj_cluster_size=2,
-        unique_condition="membership_score",
-        fmax=0.05,
-        md_temp=300,
-        rattle_std=0.1,
-        regenerate_data=False,
-        dummy_run=False,
-        interpolation_steps=10000,
-        bin_search_steps=20,
-        verbose=0,
+        lj_cluster_size: int = 2,
+        fmax: float | None = 0.05,
+        md_temp: int = 300,
+        rattle_std: float = 0.1,
+        regenerate_data: bool = False,
+        dummy_run: bool = False,
+        interpolation_steps: int = 10000,
+        bin_search_steps: int = 20,
+        verbose: int = 0,
     ):
         if dummy_run:
             self.number_of_rattled_strucs = 3
@@ -189,9 +192,7 @@ class SaddlePointBenchmark(Benchmark):
                 global_descriptor_object=self.global_descriptor,
                 calculator=self.calculator,
                 atoms_list=[lj_cluster],
-                output_file_path=Path(
-                    self.results_dir, "lj_deformed_tuning_data.xyz"
-                ),
+                output_file_path=Path(self.results_dir, "lj_deformed_tuning_data.xyz"),
                 save_opt=True,
                 number_of_rattled_strucs=self.number_of_rattled_strucs,
                 rattle_type="rattle",
@@ -240,7 +241,11 @@ class SaddlePointBenchmark(Benchmark):
                         lj_cluster_width=lj_cluster_width,
                     )[:2]
                 )  # only two structures for tuning first and last should be the same
-            saddlepoint_tuning_atoms_list=self.assign_global_descriptor_to_atoms_list(saddlepoint_tuning_atoms_list)
+            saddlepoint_tuning_atoms_list = (
+                assign_id_and_global_descriptor_to_atoms_list(
+                    self.global_descriptor, saddlepoint_tuning_atoms_list
+                )
+            )
             write(
                 Path(
                     self.results_dir,
@@ -256,10 +261,8 @@ class SaddlePointBenchmark(Benchmark):
                 tuning_atoms_list=saddlepoint_tuning_atoms_list,
                 bin_search_steps=bin_search_steps,
                 verbose=verbose,
-                ct_bound="lower"
+                ct_bound="average",
             )
-            
-            
 
         # create default structures and interpolated structures
         # default structure moving atom x position should occur at the mean of the positions form the tuning structures
@@ -322,24 +325,25 @@ class SaddlePointBenchmark(Benchmark):
         )
         # write(f'fordamian_lj_size_{lj_cluster_size}.xyz', new_saddlepoint_atoms_list, format="extxyz")
         # assign all structures their global descriptors
-        base_saddlepoint_atoms_list=self.assign_global_descriptor_to_atoms_list(base_saddlepoint_atoms_list )
-        new_saddlepoint_atoms_list=self.assign_global_descriptor_to_atoms_list(new_saddlepoint_atoms_list)
+        base_saddlepoint_atoms_list = assign_id_and_global_descriptor_to_atoms_list(
+            self.global_descriptor, base_saddlepoint_atoms_list
+        )
+        new_saddlepoint_atoms_list = assign_id_and_global_descriptor_to_atoms_list(
+            self.global_descriptor, new_saddlepoint_atoms_list
+        )
 
-        base_saddlepoint_atoms_list=self.assign_id_to_atoms_list(base_saddlepoint_atoms_list)
-        new_saddlepoint_atoms_list=self.assign_id_to_atoms_list(new_saddlepoint_atoms_list, start_id=len(base_saddlepoint_atoms_list))
+        # base_saddlepoint_atoms_list=self.assign_id_to_atoms_list(base_saddlepoint_atoms_list)
+        # new_saddlepoint_atoms_list=self.assign_id_to_atoms_list(new_saddlepoint_atoms_list, start_id=len(base_saddlepoint_atoms_list))
 
         # perform clustering for each cluster object
-        cluster_object_unique_structures_dict = {}
-        for cluster_object in self.cluster_object_dict.values():
+        duplicate_detection_object_unique_structures_dict = {}
+        for dda in self.duplicate_detection_object_dict.values():
             if verbose > 0:
-                print("Saddle Point benchmark for", cluster_object.__str__())
-            cluster_object.set_attribute(
-                "tolerance", cluster_tol_dict[cluster_object.__str__()]
-            )
+                print("Saddle Point benchmark for", dda.__str__())
+            dda.set_attribute("tolerance", cluster_tol_dict[dda.__str__()])
             og_unique_structures = self.unique_structures_from_list_of_atom_lists(
                 [base_saddlepoint_atoms_list],
-                cluster_object,
-                unique_condition=unique_condition,
+                dda,
                 verbose=verbose,
             )[0]
 
@@ -348,7 +352,7 @@ class SaddlePointBenchmark(Benchmark):
                     "Original unique structures:",
                     og_unique_structures,
                     "with tolerance:",
-                    cluster_tol_dict[cluster_object.__str__()],
+                    cluster_tol_dict[dda.__str__()],
                 )
 
             unique_structures_by_new_atoms_pos_list = []
@@ -358,25 +362,25 @@ class SaddlePointBenchmark(Benchmark):
                 )
             for new_atoms in tqdm(new_saddlepoint_atoms_list, disable=verbose == 0):
                 atoms_list = base_saddlepoint_atoms_list + [new_atoms]
+                atoms_list = assign_id_and_global_descriptor_to_atoms_list(self.global_descriptor, atoms_list)
                 atoms_list = self.assign_id_to_atoms_list(atoms_list)
                 unique_structures = (
                     self.unique_structures_from_list_of_atom_lists(
                         [atoms_list],
-                        cluster_object,
-                        unique_condition=unique_condition,
+                        dda,
                         verbose=0,
                     )[0]
                     - og_unique_structures
                 )
                 unique_structures_by_new_atoms_pos_list.append(unique_structures)
-            cluster_object_unique_structures_dict[cluster_object.__str__()] = (
+            duplicate_detection_object_unique_structures_dict[dda.__str__()] = (
                 unique_structures_by_new_atoms_pos_list
             )
 
         # save results to csv
         # df = self.add_data_to_df(
         #     filename=f"{self.results_dir}/saddlepoint_benchmark_results.csv",
-        #     data_dict=cluster_object_unique_structures_dict,
+        #     data_dict=duplicate_detection_object_unique_structures_dict,
         #     index_col=[pos.positions[-1][0] for pos in new_saddlepoint_atoms_list],
         #     index_col_name="SaddlePoint",
         #     reset=True,
@@ -384,7 +388,7 @@ class SaddlePointBenchmark(Benchmark):
         # )
         # df.to_csv(f"{self.results_dir}/saddlepoint_benchmark_results.csv", index=True)
         df = pd.DataFrame(
-            cluster_object_unique_structures_dict,
+            duplicate_detection_object_unique_structures_dict,
             index=[pos.positions[-1][0] for pos in new_saddlepoint_atoms_list],
         )
 

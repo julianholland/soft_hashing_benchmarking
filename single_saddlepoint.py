@@ -1,24 +1,12 @@
-from matplotlib import lines
-from readysetgo.structure_clustering import clustering_algorithms
 from saddlepoint import SaddlePointBenchmark
-from readysetgo.structure_clustering.global_descriptors.atomic_distances_descriptor import (
-    AtomicDistancesDescriptor,
-)
 from ase.calculators.lj import LennardJones
-from set_up_clustering_algs import set_up_clustering_algorithms
 from pathlib import Path
 import matplotlib.pyplot as plt
-import matplotlib.patches as patches
-from ase.io import read, write
-import matplotlib.image as mpimg
+from ase.io import read
 import numpy as np
 import pandas as pd
-from tqdm import std, tqdm
 import json
 import io
-import os
-import ast
-from ase.visualize import view
 # from ase.visualize import view
 
 
@@ -37,9 +25,6 @@ def two_gi_test(
     if verbose > 0:
         print(str(working_dir))
 
-
-
-    completed_variable_list = []
     if read_json and len(list(Path.glob((Path(working_dir)), "lj_data.json"))) > 0:
         if test_json_load(Path(working_dir, "lj_data.json")):
            return load_lj_data_from_json(Path(working_dir, "lj_data.json"))
@@ -48,7 +33,6 @@ def two_gi_test(
     lj_data_dict = {}
     df = saddlepoint_object.run_benchmark(
         lj_cluster_size=size,
-        unique_condition="ar",
         fmax=None,
         md_temp=30000,
         regenerate_data=regenerate_data,
