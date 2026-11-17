@@ -1,0 +1,41 @@
+[project]
+name = "soft-hashing-benchmarking"
+version = "0.1.0"
+description = "Benchmarks and application studies for global descriptor + duplicate detection algorithm combinations."
+readme = "README.md"
+authors = [
+    { name = "julianholland", email = "holland@fhi.mpg.de" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "ase>=3.29.0",
+    "deduplicate-lib",
+    "dscribe>=2.1.2",
+    "h5py>=3.16.0",
+    "matplotlib>=3.11.2",
+    "numba>=0.68.1",
+    "numpy>=2.4.6",
+    "pandas>=3.1.1",
+    "pympler>=1.1",
+    "readysetgo",
+    "scipy>=1.17.1",
+    "tqdm>=4.70.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+readysetgo = { path = "../ReadySetGO", editable = true }
+deduplicate-lib = { path = "../deduplicate", editable = true }
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["needs_data: requires input datasets under data/ (skipped if missing)"]
