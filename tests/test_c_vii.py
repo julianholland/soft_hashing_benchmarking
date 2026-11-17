@@ -1,6 +1,6 @@
 from ase import Atoms
 
-from conftest import require_data
+from .conftest import require_data
 from soft_hashing_benchmarking.applications.c_vii import load_c24_structures, make_default_dda
 
 

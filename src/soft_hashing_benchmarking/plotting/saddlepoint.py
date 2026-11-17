@@ -187,6 +187,8 @@ def plot_temp_weighted_interpolation_paths(
 
     img_mid = mpimg.imread(Path(working_dir, "tmp_mid.png"))
     img_left = mpimg.imread(Path(working_dir, "tmp_left.png"))
+    Path(working_dir, "tmp_mid.png").unlink()  # scratch renders, only needed for imread
+    Path(working_dir, "tmp_left.png").unlink()
     # img_right = mpimg.imread(Path(working_dir, "tmp_right.png"))
     # img_right = img_left[]
 

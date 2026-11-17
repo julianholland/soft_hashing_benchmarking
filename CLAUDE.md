@@ -43,7 +43,13 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
 
 ## Testing
 
-`env -u VIRTUAL_ENV uv run pytest -q`. The tests are fast; ones needing large data use
-`conftest.require_data(...)` and skip if the data is missing. Never run full benchmarks as a test.
-For a quick end-to-end check: `run_c_vii.py --tuning-structures 10 --sweep-structures 20 --sweep-steps 3`
-(then delete that `output/`).
+`env -u VIRTUAL_ENV uv run pytest -q` runs everything (~20 s). Use `-m "not workflow"` for the unit tests only.
+
+- `tests/`: unit tests for the package.
+- `tests/workflows/`: one end-to-end test per results/ workflow (`@pytest.mark.workflow`). Each loads the
+  `run_*.py` / `plot_*.py` scripts with `load_script()`, calls `main(output_dir=tmp_path, <tiny settings>)`, and
+  checks the CSV/JSON/PNG outputs. A new workflow needs a test here.
+- Every `run_*.py` / `plot_*.py` keeps full-scale settings as module constants and takes keyword overrides
+  (including `output_dir`) in `main()`. Keep it that way so the tests can run them small.
+- Tests needing large data use `tests.conftest.require_data(...)` and skip if it's missing. The Felix test builds a
+  synthetic HDF5 instead of reading the 2.9 GB `data/Felix_repo/subset.h5`. Never run full-scale benchmarks as a test.

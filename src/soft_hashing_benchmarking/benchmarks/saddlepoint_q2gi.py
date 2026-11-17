@@ -19,6 +19,9 @@ def two_gi_test(
     read_json: bool = True,
     verbose: int = 0,
     dummy_run: bool = False,
+    interpolation_steps: int = 10000,
+    bin_search_steps: int = 50,
+    md_temp: int = 30000,
 ):
     if working_dir.exists() is False:
         working_dir.mkdir(parents=True, exist_ok=True)
@@ -26,7 +29,7 @@ def two_gi_test(
         print(str(working_dir))
 
     if read_json and len(list(Path.glob((Path(working_dir)), "lj_data.json"))) > 0:
-        if test_json_load(Path(working_dir, "lj_data.json")):
+        if json_loads_ok(Path(working_dir, "lj_data.json")):
            return load_lj_data_from_json(Path(working_dir, "lj_data.json"))
 
 
@@ -34,9 +37,10 @@ def two_gi_test(
     df = saddlepoint_object.run_benchmark(
         lj_cluster_size=size,
         fmax=None,
-        md_temp=30000,
+        md_temp=md_temp,
         regenerate_data=regenerate_data,
-        bin_search_steps=50,
+        interpolation_steps=interpolation_steps,
+        bin_search_steps=bin_search_steps,
         verbose=verbose,
         rattle_std=std_dev,
         dummy_run=dummy_run,
@@ -267,7 +271,7 @@ def load_lj_data_from_json(json_input):
     return reconstructed
 
 
-def test_json_load(json_path):
+def json_loads_ok(json_path) -> bool:
     try:
         _ = load_lj_data_from_json(json_path)
         return True

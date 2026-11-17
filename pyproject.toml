@@ -38,4 +38,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["needs_data: requires input datasets under data/ (skipped if missing)"]
+markers = [
+    "needs_data: requires input datasets under data/ (skipped if missing)",
+    "workflow: end-to-end run+plot of a results/ workflow at tiny scale (deselect with -m \"not workflow\")",
+]

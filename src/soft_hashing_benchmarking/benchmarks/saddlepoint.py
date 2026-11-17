@@ -171,7 +171,7 @@ class SaddlePointBenchmark(Benchmark):
     ):
         if dummy_run:
             self.number_of_rattled_strucs = 3
-            interpolation_steps = 10000
+            interpolation_steps = 200
             bin_search_steps = 2
 
         # retrieve lj cluster and find width

@@ -17,7 +17,8 @@ Expects `../ReadySetGO` and `../deduplicate` checkouts next to this repo (linked
 
 ```bash
 uv sync
-uv run pytest
+uv run pytest                      # all tests incl. tiny end-to-end runs of every workflow (~20 s)
+uv run pytest -m "not workflow"    # unit tests only
 uv run python results/applications/c_vii/run_c_vii.py
 ```
 

@@ -24,17 +24,24 @@ NUMBER_OF_STRUCTURES = 5000
 BASE_SEED = 803
 
 
-def main() -> None:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    dda_dict = set_up_duplicate_detection_algorithms(AR=ACCEPTANCE_RATE, algorithms=ALGORITHMS)
+def main(
+    output_dir: Path = OUTPUT_DIR,
+    algorithms: list[str] = ALGORITHMS,
+    sample_size: int = SAMPLE_SIZE,
+    step_size: int = STEP_SIZE,
+    number_of_structures: int = NUMBER_OF_STRUCTURES,
+) -> None:
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    dda_dict = set_up_duplicate_detection_algorithms(AR=ACCEPTANCE_RATE, algorithms=algorithms)
 
     time_dfs, memory_dfs = [], []
-    for i in range(SAMPLE_SIZE):
+    for i in range(sample_size):
         timings, memory = run_timings_benchmark(
             dda_dict,
             global_descriptor=AtomicDistancesDescriptor(),
-            step_size=STEP_SIZE,
-            number_of_structures=NUMBER_OF_STRUCTURES,
+            step_size=step_size,
+            number_of_structures=number_of_structures,
             seed=BASE_SEED + i,
         )
         time_dfs.append(pd.DataFrame(timings))
@@ -42,9 +49,9 @@ def main() -> None:
 
     for name, dfs in (("timings", time_dfs), ("memory", memory_dfs)):
         grouped = pd.concat(dfs).groupby(level=0)
-        grouped.mean().to_csv(OUTPUT_DIR / f"{name}_mean.csv")
-        grouped.std().to_csv(OUTPUT_DIR / f"{name}_std.csv")
-    print(f"Wrote CSVs to {OUTPUT_DIR}")
+        grouped.mean().to_csv(output_dir / f"{name}_mean.csv")
+        grouped.std().to_csv(output_dir / f"{name}_std.csv")
+    print(f"Wrote CSVs to {output_dir}")
 
 
 if __name__ == "__main__":

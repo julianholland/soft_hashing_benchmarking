@@ -26,23 +26,38 @@ STD_DEVS = [1e-5, 1e-4, 1e-3, 1e-2, 1e-1]
 SIZES = [3, 4, 5, 6, 7, 8, 9, 10]
 DESCRIPTOR_DIMENSIONS = 256
 NUMBER_OF_RATTLED_STRUCS = 500
+INTERPOLATION_STEPS = 10000
+BIN_SEARCH_STEPS = 50
 
 
-def descriptor_results_dir(global_descriptor) -> Path:
-    return OUTPUT_DIR / f"saddlepoint_nb_results_{global_descriptor}_avg_tol"
+def descriptor_results_dir(global_descriptor, output_dir: Path = OUTPUT_DIR) -> Path:
+    return Path(output_dir) / f"saddlepoint_nb_results_{global_descriptor}_avg_tol"
 
 
-def main() -> None:
-    dda_dict = set_up_duplicate_detection_algorithms(AR=ACCEPTANCE_RATE, algorithms=ALGORITHMS)
+def main(
+    output_dir: Path = OUTPUT_DIR,
+    global_descriptors: list | None = None,
+    sizes: list[int] = SIZES,
+    std_devs: list[float] = STD_DEVS,
+    algorithms: list[str] = ALGORITHMS,
+    descriptor_dimensions: int = DESCRIPTOR_DIMENSIONS,
+    number_of_rattled_strucs: int = NUMBER_OF_RATTLED_STRUCS,
+    interpolation_steps: int = INTERPOLATION_STEPS,
+    bin_search_steps: int = BIN_SEARCH_STEPS,
+) -> None:
+    """Run every (descriptor, size, std_dev) job. ``global_descriptors=None`` means MBTR + GlobalSOAP."""
+    if global_descriptors is None:
+        global_descriptors = [MBTRDescriptor(), GlobalSOAPDescriptor()]
+    dda_dict = set_up_duplicate_detection_algorithms(AR=ACCEPTANCE_RATE, algorithms=algorithms)
 
-    for global_descriptor in [MBTRDescriptor(), GlobalSOAPDescriptor()]:
-        global_descriptor.set_attribute("dimensions", DESCRIPTOR_DIMENSIONS)
+    for global_descriptor in global_descriptors:
+        global_descriptor.set_attribute("dimensions", descriptor_dimensions)
         for dda in dda_dict.values():
             dda.set_attribute("global_descriptor_object", global_descriptor)
-        base_dir = descriptor_results_dir(global_descriptor)
+        base_dir = descriptor_results_dir(global_descriptor, output_dir)
 
-        for size in SIZES:
-            for std_dev in STD_DEVS:
+        for size in sizes:
+            for std_dev in std_devs:
                 working_dir = base_dir / f"std_{std_dev}_size_{size}"
                 print(f"{global_descriptor} | size={size} std={std_dev} -> {working_dir}")
                 benchmark = SaddlePointBenchmark(
@@ -53,7 +68,7 @@ def main() -> None:
                     results_dir=working_dir,
                     use_default_values=False,
                     struc_cap=0,
-                    number_of_rattled_strucs=NUMBER_OF_RATTLED_STRUCS,
+                    number_of_rattled_strucs=number_of_rattled_strucs,
                 )
                 two_gi_test(
                     std_dev=std_dev,
@@ -64,6 +79,8 @@ def main() -> None:
                     read_json=True,
                     verbose=1,
                     dummy_run=False,
+                    interpolation_steps=interpolation_steps,
+                    bin_search_steps=bin_search_steps,
                 )
 
 
