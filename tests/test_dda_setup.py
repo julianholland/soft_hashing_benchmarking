@@ -1,22 +1,29 @@
 import pytest
+from deduplicate_lib.plugins.duplicate_detection_algorithms.distance_matrix import DistanceMatrix
+from deduplicate_lib.plugins.duplicate_detection_algorithms.multi_hashing import MultiHashing
 
-from soft_hashing_benchmarking.common.dda_setup import set_up_duplicate_detection_algorithms
+from soft_hashing_benchmarking.common.dda_setup import dda_name, make_dda, set_up_duplicate_detection_algorithms
 
 
 def test_builds_requested_algorithms():
-    ddas = set_up_duplicate_detection_algorithms(
-        AR=0.5, algorithms=["hash_gauss_200", "hash_gauss_1", "distance_matrix"]
-    )
-    assert set(ddas) == {
-        "HashingDuplicateDetection_N200",
-        "HashingDuplicateDetection_N1",
-        "DistanceMatrixDuplicateDetection",
-    }
-    assert ddas["HashingDuplicateDetection_N200"].acceptance_rate == 0.5
+    ddas = set_up_duplicate_detection_algorithms(algorithms=["hash_gauss_200", "hash_gauss_1", "distance_matrix"])
+    assert set(ddas) == {"MultiHashing_N200", "MultiHashing_N1", "DistanceMatrix"}
+    assert isinstance(ddas["MultiHashing_N200"], MultiHashing)
+    assert ddas["MultiHashing_N200"].perturbations == 200
+    assert ddas["MultiHashing_N200"].acceptance_threshold == pytest.approx(0.6827, abs=1e-4)
+    assert isinstance(ddas["DistanceMatrix"], DistanceMatrix)
 
 
-def test_plain_hash_name_works():
-    assert list(set_up_duplicate_detection_algorithms(algorithms=["hash_50"])) == ["HashingDuplicateDetection_N50"]
+def test_sigma_acceptance_threshold_is_passed_through():
+    dda = make_dda("hash_200", sigma_acceptance_threshold=2)
+    assert dda.acceptance_threshold == pytest.approx(0.9545, abs=1e-4)
+
+
+def test_name_is_stable_when_tolerance_changes():
+    dda = make_dda("hash_50")
+    before = dda_name(dda)
+    dda.tolerance = 0.123
+    assert dda_name(dda) == before == "MultiHashing_N50"
 
 
 def test_unknown_name_raises():

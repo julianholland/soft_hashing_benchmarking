@@ -1,7 +1,7 @@
 from ase import Atoms
 
 from .conftest import require_data
-from soft_hashing_benchmarking.applications.c_vii import load_c24_structures, make_default_dda
+from soft_hashing_benchmarking.applications.c_vii import load_c24_structures, make_default_dda, make_default_descriptor
 
 
 @require_data("C-VII", "10GPa")
@@ -13,7 +13,6 @@ def test_load_c24_subset_is_reproducible():
     assert all(abs(a.positions - b.positions).max() < 1e-12 for a, b in zip(first, second))
 
 
-def test_default_dda():
-    dda = make_default_dda(dimensions=64, perturbations=20)
-    assert dda.perturbations == 20
-    assert dda.global_descriptor_object.dimensions == 64
+def test_default_dda_and_descriptor():
+    assert make_default_dda(perturbations=20).perturbations == 20
+    assert make_default_descriptor(dimensions=64).gd_dimensions == 64

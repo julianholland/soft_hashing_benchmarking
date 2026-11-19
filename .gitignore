@@ -11,11 +11,13 @@ results/**/output/
 # Large input datasets (kept on disk, not in git)
 data/C-VII/
 data/Felix_repo/
+data/methane/
 data/optimized_structures/
 
 # Large legacy outputs
 legacy/archive/
 legacy/results/saddlepoint/
+legacy/results/saddlepoint_old_method/
 legacy/results/timings/
 legacy/results/lj38_results/
 legacy/results/failed_hash_results/

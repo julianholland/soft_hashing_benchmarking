@@ -8,13 +8,9 @@ from pathlib import Path
 import numpy as np
 from ase import Atoms
 from ase.io import read
-from readysetgo.structure_clustering.duplicate_detection_algorithms.hashing_duplicate_detection import (
-    HashingDuplicateDetection,
-)
-from readysetgo.structure_clustering.global_descriptors.atomic_distances_descriptor import (
-    AtomicDistancesDescriptor,
-)
+from deduplicate_lib.plugins.duplicate_detection_algorithms.multi_hashing import MultiHashing
 
+from soft_hashing_benchmarking.common.adv_descriptor import ADVDescriptor
 from soft_hashing_benchmarking.common.paths import DATA_DIR
 
 C_VII_DIR = DATA_DIR / "C-VII" / "10GPa"
@@ -32,17 +28,16 @@ def load_c24_structures(
     return [read(res_files[i]) for i in subset]
 
 
-def make_default_dda(
-    dimensions: int = 128, perturbations: int = 200, acceptance_rate: float = 0.5
-) -> HashingDuplicateDetection:
-    """The AtomicDistances + multi-hash combination used for the C-VII study."""
-    gd_object = AtomicDistancesDescriptor()
-    gd_object.set_attribute("dimensions", dimensions)
-    dda_object = HashingDuplicateDetection(
-        tolerance=0.5,  # placeholder, tuned later
-        atoms_list=[],
-        global_descriptor_object=gd_object,
+def make_default_descriptor(dimensions: int = 128) -> ADVDescriptor:
+    """ADV descriptor used for the C-VII study (same settings as multi_hash_paper_data's c-vii_probe)."""
+    return ADVDescriptor(structure=None, max_distance=10.0, gd_dimensions=dimensions)
+
+
+def make_default_dda(perturbations: int = 200, sigma_acceptance_threshold: int = 1) -> MultiHashing:
+    """Multi-hash DDA template used for the C-VII study (tolerance is tuned later)."""
+    return MultiHashing(
+        tolerance=0.5,
+        perturbations=perturbations,
+        sigma_accepatnce_threshold=sigma_acceptance_threshold,  # (sic) deduplicate_lib spelling
+        max_vector_array_size=1,  # template only; sized per use via tuning_copy()
     )
-    dda_object.set_attribute("perturbations", perturbations)
-    dda_object.set_attribute("acceptance_rate", acceptance_rate)
-    return dda_object
