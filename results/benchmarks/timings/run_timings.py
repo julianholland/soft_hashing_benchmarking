@@ -21,7 +21,7 @@ SIGMA_ACCEPTANCE_THRESHOLD = 1
 TOLERANCE = 0.01
 SEEDS = [803, 804, 805, 806, 807]
 STEP_SIZE = 500
-NUMBER_OF_STRUCTURES = 5000
+NUMBER_OF_STRUCTURES = 20000
 
 
 def results_csv(output_dir: Path, label: str, seed: int) -> Path:
