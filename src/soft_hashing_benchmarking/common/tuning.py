@@ -1,42 +1,90 @@
-"""Tolerance tuning and tolerance sweeps shared by the applications."""
+"""Tolerance tuning and tolerance sweeps on top of deduplicate_lib.
+
+deduplicate_lib's own ``PerturbedDatasetReclustering`` perturbs the descriptor vectors with Gaussian
+noise. The studies here perturb the *structures* instead (rattling atoms, then recomputing
+descriptors), so :class:`PrecomputedTuningSet` reuses deduplicate_lib's binary search over a tuning
+set we build ourselves.
+"""
 
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from ase import Atoms
-from readysetgo.structure_clustering.duplicate_detection_algorithms.core import (
-    DuplicateDetectionAlgorithm,
-)
-from readysetgo.structure_clustering.duplicate_detection_algorithms.utils.tune_tolerance import (
-    tune_tolerance_value,
-)
+from deduplicate_lib.core.duplicate_detection_algorithm import DuplicateDetectionAlgorithm
+from deduplicate_lib.core.tolerance_calculator import ToleranceCalculator
 
+from soft_hashing_benchmarking.common.descriptors import descriptor_matrix
 from soft_hashing_benchmarking.common.tuning_data import generate_rattle_tuning_data
 
-TUNE_TYPES = ("average", "upper", "lower")
+THRESHOLDS = ("average", "loose", "tight")
+
+
+class PrecomputedTuningSet(ToleranceCalculator):
+    """Find the tolerance at which ``tuning_vectors`` has ``target_unique_vectors`` unique vectors.
+
+    ``threshold``: ``"loose"`` = largest such tolerance, ``"tight"`` = smallest, ``"average"`` = their mean
+    (same meaning as deduplicate_lib's ``PerturbedDatasetReclustering``). The DDA passed in is not modified.
+    """
+
+    def __init__(
+        self,
+        duplicate_detection_algorithm_object: DuplicateDetectionAlgorithm,
+        tuning_vectors: np.ndarray,
+        target_unique_vectors: int,
+        threshold: str = "average",
+        binary_search_steps: int = 20,
+    ) -> None:
+        super().__init__(duplicate_detection_algorithm_object, binary_search_steps=binary_search_steps)
+        if threshold not in THRESHOLDS:
+            raise ValueError(f"Invalid threshold {threshold!r}. Must be one of {THRESHOLDS}.")
+        self.tuning_vectors = np.asarray(tuning_vectors, dtype=float)
+        self.target_unique_vectors = int(target_unique_vectors)
+        self.threshold = threshold
+
+    def calculate_tolerance(self) -> float:
+        self.tuning_array = self.tuning_vectors  # used by tolerance_upper_bound()
+        tuning_dda = self.duplicate_detection_algorithm_object.tuning_copy(self.tuning_array)
+        target = self.target_unique_vectors
+
+        if self.threshold == "loose":
+            return self.binary_search_tolerance(tuning_dda, target, find_largest_tolerance_for_target=True)
+        low = self.binary_search_tolerance(tuning_dda, target, find_largest_tolerance_for_target=False)
+        if self.threshold == "tight":
+            return low
+        high = self.binary_search_tolerance(tuning_dda, target, find_largest_tolerance_for_target=True)
+        return (low + high) / 2
+
+
+def tune_tolerance(
+    dda: DuplicateDetectionAlgorithm,
+    tuning_vectors: np.ndarray,
+    target_unique_vectors: int,
+    threshold: str = "average",
+    binary_search_steps: int = 20,
+) -> float:
+    """Convenience wrapper around :class:`PrecomputedTuningSet`."""
+    return PrecomputedTuningSet(
+        dda, tuning_vectors, target_unique_vectors, threshold=threshold, binary_search_steps=binary_search_steps
+    ).calculate_tolerance()
 
 
 def quick_tune(
-    dda_object: DuplicateDetectionAlgorithm,
+    dda: DuplicateDetectionAlgorithm,
+    global_descriptor,
     atoms_list: list[Atoms],
     rattled_output_path: Path,
     rattle_std: float = 0.001,
     number_of_rattled_strucs: int = 5,
-    tune_type: str = "average",
-    bin_search_steps: int = 10,
+    threshold: str = "average",
+    binary_search_steps: int = 10,
 ) -> float:
-    """Tune ``dda_object``'s tolerance so rattled copies of ``atoms_list`` collapse back to ``len(atoms_list)``.
+    """Tune ``dda`` so rattled copies of ``atoms_list`` collapse back to ``len(atoms_list)`` unique structures.
 
-    ``tune_type``: ``"upper"`` / ``"lower"`` use the upper / lower edge of the tolerance window that
-    gives the target count; ``"average"`` returns their midpoint. The rattled structures are written
-    to ``rattled_output_path``.
+    The rattled structures are written to ``rattled_output_path``.
     """
-    if tune_type not in TUNE_TYPES:
-        raise ValueError(f"Unsupported tune_type: {tune_type!r}. Supported: {TUNE_TYPES}")
-
     rattled_atoms_list = generate_rattle_tuning_data(
-        global_descriptor_object=dda_object.global_descriptor_object,
+        global_descriptor_object=global_descriptor,
         atoms_list=atoms_list,
         output_file_path=Path(rattled_output_path),
         number_of_rattled_strucs=number_of_rattled_strucs,
@@ -44,51 +92,43 @@ def quick_tune(
         read_output_structures=False,
     )
     print(f"Generated {len(rattled_atoms_list)} rattled structures for tuning.")
+    return tune_tolerance(
+        dda,
+        descriptor_matrix(rattled_atoms_list),
+        target_unique_vectors=len(atoms_list),
+        threshold=threshold,
+        binary_search_steps=binary_search_steps,
+    )
 
-    def _tune(target_upper: bool) -> float:
-        return tune_tolerance_value(
-            duplicate_detection_object=dda_object,
-            tuning_atoms_list=rattled_atoms_list,
-            target_structures=len(atoms_list),
-            bin_search_steps=bin_search_steps,
-            target_upper=target_upper,
-            verbose=1,
-        )
 
-    if tune_type == "upper":
-        return _tune(True)
-    if tune_type == "lower":
-        return _tune(False)
-    return (_tune(True) + _tune(False)) / 2
+def count_unique(dda: DuplicateDetectionAlgorithm, vectors: np.ndarray) -> int:
+    """Unique vectors in ``vectors`` with ``dda``'s settings (works on a fresh copy; ``dda`` is untouched)."""
+    return dda.tuning_copy(np.asarray(vectors, dtype=float)).get_dataset_unique_structures()
 
 
 def tolerance_sweep(
-    dda_object: DuplicateDetectionAlgorithm,
+    dda: DuplicateDetectionAlgorithm,
+    vectors: np.ndarray,
     min_tol: float,
     max_tol: float,
     steps: int = 30,
 ) -> pd.DataFrame:
-    """Run duplicate detection on ``dda_object.atoms_list`` at ``steps`` tolerances in [min_tol, max_tol].
+    """Unique vectors in ``vectors`` at ``steps`` tolerances in [min_tol, max_tol].
 
-    Returns a DataFrame with columns ``tolerance``, ``unique_structures`` and ``eliminations``
-    (the number of structures newly eliminated at that tolerance compared with the previous one).
+    Returns a DataFrame with multi_hash_paper_data's tolerance-probe columns ``Tolerance``, ``Unique Structures``
+    and ``New Eliminations`` (structures newly eliminated compared with the previous tolerance), which
+    ``plotting.plot_benchmark_results.plot_tolerance_probe`` reads.
     """
-    dataset_length = len(dda_object.atoms_list)
+    vectors = np.asarray(vectors, dtype=float)
+    sweep_dda = dda.tuning_copy(vectors)  # sized to the data; dda itself is untouched
     rows = []
     total_eliminated_so_far = 0
     for tol in np.linspace(min_tol, max_tol, steps):
-        dda_object.set_attribute("tolerance", float(tol))
-        dda_object.reset_duplicate_detection(reset_indexing=True)
-        unique_structures = int(dda_object.detect_duplicates_in_atoms_list(reset_indexing=False))
-        total_eliminated = dataset_length - unique_structures
+        sweep_dda.tolerance = float(tol)
+        unique_structures = int(sweep_dda.get_dataset_unique_structures())
+        total_eliminated = len(vectors) - unique_structures
         new_eliminations = total_eliminated - total_eliminated_so_far
         total_eliminated_so_far = total_eliminated
         print(f"tol={tol:.6f}: {unique_structures} unique, {new_eliminations} new eliminations")
-        rows.append(
-            {
-                "tolerance": float(tol),
-                "unique_structures": unique_structures,
-                "eliminations": new_eliminations,
-            }
-        )
+        rows.append({"Tolerance": float(tol), "Unique Structures": unique_structures, "New Eliminations": new_eliminations})
     return pd.DataFrame(rows)

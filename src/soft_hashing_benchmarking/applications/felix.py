@@ -9,17 +9,10 @@ from pathlib import Path
 import numpy as np
 from ase import Atoms
 from ase.io import iread
+from deduplicate_lib.core.duplicate_detection_algorithm import DuplicateDetectionAlgorithm
+from deduplicate_lib.plugins.duplicate_detection_algorithms.distance_matrix import DistanceMatrix
+from deduplicate_lib.plugins.duplicate_detection_algorithms.multi_hashing import MultiHashing
 from h5py import File
-from readysetgo.structure_clustering.duplicate_detection_algorithms.core import (
-    DuplicateDetectionAlgorithm,
-)
-from readysetgo.structure_clustering.duplicate_detection_algorithms.distance_matrix_duplicate_detection import (
-    DistanceMatrixDuplicateDetection,
-)
-from readysetgo.structure_clustering.duplicate_detection_algorithms.hashing_duplicate_detection import (
-    HashingDuplicateDetection,
-)
-from readysetgo.structure_clustering.global_descriptors.core import GlobalDescriptor
 from tqdm import tqdm
 
 from soft_hashing_benchmarking.common.paths import DATA_DIR
@@ -27,30 +20,12 @@ from soft_hashing_benchmarking.common.paths import DATA_DIR
 FELIX_DIR = DATA_DIR / "Felix_repo"
 
 
-def create_dda(
-    gd_object: GlobalDescriptor,
-    atoms_list: list[Atoms],
-    dda_type: str = "hashing",
-    perturbations: int = 200,
-) -> DuplicateDetectionAlgorithm:
-    if not isinstance(atoms_list, list):
-        atoms_list = [atoms_list]
-
+def create_dda(dda_type: str = "hashing", perturbations: int = 200) -> DuplicateDetectionAlgorithm:
+    """DDA template for the Felix study (tolerance is tuned later; sized per use via tuning_copy())."""
     if dda_type == "hashing":
-        dda_object = HashingDuplicateDetection(
-            tolerance=0.05,  # placeholder, tuned later
-            atoms_list=atoms_list,
-            global_descriptor_object=gd_object,
-        )
-        dda_object.set_attribute("perturbations", perturbations)
-        dda_object.set_attribute("acceptance_rate", 0.5)
-        return dda_object
+        return MultiHashing(tolerance=0.05, perturbations=perturbations, max_vector_array_size=1)
     if dda_type == "distance_matrix":
-        return DistanceMatrixDuplicateDetection(
-            tolerance=0.05,
-            atoms_list=atoms_list,
-            global_descriptor_object=gd_object,
-        )
+        return DistanceMatrix(tolerance=0.05, max_vector_array_size=1)
     raise ValueError(
         f"Unsupported dda_type: {dda_type}. Supported types are 'hashing' and 'distance_matrix'."
     )

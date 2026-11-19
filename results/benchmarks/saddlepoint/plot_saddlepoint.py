@@ -1,48 +1,47 @@
-"""Plots for the saddlepoint benchmark, read from the lj_data.json files written by run_saddlepoint.py."""
+"""Plots for the saddlepoint (2GI) benchmark with multi_hash_paper_data's plotting, for each ``output/<descriptor>/``:
+  - ``perturbation_magnitude_<m>_size_<n>.png``: Q2GI vs number of perturbed structures (convergence)
+  - ``final_q2gi_bar_chart_size_<n>.png``: Q2GI per rattle magnitude, relative q_in/q_out stacked
+  - ``cumulative_q2gi_bar_chart_all_sizes.png``: mean Q2GI over sizes, stacked per size
+"""
 
 from pathlib import Path
 
-from run_saddlepoint import N_PERTURBATIONS, OUTPUT_DIR, SIZES
+import matplotlib.pyplot as plt
+from run_saddlepoint import OUTPUT_DIR
 
-from soft_hashing_benchmarking.plotting.saddlepoint import (
-    plot_q2gi_bars_slides,
-    plot_q2gi_lines,
-    plot_temp_weighted_interpolation_paths,
+from soft_hashing_benchmarking.plotting.plot_benchmark_results import (
+    plot_bar_chart_for_perturbation_magnitude_change,
+    plot_convergence_of_perturbed_structures,
+    plot_size_cumulative_bar_chart_for_perturbation_magnitude_change,
 )
 
-DPI = 300
-LINE_PLOT_STD_DEVS = [1e-5, 1e-4, 1e-3, 1e-2]
+
+def parse_csv_name(path: Path) -> tuple[float, int]:
+    """``perturbation_magnitude_0.01_size_3.csv`` -> ``(0.01, 3)``."""
+    parts = path.stem.split("_")
+    return float(parts[2]), int(parts[4])
 
 
-def main(
-    output_dir: Path = OUTPUT_DIR,
-    sizes: list[int] = SIZES,
-    line_std_devs: list[float] = LINE_PLOT_STD_DEVS,
-    n_perturbations: int = N_PERTURBATIONS,
-) -> None:
-    results_dirs = sorted(Path(output_dir).glob("saddlepoint_nb_results_*"))
-    if not results_dirs:
-        raise FileNotFoundError(f"No results in {output_dir}; run run_saddlepoint.py first.")
+def main(output_dir: Path = OUTPUT_DIR) -> None:
+    output_dir = Path(output_dir)
+    descriptor_dirs = sorted(d.parent for d in output_dir.glob("*/size_data.csv"))
+    if not descriptor_dirs:
+        raise FileNotFoundError(f"No finished results (size_data.csv) in {output_dir}; run run_saddlepoint.py first.")
 
-    for base_dir in results_dirs:
-        print(f"Plotting {base_dir.name}")
-        for size in sizes:
-            plot_q2gi_bars_slides(
-                fig_file_name=f"saddlepoint_q2gi_bars_slides_size_{size}.png",
-                working_dir=base_dir, size=size, dpi=DPI, N=n_perturbations,
-            )
-            plot_temp_weighted_interpolation_paths(
-                working_dir=base_dir, fig_file_name=f"temp_interpolation_path_size_{size}.png",
-                size=size, dpi=DPI, N=n_perturbations,
-            )
-            plot_temp_weighted_interpolation_paths(
-                working_dir=base_dir, fig_file_name=f"temp_interpolation_path_size_{size}_zoom.png",
-                size=size, dpi=DPI, zoom=True, N=n_perturbations,
-            )
-        plot_q2gi_lines(
-            fig_file_name="saddlepoint_q2gi_lines.png",
-            working_dir=base_dir, std_devs=line_std_devs, dpi=DPI, N=n_perturbations,
+    for descriptor_dir in descriptor_dirs:
+        print(f"Plotting {descriptor_dir.name}")
+        csv_paths = sorted(descriptor_dir.glob("perturbation_magnitude_*_size_*.csv"))
+        for csv_path in csv_paths:
+            plot_convergence_of_perturbed_structures(csv_path)
+            plt.close("all")
+        parsed = [parse_csv_name(p) for p in csv_paths]
+        for size in sorted({size for _, size in parsed}):
+            plot_bar_chart_for_perturbation_magnitude_change(descriptor_dir, size)
+            plt.close("all")
+        plot_size_cumulative_bar_chart_for_perturbation_magnitude_change(
+            descriptor_dir, sorted({magnitude for magnitude, _ in parsed})
         )
+        plt.close("all")
 
 
 if __name__ == "__main__":

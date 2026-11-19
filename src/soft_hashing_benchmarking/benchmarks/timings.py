@@ -1,25 +1,19 @@
 """Timings benchmark: how fast (and with how much memory) structures can be added to a growing dataset.
 
-Plain functions (no Benchmark base class). Plotting lives in
-:mod:`soft_hashing_benchmarking.plotting.timings`.
+Uses deduplicate_lib's streaming API: for each new structure, ``duplicate_check()`` against the
+dataset, then ``add_input_vector_to_dda()``. Descriptor computation is done up front and is not timed.
+Plotting lives in :mod:`soft_hashing_benchmarking.plotting.timings`.
 """
 
 import time
 
 import numpy as np
 from ase import Atoms
-from pympler import asizeof
-from readysetgo.structure_clustering.duplicate_detection_algorithms.core import (
-    DuplicateDetectionAlgorithm,
-)
-from readysetgo.structure_clustering.duplicate_detection_algorithms.hashing_duplicate_detection import (
-    HashingDuplicateDetection,
-)
-from readysetgo.structure_clustering.global_descriptors.core import GlobalDescriptor
-from readysetgo.structure_clustering.global_descriptors.utils.format_atoms_list import (
-    assign_id_and_global_descriptor_to_atoms_list,
-)
+from deduplicate_lib.core.duplicate_detection_algorithm import DuplicateDetectionAlgorithm
+from deduplicate_lib.plugins.duplicate_detection_algorithms.multi_hashing import MultiHashing
 from tqdm import tqdm
+
+from soft_hashing_benchmarking.common.descriptors import assign_descriptors, descriptor_matrix
 
 
 def _cubic_side_length(num_atoms: int, density: float, atom_mass: float = 12.011) -> float:
@@ -30,7 +24,7 @@ def _cubic_side_length(num_atoms: int, density: float, atom_mass: float = 12.011
 
 
 def create_random_structure_dataset(
-    global_descriptor: GlobalDescriptor,
+    global_descriptor,
     number_of_structures: int,
     number_of_atoms: int = 5,
     density: float = 1.7,
@@ -48,71 +42,60 @@ def create_random_structure_dataset(
         )
         for _ in range(number_of_structures)
     ]
-    return assign_id_and_global_descriptor_to_atoms_list(global_descriptor, structures)
+    return assign_descriptors(global_descriptor, structures)
 
 
-def _memory_footprint(dda: DuplicateDetectionAlgorithm) -> int:
-    if isinstance(dda, HashingDuplicateDetection):
-        hash_array = dda.global_descriptor_array
-        return asizeof.asizeof(hash_array[hash_array != 0])
-    return asizeof.asizeof(dda.dist_mat)
+def data_structure_bytes(dda: DuplicateDetectionAlgorithm) -> int:
+    """Bytes of the structure the DDA grows per vector: hash tables + unique counts for MultiHashing,
+    the filled n x n part of the distance matrix otherwise."""
+    if isinstance(dda, MultiHashing):
+        dda.flush()  # merge pending hashes into the sorted tables
+        return int(sum(t.nbytes for t in dda.sorted_hashes) + dda.unique_counts[: dda.vector_count].nbytes)
+    return int(dda.get_filled_distance_matrix().nbytes)
 
 
 def time_dda(
-    dda: DuplicateDetectionAlgorithm,
-    structures: list[Atoms],
+    template: DuplicateDetectionAlgorithm,
+    vectors: np.ndarray,
     step_size: int = 10,
-    anomaly_threshold: float | None = 0.01,
 ) -> tuple[dict[int, float], dict[int, int]]:
-    """Add ``structures`` to ``dda`` one at a time, timing each batch of ``step_size``.
+    """Stream ``vectors`` into a fresh copy of ``template``, timing each batch of ``step_size``.
 
-    Returns ``(timings, memory)`` dicts keyed by the number of structures in the dataset:
-    average seconds per structure in that batch, and bytes held by the DDA's growing data structure.
-    For hashing DDAs, a batch averaging more than ``anomaly_threshold`` seconds per structure
-    (after the first two batches) raises ``ValueError``; pass ``None`` to disable.
+    Returns ``(timings, memory)`` keyed by dataset size: mean seconds per structure (duplicate check +
+    append) in that batch, and bytes held by the DDA's growing data structure.
     """
-    dataset: list[Atoms] = []
-    dda.set_attribute("atoms_list", dataset)
-    dda.reset_duplicate_detection(reset_indexing=False)
-    dda.preinitialise_global_descriptor_array(size=int(len(structures) * 1.2))
-    dataset = dda.atoms_list  # the list object the DDA actually holds
+    dda = template.tuning_copy(np.empty((0, vectors.shape[1])))  # empty, same settings
+    dda.max_vector_array_size = len(vectors)  # preallocate for the whole run (set before the first append)
 
     timings: dict[int, float] = {}
     memory: dict[int, int] = {}
-    for end in tqdm(range(step_size, len(structures) + 1, step_size)):
-        batch = structures[end - step_size : end]
+    for end in tqdm(range(step_size, len(vectors) + 1, step_size)):
+        batch = vectors[end - step_size : end]
         start_time = time.perf_counter()
-        for atoms in batch:
-            dataset.append(atoms)
-            descriptor = dda.get_input_global_descriptor(atoms)
-            dda.duplicate_check(atoms, descriptor)
-            dda.add_to_global_descriptor_array(atoms, descriptor)
+        for vector in batch:
+            dda.input_vector = vector
+            dda.duplicate_check()
+            dda.add_input_vector_to_dda()
         per_structure = (time.perf_counter() - start_time) / step_size
-
-        if (
-            anomaly_threshold is not None
-            and isinstance(dda, HashingDuplicateDetection)
-            and end > 2 * step_size
-            and per_structure > anomaly_threshold
-        ):
-            raise ValueError(
-                f"Anomalous timing for {dda}: {per_structure:.6f} s/structure at {len(dataset)} structures."
-            )
-        timings[len(dataset)] = per_structure
-        memory[len(dataset)] = _memory_footprint(dda)
+        timings[dda.vector_count] = per_structure
+        memory[dda.vector_count] = data_structure_bytes(dda)
     return timings, memory
 
 
 def run_timings_benchmark(
     dda_dict: dict[str, DuplicateDetectionAlgorithm],
-    global_descriptor: GlobalDescriptor,
+    global_descriptor,
     step_size: int = 10,
     number_of_structures: int = 5000,
     number_of_atoms: int = 5,
     density: float = 1.6,
     seed: int = 803,
+    tolerance: float = 0.01,
 ) -> tuple[dict[str, dict[int, float]], dict[str, dict[int, int]]]:
-    """Time every DDA in ``dda_dict`` on the same random dataset. Returns ``(timings, memory)`` keyed by DDA name."""
+    """Time every DDA in ``dda_dict`` (at ``tolerance``) on the same random dataset.
+
+    Returns ``(timings, memory)`` keyed by DDA name.
+    """
     structures = create_random_structure_dataset(
         global_descriptor,
         number_of_structures=number_of_structures,
@@ -120,11 +103,12 @@ def run_timings_benchmark(
         density=density,
         seed=seed,
     )
+    vectors = descriptor_matrix(structures)
     timings_by_dda, memory_by_dda = {}, {}
-    for name, dda in dda_dict.items():
-        dda.set_attribute("global_descriptor_object", global_descriptor)
+    for name, template in dda_dict.items():
+        template.tolerance = tolerance
         print(f"Running timings benchmark for {name}")
-        timings_by_dda[name], memory_by_dda[name] = time_dda(dda, structures, step_size=step_size)
+        timings_by_dda[name], memory_by_dda[name] = time_dda(template, vectors, step_size=step_size)
     return timings_by_dda, memory_by_dda
 
 

@@ -8,14 +8,10 @@ from ase import Atoms
 import numpy as np
 import os
 from pathlib import Path
-from readysetgo.structure_clustering.global_descriptors.utils.format_atoms_list import (
-    assign_id_and_global_descriptor_to_atoms_list,
-)
-from readysetgo.structure_clustering.global_descriptors.core import GlobalDescriptor
 from ase.calculators.calculator import BaseCalculator
 
+from soft_hashing_benchmarking.common.descriptors import assign_descriptors
 from soft_hashing_benchmarking.common.paths import DATA_DIR
-
 
 def run_md(structure, seed, md_temp, name, calculator, save_traj, verbose=0):
     md_structure = structure.copy()
@@ -40,7 +36,6 @@ def run_md(structure, seed, md_temp, name, calculator, save_traj, verbose=0):
     dyn.run(100)
     return md_structure
 
-
 def optimize_structure(structure, calculator, fmax, verbose=0) -> Atoms | None:
     if fmax is None or fmax <= 0:
         return structure
@@ -60,9 +55,8 @@ def optimize_structure(structure, calculator, fmax, verbose=0) -> Atoms | None:
         )
         return None
 
-
 def generate_rattle_tuning_data(
-    global_descriptor_object: GlobalDescriptor,
+    global_descriptor_object,  # ADV or readysetgo descriptor (see common.descriptors)
     atoms_list: list[Atoms],
     output_file_path: str | Path,
     number_of_rattled_strucs: int,
@@ -72,7 +66,7 @@ def generate_rattle_tuning_data(
     """generates a number of rattled structures based off an atoms list
 
     Args:
-        global_descriptor_object (GlobalDescriptor): a readysetgo global descriptor object
+        global_descriptor_object: an ADV or readysetgo descriptor (see common.descriptors)
         atoms_list (list[Atoms]): a list of ase atoms objects
         output_file_path (str | Path): the file path to where the rattled structures will be written
         number_of_rattled_strucs (int): the number of rattled strucutres to generate per atom in the atoms list
@@ -98,9 +92,7 @@ def generate_rattle_tuning_data(
             )
     else:
         rattled_atoms_list = []
-        atoms_list = assign_id_and_global_descriptor_to_atoms_list(
-            global_descriptor_object, atoms_list
-        )
+        atoms_list = assign_descriptors(global_descriptor_object, atoms_list)
         for i, atoms in enumerate(atoms_list):
             for seed in range(number_of_rattled_strucs):
                 rattled_atoms = atoms.copy()
@@ -110,9 +102,7 @@ def generate_rattle_tuning_data(
                 rattled_atoms.info["original_structure_id"] = atoms.info["id"]
                 rattled_atoms_list.append(rattled_atoms)
 
-    rattled_atoms_list = assign_id_and_global_descriptor_to_atoms_list(
-        global_descriptor_object, rattled_atoms_list
-    )
+    rattled_atoms_list = assign_descriptors(global_descriptor_object, rattled_atoms_list)
     Path(output_file_path).parent.mkdir(exist_ok=True)
     write(
         Path(output_file_path),
@@ -120,9 +110,8 @@ def generate_rattle_tuning_data(
     )
     return rattled_atoms_list
 
-
 def generate_tuning_data(
-    global_descriptor_object: GlobalDescriptor,
+    global_descriptor_object,  # ADV or readysetgo descriptor (see common.descriptors)
     calculator: BaseCalculator,
     atoms_list: list[Atoms],
     output_file_path: str | Path,
@@ -159,13 +148,8 @@ def generate_tuning_data(
             post_opt_structures = [post_opt_structures]
 
     else:
-        max_dist_list = []
         for i, atoms in enumerate(atoms_list):
-            global_descriptor_object.set_attribute("structure", atoms)
-            max_distance = global_descriptor_object.get_max_possible_distance()
-            max_dist_list.append(max_distance)
             atoms.info["id"] = i
-        max_distance = np.max(np.array(max_dist_list))
 
         post_opt_structures = []
         for i, atoms in enumerate(atoms_list):
@@ -207,15 +191,9 @@ def generate_tuning_data(
                         "Optimization did not converge for structure with original ID "
                         f"{atoms.info['id']} and rattle seed {seed}."
                     )
-                opt_structure.info["id"] = i * len(post_rattle_structures) + j
-                global_descriptor_object.set_attribute("structure", opt_structure)
-
-                opt_structure.info["global_descriptor"] = (
-                    global_descriptor_object.make_char_vec(max_distance)
-                )
                 opt_structure.info["original_structure_id"] = atoms.info["id"]
-
                 post_opt_structures.append(opt_structure)
+        post_opt_structures = assign_descriptors(global_descriptor_object, post_opt_structures)
 
     if save_opt:
         Path(output_file_path).parent.mkdir(exist_ok=True)

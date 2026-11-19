@@ -1,53 +1,65 @@
-import math
-
+import polars as pl
 import pytest
-from readysetgo.structure_clustering.global_descriptors.atomic_distances_descriptor import (
-    AtomicDistancesDescriptor,
-)
+from readysetgo.structure_clustering.global_descriptors.global_soap_descriptor import GlobalSOAPDescriptor
+from readysetgo.structure_clustering.global_descriptors.mbtr_descriptor import MBTRDescriptor
 
-from soft_hashing_benchmarking.benchmarks.saddlepoint_q2gi import load_lj_data_from_json
+from soft_hashing_benchmarking.common.adv_descriptor import ADVDescriptor
+from soft_hashing_benchmarking.common.descriptors import set_descriptor_dimensions
 
 from .conftest import load_script, pngs
 
 pytestmark = pytest.mark.workflow
 
-ALGORITHMS = ["hash_gauss_20", "hash_gauss_1", "distance_matrix"]
-EXPECTED_DDAS = {
-    "HashingDuplicateDetection_N20",
-    "HashingDuplicateDetection_N1",
-    "DistanceMatrixDuplicateDetection",
-}
+TINY = dict(
+    sizes=[2, 3],
+    perturbation_magnitudes=[1e-2, 1e-3],
+    seeds=[803, 804],
+    perturbed_structure_counts=[10, 20],
+    mh_perturbations=50,
+    interpolation_steps=300,
+)
 
 
 def test_saddlepoint_run_and_plot(tmp_path):
     run = load_script("benchmarks/saddlepoint/run_saddlepoint.py")
-    run.main(
-        output_dir=tmp_path,
-        global_descriptors=[AtomicDistancesDescriptor()],
-        sizes=[3],
-        std_devs=[1e-3],
-        algorithms=ALGORITHMS,
-        descriptor_dimensions=64,
-        number_of_rattled_strucs=5,
-        interpolation_steps=200,
-        bin_search_steps=5,
-    )
+    run.main(output_dir=tmp_path, global_descriptors=[ADVDescriptor(structure=None)], **TINY)
 
-    results_dir = tmp_path / "saddlepoint_nb_results_AtomicDistances_avg_tol"
-    json_path = results_dir / "std_0.001_size_3" / "lj_data.json"
-    assert json_path.is_file()
-    lj_data = load_lj_data_from_json(json_path)
-    assert set(lj_data["q2gi"]["Q_2GI"]) == EXPECTED_DDAS
-    assert all(math.isfinite(q) for q in lj_data["q2gi"]["Q_2GI"].values())
-    assert len(lj_data["df"]) > 0
+    adv_dir = tmp_path / "ADV"
+    df = pl.read_csv(run.results_csv(adv_dir, 0.01, 3))
+    assert df.columns == run.COLUMNS
+    assert df["number_of_perturbed_structures"].to_list() == [10, 20]
+    for prefix in ("sh", "mh", "dm"):
+        q2gi = df[f"{prefix}_q2gi"]
+        assert ((q2gi >= -1) & (q2gi <= 1)).all(), prefix
+    size_data = pl.read_csv(adv_dir / "size_data.csv")
+    assert size_data["size"].to_list() == [2, 3]
+    assert "mh_q2gi 0.001" in size_data.columns
+
+    # resuming: a second run finds every row already computed and leaves the CSV unchanged
+    before = df
+    run.main(output_dir=tmp_path, global_descriptors=[ADVDescriptor(structure=None)], **TINY)
+    assert pl.read_csv(run.results_csv(adv_dir, 0.01, 3)).equals(before)
 
     plot = load_script("benchmarks/saddlepoint/plot_saddlepoint.py")
-    plot.main(output_dir=tmp_path, sizes=[3], line_std_devs=[1e-3], n_perturbations=20)
-    assert pngs(results_dir) == sorted(
-        [
-            "saddlepoint_q2gi_bars_slides_size_3.png",
-            "temp_interpolation_path_size_3.png",
-            "temp_interpolation_path_size_3_zoom.png",
-            "saddlepoint_q2gi_lines.png",
-        ]
+    plot.main(output_dir=tmp_path)
+    assert pngs(adv_dir) == sorted(
+        ["cumulative_q2gi_bar_chart_all_sizes.png", "final_q2gi_bar_chart_size_2.png", "final_q2gi_bar_chart_size_3.png"]
+        + [f"perturbation_magnitude_{m}_size_{s}.png" for m in (0.01, 0.001) for s in (2, 3)]
     )
+
+
+def test_default_descriptors():
+    run = load_script("benchmarks/saddlepoint/run_saddlepoint.py")
+    descriptors = run.default_global_descriptors()
+    assert [str(gd) for gd in descriptors] == ["ADV", "MBTR", "GlobalSOAP"]
+    assert descriptors[0].gd_dimensions is None  # natural size, as in the paper
+
+
+@pytest.mark.parametrize("make_descriptor", [MBTRDescriptor, GlobalSOAPDescriptor], ids=["MBTR", "GlobalSOAP"])
+def test_readysetgo_descriptors_run(tmp_path, make_descriptor):
+    gd = make_descriptor()
+    set_descriptor_dimensions(gd, 32)
+    run = load_script("benchmarks/saddlepoint/run_saddlepoint.py")
+    run.main(output_dir=tmp_path, global_descriptors=[gd], sizes=[2], perturbation_magnitudes=[1e-2],
+             seeds=[803], perturbed_structure_counts=[10], mh_perturbations=20, interpolation_steps=200)
+    assert (tmp_path / str(gd) / "size_data.csv").is_file()

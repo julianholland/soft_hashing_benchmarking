@@ -8,14 +8,16 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "ase>=3.29.0",
-    "deduplicate-lib",
+    "ase>=3.26,<3.27",
+    "brokenaxes>=0.6.2",
+    "deduplicate-lib>=1.0.0",
     "dscribe>=2.1.2",
     "h5py>=3.16.0",
     "matplotlib>=3.11.2",
     "numba>=0.68.1",
     "numpy>=2.4.6",
     "pandas>=3.1.1",
+    "polars>=2.1.0",
     "pympler>=1.1",
     "readysetgo",
     "scipy>=1.17.1",

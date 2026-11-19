@@ -11,8 +11,8 @@ Run from anywhere with the project venv, e.g. `uv run python results/benchmarks/
 
 | Study | What it measures | Status |
 |---|---|---|
-| `benchmarks/saddlepoint` | How well a descriptor + DDA combination resolves the uniqueness/similarity of structures along an atom's path, for a given rattle standard deviation | working |
-| `benchmarks/structure_reclustering` | How well a descriptor + DDA combination re-clusters structures correctly after a given perturbation | placeholder |
+| `benchmarks/saddlepoint` | Two-group interpolation (Q2GI, from multi_hash_paper_data): can a descriptor + DDA combination tell when an atom moving between two mirrored LJ clusters is the same structure, per rattle magnitude and cluster size. Descriptors: ADV (natural size), MBTR, GlobalSOAP | working |
+| `benchmarks/structure_reclustering` | LJ38: rattled copies of the 100 LJ38 minima queried against the minima with 10 removed; TP/FN/FP/TN per DDA and rattle std (with its LJ temperature), each DDA at its own ceiling (largest tolerance keeping all minima unique) and at half of it | working |
 | `benchmarks/timings` | How fast structures can be added to a growing dataset, plus memory use | working |
 
 ## Applications
@@ -23,4 +23,4 @@ Test sets that show specific aspects of a DDA + global descriptor combination.
 |---|---|---|
 | `applications/c_vii` | Finding duplicates in a real dataset (C24 structures, `data/C-VII`) | working |
 | `applications/felix` | Handling a high volume of structures (`data/Felix_repo`) | prototype |
-| `applications/methane` | Finding holes in datasets | placeholder |
+| `applications/methane` | Finding holes in datasets: tolerance probe over 7.7M methane structures (`data/methane`; `--dummy` for the small set) | working |
