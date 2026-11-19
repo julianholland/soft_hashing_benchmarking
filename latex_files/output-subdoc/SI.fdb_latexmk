@@ -1,0 +1,9 @@
+# Fdb version 4
+["pdflatex"] 0 "SI.tex" "output-subdoc/SI.pdf" "SI" 0 -1
+  "SI.tex" 0 -1 0 ""
+  "output-subdoc/SI.aux" 0 -1 0 "pdflatex"
+  (generated)
+  "output-subdoc/SI.aux"
+  "output-subdoc/SI.log"
+  "output-subdoc/SI.pdf"
+  (rewritten before read)
