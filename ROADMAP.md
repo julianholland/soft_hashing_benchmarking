@@ -31,17 +31,28 @@
       around it (`benchmarks.structure_reclustering.is_duplicate` applies the dataset rule to queries); decide in
       deduplicate_lib which rule is intended.
 - [ ] Timings: rerun with the rewritten timings code (results not comparable with the old CSVs in `legacy/results/timings/`).
+- [ ] Large-scale hashing (`run_large_scale_hashing.py`): full run in 32 GB scopes (16 M -> 30 M vectors in 250 k steps;
+      MH until it is OOM-killed; ~16 h). Run it from your own shell (Claude Code stops background jobs when the node is low on memory).
+      Needs deduplicate_lib 1.1 (delta segments + fences, format 3; pending hashes in arrays; appended counts): released
+      as deduplicate_lib 1.1.0 (2026-11-23; required in `pyproject.toml`). Settings checked by a 1/16-scale pilot
+      (2.5 GB scopes, 2026-11-23): MH OOM-killed at 1.25 M vectors (~20 M at full scale); hybrid bulk adds ~2.5 ms/vector
+      and flat once its index outgrows the page cache, single additions ~0.1-0.15 s (disk-bound). Earlier designs (RSS checkpoints, 70 GB beyond RAM) were dropped: RSS counted
+      the memory-mapped index, checkpoints aliased with the save cycle, and every save rewrote the whole index.
+      Patches deduplicate_lib's `resources.perturbation_batch` / `chunk_rows` to force in-memory MH to 30+ GB; drop
+      that if deduplicate_lib separates its table-fit limit from its build batch sizes.
 
 ### Applications
-- [ ] C-VII: full rerun (`run_c_vii.py` with defaults).
+- [ ] C-VII: full rerun (`run_c_vii.py` with defaults: ADV/MBTR/GlobalSOAP x SH/MH/DM on all 11375 structures).
+      MBTR alone takes ~9 h to describe the dataset (cached afterwards); `--descriptors ADV GlobalSOAP` is minutes.
 - [ ] Felix (high volume): turn the prototype (`applications/felix.py`, `run_felix.py`) into a proper study.
       The old per-structure timing plots were dropped because `detect_duplicates_in_atoms_list` no longer
       returns timings, so add timing back. Raw inputs in `data/Felix_repo/` are mixed with old outputs;
       separate them.
 - [x] Methane (finding holes in datasets): ported from multi_hash_paper_data's `methane_probe.py` (2026-11-17).
-- [ ] Methane: full run on `data/methane/methane.extxyz` (7.7M structures, 4.7 GB).
-- [ ] Consolidate the two tolerance probes: `common.tuning.tolerance_sweep` (C-VII, Felix) and the paper's
-      `DatabaseAnalyser.tolerance_probe` (methane) do the same sweep.
+- [x] Methane: reworked (2026-11-23) to ADV + MH N=200 only: full descriptor `.npy`, subset sweep, random trial CH4
+      structures sorted by uniqueness score against the full dataset.
+- [ ] Methane: full run on `data/methane/methane.extxyz` (7.7M structures, 4.7 GB), then pick the scoring tolerance.
+- [ ] Drop `common.dataset_duplicate_analysis.DatabaseAnalyser`: methane now uses `common.tuning.tolerance_sweep` too.
 
 ### Plotting
 - [ ] Every benchmark and application has a `plot_*.py` producing figures into its `output/`.

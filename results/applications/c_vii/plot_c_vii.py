@@ -1,18 +1,18 @@
-"""Tolerance-probe plot (unique structures and new eliminations vs tolerance) for the C-VII dataset, using
-multi_hash_paper_data's ``plot_tolerance_probe``. Writes ``<csv stem>.png`` next to the CSV."""
+"""C-VII tolerance probes: one panel per DDA (SH, MH, DM in their palette colours), one line per global descriptor
+(line style), unique structures against relative tolerance (tolerance / the pair's sweep maximum, where under 5%
+of structures are unique). Reads ``output/tolerances.csv`` and the sweep
+CSVs it lists; writes ``output/c_vii_tolerance_probe.png``."""
 
 from pathlib import Path
 
-import matplotlib.pyplot as plt
-from run_c_vii import OUTPUT_DIR, SWEEP_CSV_NAME
+from run_c_vii import OUTPUT_DIR
 
-from soft_hashing_benchmarking.plotting.plot_benchmark_results import plot_tolerance_probe
+from soft_hashing_benchmarking.plotting.c_vii import plot_c_vii
 
 
-def main(output_dir: Path = OUTPUT_DIR) -> None:
-    plot_tolerance_probe(Path(output_dir) / SWEEP_CSV_NAME)
-    plt.close("all")
+def main(output_dir: Path = OUTPUT_DIR) -> Path:
+    return plot_c_vii(output_dir)
 
 
 if __name__ == "__main__":
-    main()
+    print(main())

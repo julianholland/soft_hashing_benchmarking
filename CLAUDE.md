@@ -10,7 +10,7 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
 - **Never** pass `--active` to uv and never touch `~/.venvs/*` or the global pip environment. The user's
   shell may have an unrelated venv active; `uv run --active` once deleted and recreated one.
 - Add dependencies with `uv add <pkg>` (dev-only: `uv add --dev`). `readysetgo` (`../ReadySetGO`) and
-  `deduplicate_lib>=1.0.0` (`../deduplicate`) are editable path sources in `pyproject.toml`. After the
+  `deduplicate_lib>=1.1.0` (`../deduplicate`) are editable path sources in `pyproject.toml`. After the
   deduplicate checkout changes version, run `env -u VIRTUAL_ENV uv sync --reinstall-package deduplicate-lib`
   (hatch-vcs records the version only at install time).
 - **deduplicate_lib** provides all DDAs and tolerance search. **ADV** comes from `common/adv_descriptor.py` (copied
@@ -32,18 +32,27 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
 - `src/soft_hashing_benchmarking/`: all logic.
   - `common/`: `paths.py` (`REPO_ROOT`, `DATA_DIR`), `descriptors.py` (structures -> descriptor arrays; handles both
     the paper-style ADV interface and readysetgo's), `adv_descriptor.py`, `dataset_duplicate_analysis.py`
-    (`DatabaseAnalyser` tolerance probe, used by methane), `logging_utils.py` (both copied from the paper repo),
+    (the paper's `DatabaseAnalyser` tolerance probe, no longer used by any study), `logging_utils.py` (both copied from the paper repo),
     `dda_setup.py` (deduplicate_lib DDAs from names like `hash_gauss_200` / `distance_matrix`; stable labels via
     `dda_name()`), `tuning.py` (`PrecomputedTuningSet`, `tune_tolerance`, `quick_tune`, `count_unique`,
-    `tolerance_sweep`), `tuning_data.py` (rattle/MD tuning structures).
+    `tolerance_sweep`, `collapse_tolerance` / `relative_tolerance_sweep`: sweep up to where <5% is unique), `tuning_data.py` (rattle/MD tuning structures).
   - `benchmarks/`: `two_group_interpolation.py` (the saddlepoint benchmark: multi_hash_paper_data's
     `TwoGroupInterpolation`, methodology unchanged, adapted to deduplicate_lib 1.0; its docstring lists every change),
-    `timings.py`, `structure_reclustering.py` (LJ38: each DDA at fractions of its own ceiling, TP/FN/FP/TN per rattle std).
-  - `applications/`: `c_vii.py`, `felix.py` (prototype). Methane lives entirely in `results/applications/methane/`.
-  - `plotting/`: `plot_benchmark_results.py` (paper plotting, verbatim) + `structure_reclustering.py` (LJ38 hatched stacked bars).
+    `timings.py`, `structure_reclustering.py` (LJ38: each DDA at fractions of its own ceiling, TP/FN/FP/TN per rattle std),
+    `large_scale_hashing.py` (MH vs MH-hybrid under the same hard memory budget: each variant in its own
+    `systemd-run --user --scope -p MemoryMax=...` process, OOM kills recorded from a progress file; synthetic
+    never-stored vectors; needs deduplicate_lib's incremental index saves; patches two deduplicate_lib `resources`
+    functions, see its docstring).
+  - `applications/`: `c_vii.py` (any of ADV/MBTR/GlobalSOAP x any DDAs: tune each pair on rattled copies, sweep the
+    full dataset up to that pair's own tolerance where fewer than 5% of structures are unique; descriptor matrices cached as `.npy`, MBTR is ~9 h for the dataset),
+    `felix.py` (prototype), `methane.py` (ADV + MultiHashing N=200 only: streamed descriptor `.npy` of all 7.7M
+    structures, tolerance sweep on a 100K subset, random trial CH4 structures scored against the full set with an
+    on-disk hash index, sorted by uniqueness; the run script prompts for the scoring tolerance after the sweep plot).
+  - `plotting/`: `plot_benchmark_results.py` (paper plotting, verbatim) + `structure_reclustering.py` (LJ38 hatched stacked bars, confusion matrices with $Q_{LJ38}$ = (TP+TN)/total, $Q_{LJ38}$ vs rattle std). + `timings.py` (paper timing curve redrawn on an axis, plus an "average time to create dataset" bar panel). + `large_scale_hashing.py` (single-addition time vs number of vectors with a line where MH runs out of RAM; RAM per variant with the hybrid's storage stacked on top and the RAM budget; bars of mean bulk time per vector within / beyond MH's RAM limit). + `c_vii.py` (C-VII tolerance probes: a panel per DDA in its colour, a line style per descriptor, x = relative tolerance). + `methane.py` (methane sweep vs relative tolerance, absolute tolerance on the top axis; trial overview: uniqueness-score histogram, most unique trial drawn with ASE, 2D PCA of the dataset with the 100 most unique trials and pure methane, the dataset's lowest-energy frame).
 - `results/<benchmarks|applications>/<study>/`: thin `run_<study>.py` / `plot_<study>.py` scripts.
-  Keep logic out of them. They write only to their own `output/` (gitignored) via
-  `Path(__file__).resolve().parent / "output"`. Plot scripts import constants from the sibling run script.
+  Keep logic out of them. They write only to their own `output/` via
+  `Path(__file__).resolve().parent / "output"`. Only the `.png` plots in `output*/` dirs (incl. dated copies
+  like `output_2026_11_24/`) are tracked by git; data, caches and logs there stay ignored. Plot scripts import constants from the sibling run script.
 - `data/`: raw inputs only (C-VII, Felix_repo, methane, lj_all, lj38_data, optimized_structures). `data/methane/` is
   hard-linked from `../multi_hash_paper_data/data/methane` (same filesystem, no extra space). Reference via
   `DATA_DIR`, never cwd-relative strings.
@@ -85,8 +94,18 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
   and `output/<gd>/confusion.csv` (`DDA, Tolerance Fraction, Tolerance, Rattle Std, Temperature, TP, FN, FP, TN`).
   Each DDA runs at fractions (1 and 1/2) of its own ceiling (largest tolerance keeping all LJ38 minima unique);
   tolerances are never shared between DDAs. Temperature uses the 2GI definition, (2/3) std(E_LJ) / k_B.
+- C-VII: `output/tolerances.csv` (Descriptor, DDA, Tuned Tolerance, Unique In Tuning Set, Sweep Max Tolerance; rows
+  merged across runs) and `output/<descriptor>/tolerance_probe_results_<MultiHashing_<N>|DistanceMatrix>.csv` (columns
+  below), plotted by `plotting/c_vii.py` (panel per DDA, line style per descriptor, x = relative tolerance).
+- Relative sweeps (C-VII, methane): each GD/DDA pair is swept from 0.01 to 1 times its own "Sweep Max Tolerance", the
+  tolerance at which fewer than 5% of the swept structures are unique; the CSV gets a 4th column `Relative Tolerance`
+  (tolerance / that maximum), which is the plots' x-axis.
 - Tolerance probes (C-VII, Felix, methane): `tolerance_probe_results_<DDA>[_perturbations_<N>].csv` with columns
-  `Tolerance`, `Unique Structures`, `New Eliminations`.
+  `Tolerance`, `Unique Structures`, `New Eliminations` (+ `Relative Tolerance` for C-VII and methane).
+- Methane trials: `output/ADV/trial_uniqueness_N<N>_tol<tol>.csv` (`Rank, Trial, Uniqueness Score, Clash Percentage`,
+  most unique first) and `trial_structures_N<N>_tol<tol>.extxyz` (same order, scores in `atoms.info`). Pure methane
+  (lowest DFT `energy=` in the dataset) is cached in `output/ADV/<dataset>_lowest_energy.extxyz` (`frame_index` =
+  its row in the descriptor `.npy`, `dataset_energy`).
 
 ## Testing
 

@@ -29,3 +29,14 @@ def test_name_is_stable_when_tolerance_changes():
 def test_unknown_name_raises():
     with pytest.raises(ValueError):
         set_up_duplicate_detection_algorithms(algorithms=["nonsense"])
+
+
+def test_hybrid_storage_multihashing():
+    from soft_hashing_benchmarking.common.dda_setup import INDEX_MARKER, paper_label, uses_storage_index
+
+    hybrid, plain = make_dda("hash_index_200"), make_dda("hash_200")
+    assert isinstance(hybrid, MultiHashing) and hybrid.perturbations == 200
+    assert hybrid.index_dir == INDEX_MARKER and uses_storage_index(hybrid)
+    assert not uses_storage_index(plain)
+    assert (dda_name(hybrid), paper_label(hybrid)) == ("MultiHashing_N200_index", "MultiHashing_200_index")
+    assert (dda_name(plain), paper_label(plain)) == ("MultiHashing_N200", "MultiHashing_200")

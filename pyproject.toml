@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = [
     "ase>=3.26,<3.27",
     "brokenaxes>=0.6.2",
-    "deduplicate-lib>=1.0.0",
+    "deduplicate-lib>=1.1.0",
     "dscribe>=2.1.2",
     "h5py>=3.16.0",
     "matplotlib>=3.11.2",

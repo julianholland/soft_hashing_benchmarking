@@ -1,9 +1,13 @@
 """Timings benchmark: how quickly structures can be added to a growing dataset, per DDA.
 
 One run per seed. For each DDA and seed, writes
-``output/<label>_timings_and_memory_addition_<seed>.csv`` (label ``MultiHashing_1``, ``MultiHashing_200`` or
-``DistanceMatrix``), columns ``Number of Structures``, ``Average Time per Vector``, ``Memory Usage (Bytes)``:
-the layout multi_hash_paper_data's timings/memory plots read (see plot_timings.py).
+``output/<label>_timings_and_memory_addition_<seed>.csv`` (label ``MultiHashing_1``, ``MultiHashing_200``,
+``MultiHashing_200_index`` (MH-hybrid) or ``DistanceMatrix``), columns ``Number of Structures``,
+``Average Time per Vector``, ``Memory Usage (Bytes)``: the layout multi_hash_paper_data's timings/memory plots read
+(see plot_timings.py; the paper's memory plot ignores ``MultiHashing_200_index``, whose tables are on disk).
+
+MultiHashing timings include a ``flush()`` after every batch (see ``benchmarks.timings``), so they are not
+comparable with runs made before that change.
 """
 
 from pathlib import Path
@@ -16,12 +20,16 @@ from soft_hashing_benchmarking.common.dda_setup import paper_label, set_up_dupli
 
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 
-ALGORITHMS = ["hash_1", "hash_200", "distance_matrix"]  # the paper plots show SH (N=1), MH (N=200) and DM
+# SH (N=1), MH (N=200), MH-hybrid (N=200, hash tables in an on-disk storage index) and DM
+ALGORITHMS = ["hash_1", "hash_200", "hash_index_200", "distance_matrix"]
 SIGMA_ACCEPTANCE_THRESHOLD = 1
 TOLERANCE = 0.01
 SEEDS = [803, 804, 805, 806, 807]
-STEP_SIZE = 500
+STEP_SIZE = 200
 NUMBER_OF_STRUCTURES = 20000
+# MH-hybrid: fsync its index files on every flush? Off = files are written but the OS puts them on disk in the
+# background, so the timings measure the hybrid storage itself, not btrfs's fsync latency (~76 s vs ~1 s per 2000).
+INDEX_FSYNC = False
 
 
 def results_csv(output_dir: Path, label: str, seed: int) -> Path:
@@ -34,6 +42,7 @@ def main(
     seeds: list[int] = SEEDS,
     step_size: int = STEP_SIZE,
     number_of_structures: int = NUMBER_OF_STRUCTURES,
+    index_fsync: bool = INDEX_FSYNC,
 ) -> None:
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -50,6 +59,8 @@ def main(
             number_of_structures=number_of_structures,
             seed=seed,
             tolerance=TOLERANCE,
+            index_root=output_dir / "hash_index",  # MH-hybrid's temporary indexes, on the same disk as the results
+            index_fsync=index_fsync,
         )
         for name, label in labels.items():
             sizes = sorted(timings[name])

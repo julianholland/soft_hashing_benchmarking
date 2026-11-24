@@ -13,7 +13,8 @@ Run from anywhere with the project venv, e.g. `uv run python results/benchmarks/
 |---|---|---|
 | `benchmarks/saddlepoint` | Two-group interpolation (Q2GI, from multi_hash_paper_data): can a descriptor + DDA combination tell when an atom moving between two mirrored LJ clusters is the same structure, per rattle magnitude and cluster size. Descriptors: ADV (natural size), MBTR, GlobalSOAP | working |
 | `benchmarks/structure_reclustering` | LJ38: rattled copies of the 100 LJ38 minima queried against the minima with 10 removed; TP/FN/FP/TN per DDA and rattle std (with its LJ temperature), each DDA at its own ceiling (largest tolerance keeping all minima unique) and at half of it | working |
-| `benchmarks/timings` | How fast structures can be added to a growing dataset, plus memory use | working |
+| `benchmarks/timings` | How fast structures can be added to a growing dataset, plus memory use (SH, MH, MH-hybrid, DM) | working |
+| `benchmarks/large_scale_hashing` | N200 MultiHashing with tables in RAM (MH) vs in an on-disk index (MH-hybrid), each in a 32 GB memory scope, from 16 M to 30 M vectors (MH until it runs out of memory): time to add a vector, memory, save times. Synthetic vectors, never stored | working |
 
 ## Applications
 
@@ -21,6 +22,6 @@ Test sets that show specific aspects of a DDA + global descriptor combination.
 
 | Study | Demonstrates | Status |
 |---|---|---|
-| `applications/c_vii` | Finding duplicates in a real dataset (C24 structures, `data/C-VII`) | working |
+| `applications/c_vii` | Finding duplicates in a real dataset (C24 structures, `data/C-VII`), per descriptor and DDA | working |
 | `applications/felix` | Handling a high volume of structures (`data/Felix_repo`) | prototype |
-| `applications/methane` | Finding holes in datasets: tolerance probe over 7.7M methane structures (`data/methane`; `--dummy` for the small set) | working |
+| `applications/methane` | Finding holes in datasets: ADV + MH (N=200) sweep on a 100K subset of 7.7M methane structures, then random trial CH4 structures ranked by uniqueness against the full set (`data/methane`; `--dummy` for the small set) | working |

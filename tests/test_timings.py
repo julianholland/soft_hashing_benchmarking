@@ -1,3 +1,4 @@
+import pytest
 from soft_hashing_benchmarking.common.adv_descriptor import ADVDescriptor
 
 from soft_hashing_benchmarking.benchmarks.timings import (
@@ -31,3 +32,12 @@ def test_tiny_timings_run():
 
 def test_scaling_factors():
     assert scaling_factors({"x": {5: 1.0, 10: 2.0, 15: 3.0}}) == {"x": {"5:10": 2.0}}
+
+
+def test_dataset_creation_time_sums_batches():
+    import pandas as pd
+
+    from soft_hashing_benchmarking.plotting.timings import dataset_creation_time
+
+    df = pd.DataFrame({"Number of Structures": [500, 1000, 1500], "Average Time per Vector": [1e-3, 2e-3, 4e-3]})
+    assert dataset_creation_time(df) == pytest.approx(500 * (1e-3 + 2e-3 + 4e-3))

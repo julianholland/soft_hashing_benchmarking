@@ -107,3 +107,10 @@ def test_fraction_title():
     assert fraction_title(1.0) == "Tolerance = maximum with no false positives"
     assert fraction_title(0.5) == "Tolerance = 1/2 × maximum with no false positives"
     assert fraction_title(0.75) == "Tolerance = 0.75 × maximum with no false positives"
+
+
+def test_q_lj38():
+    from soft_hashing_benchmarking.plotting.structure_reclustering import q_lj38
+
+    assert q_lj38({"TP": 1384, "FN": 416, "FP": 0, "TN": 200}) == (1384 + 200) / 2000
+    assert q_lj38({"TP": 0, "FN": 0, "FP": 0, "TN": 0}) != q_lj38({"TP": 0, "FN": 0, "FP": 0, "TN": 0})  # nan
