@@ -1,0 +1,52 @@
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: SI.aux
+The style file: achemso.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Database file #1: acs-SI.bib
+Database file #2: references.bib
+Warning--I didn't find a database entry for "readysetgo"
+Warning--I didn't find a database entry for "juanGA"
+achemso 2024-01-30 v3.13g
+You've used 23 entries,
+            2538 wiz_defined-function locations,
+            900 strings with 13124 characters,
+and the built_in function-call counts, 8123 in all, are:
+= -- 543
+> -- 626
+< -- 10
++ -- 248
+- -- 225
+* -- 813
+:= -- 1176
+add.period$ -- 25
+call.type$ -- 23
+change.case$ -- 4
+chr.to.int$ -- 2
+cite$ -- 23
+duplicate$ -- 446
+empty$ -- 444
+format.name$ -- 252
+if$ -- 1479
+int.to.chr$ -- 0
+int.to.str$ -- 1
+missing$ -- 0
+newline$ -- 160
+num.names$ -- 66
+pop$ -- 81
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 0
+skip$ -- 20
+stack$ -- 0
+substring$ -- 420
+swap$ -- 510
+text.length$ -- 44
+text.prefix$ -- 0
+top$ -- 1
+type$ -- 158
+warning$ -- 0
+while$ -- 75
+width$ -- 0
+write$ -- 247
+(There were 2 warnings)

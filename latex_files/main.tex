@@ -226,18 +226,18 @@ The individual settings used are given in section~\ref{sec:gd_settings}.
 % Using the the atomic distance vector global descriptor as an example: Normalization is achieved by finding the maximum possible distance atoms can be apart if the structure has a unit cell associated with it, otherwise it takes the maximum distance of all atom pairs. Consistent length is possible to achieve through interpolation between points or selection of a sub set of points as the function is conventionally sorted and smooth meaning minimal information is lost on contraction.
 \subsection{Duplication Detection Algorithms}\label{sec:ddas}
 In this work we compare three types of DDA, Distance matrix (DM), Single Hash (SH), and our Multi Hash (MH). We outline briefly how each works below.
-\subsubsection{Distance Matrix}\label{sec:dm}
-Distance matrix (DM)  methods construct a distance matrix between global descriptor vectors.\cite{gordon_constructing_1990} This is by far the most popular atomic structure similarity checking method in the literature (c.f. table~\ref{tab:lit_ddas}). The version of this DDA we use is shown in algorithm~\ref{alg:dmb_dda}. In short, after constructing the distance matrix of GDs if any structures are found to have a distance below a certain tolerance threshold, they are considered duplicates. This method, to be efficient, typically involves the storage of the distance matrix, and upon adding a new structure all distances between prior structures must be calculated first. Hence why this algorithm scales with dataset size.
+\paragraph{Distance Matrix} (DM)  methods construct a distance matrix between global descriptor vectors.\cite{gordon_constructing_1990} This is by far the most popular atomic structure similarity checking method in the literature (c.f. table~\ref{tab:lit_ddas}). The version of this DDA we use is shown in algorithm~\ref{alg:dmb_dda}. In short, after constructing the distance matrix of GDs if any structures are found to have a distance below a certain tolerance threshold, they are considered duplicates. This method, to be efficient, typically involves the storage of the distance matrix, and upon adding a new structure all distances between prior structures must be calculated first.
 
-\subsubsection{Single Hashing}\label{sec:sh}
-To avoid the inherent scaling associated with the construction of a distance matrix one can instead perform a hashing function on a structure's GD. This allows one to perform a simple and dataset-size agnostic look-up instead of a pairwise distance calculation. If the hash function returns a hash already present in the hash table then the new structure is considered a duplicate.
+\paragraph{Single Hashing} (SH) encodes the incoming GD as a hash which is stored in a lookup table with its memory adddress associated with its value. Because the address is associated with the value it is very fast to check if that address is occupied or not and therfore whether the incoming GD is unique or not. However, due to the cascade effect in hashing, even slight differences in input GD will result in an entirely different hash. For this reason hashing based methods need to balance the precision with which they record results to ensure a desirable granualarity. This precision is what we refer to as the tolerance for hashing methods. Because the precision we choose is absaloute for each value of the vector significant rounding errors can be introduced. For example, in the worked example in figure~\ref{fig:dda_comparison} a single rounding difference in the global descriptor for strucutre 2 results in a completely different hash. There is no tolerance value that can be chosen which will avoid this. Work has been done to make these hashes more encompassing such as including the crystal structure space group\cite{siron_lemat-bulk_2025} but this inherently restricts the type of global descriptor you can use to the one provided by the DDA. This provided may not allign with the user's needs and inherently limits the applicability of this methodology 
 
-Due to the cascade effect in hashing, even slight differences in input GD will result in an entirely different hash. This means that  the onus of the differentiation and separation between structures is singularly associated the GD. This diversifies the objective of the GD to be both information dense and able to represent arbitrarily similar, yet distinct, structures with same descriptor. This can be an ideal method for situations where you are confident that the  GD well captures the entirety of you investigated configuration space. However, many modern computational methods involve exploring beyond a known PES and therefore such confidence can be hard to obtain. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/dda_comparison.png}
+    \caption{A worked example of the different duplicate detection algorithms.}
+    \label{fig:dda_comparison}
+\end{figure}
 
-Furthermore, SH methods are typically packaged with their own GD, due to their complex multi objective nature\cite{siron_lemat-bulk_2025},  meaning that if a user's desired system or priority is outside what can be accurately represented in the packaged GD they are unable to use this methodology
-
-\subsubsection{Multi Hashing}\label{sec:mh}
-To address the aforementioned concerns we introduce a random projection local sensitivity-like hashing method, we call multi hashing (MH). To get a similarity match with typical hashing, one needs exact matches for a hash clash to occur. Therefore, the probability of such a clash occurring with the high precision often reported from global descriptors is very small. Furthermore, the entire vector is hashed, meaning that this probability is decreased further with increasing vector length. We outline the approach to circumvent the overly strict hashing problem in algorithm~\ref{alg:eh_dda}
+\paragraph{Multi Hashing} To address the aforementioned concerns we introduce a random projection local sensitivity-like hashing method, we call multi hashing (MH). To get a similarity match with typical hashing, one needs exact matches for a hash clash to occur. Therefore, the probability of such a clash occurring with the high precision often reported from global descriptors is very small. Furthermore, the entire vector is hashed, meaning that this probability is decreased further with increasing vector length. We outline the approach to circumvent the overly strict hashing problem in algorithm~\ref{alg:eh_dda}
 
 
 % \footnote{Algorithms such as SimHash use the arccos method where the distance is computed by finding signs of points either side of a hyperplane...} 
@@ -280,7 +280,7 @@ This results in several candidate values via the center of each plateau. Dependi
 For the case where every structure is equally different/similar then the relationship is linear. For cases similar to this fictional scenario i.e. multiple small plateaus, it is difficult to determine a natural grouping. This can be because there is no natural way to group the descriptors. Also prior to needing a DDA one might not have a large dataset of structures to use. In these cases one may need to turn to our second method of tolerance selection: perturbed dataset reclustering (PDR). 
 
 
-PDR was inspired by \citeauthor{cedrics paper}'s approach to determining reasonable tolerance values.\cite{} \citeauthor{} perform small molecular dynamics calculations on a given structure, with differing seeds, then perform a local optimisation on the generated structures such that the geometries fall back to being very similar, but not exactly the same structures, the spread of these values can then be mapped such that a tolerance value will ensure these structures are classified as the same.
+PDR was inspired by \citeauthor{cedrics_paper}'s approach to determining reasonable tolerance values.\cite{TODO} \citeauthor{TODO} perform small molecular dynamics calculations on a given structure, with differing seeds, then perform a local optimisation on the generated structures such that the geometries fall back to being very similar, but not exactly the same structures, the spread of these values can then be mapped such that a tolerance value will ensure these structures are classified as the same.
 
 We innovate on this method by replacing the molecular dynamics with a simple positional rattle\cite{hjorth_larsen_atomic_2017} and removing the local optimisation step altogether. We then generate a dataset based on a small number of provided key structures whose positions slightly perturbed by a given standard deviation. Provided the perturbations are significantly smaller than the difference between the key structures in the original dataset, a range of tolerances (a plateau) will exist such that the number of returned unique structures  naturally clustered into the number of structure in the original dataset. We then find the edges of this plateau using a binary search  method (c.f. algorithm~\ref{alg:binary_search}) and take the central tolerance value as the value to take forward.
 
@@ -451,27 +451,26 @@ The test in section~\ref{sec:q2gi} works well for a simplified case where a stru
 
 We perform this benchmark on each permuatation of globale descriptro and DDA method.
 
-Firstly we determine the tolerance threshold for each combination by using PDR on the LJ38 dataset (c.f. section~\ref{sec:tolerance}) with increasing sigma until we are unable to distinguish 100 unique structures. This gives us a comparable tolerance value we can use across all DDAs. With the value established we then create 20 copies of each structure in the dataset with perturbed atomic positions with a given sigma these will act as increasingly difficult checks to see how well the DDAs can perform. To record the performance we will create a dataset of the original 100 structures and remove 10 at random. We will then classify the uniqueness of each of the structures in the full set of 2000 perturbed struuctures. Structures that are correctly matched to their corresponding original structure are considered true positives, structures that are correctly identified as unique, i.e. the strucures that were derived from the removed structures are considered true negatives, structures that are incorrectly matched to an original structure are considered false positives, and structures that are incorrectly identified as unique are considered false negatives. 
+Firstly we determine the tolerance threshold for each combination by using PDR on the LJ38 dataset (c.f. section~\ref{sec:tolerance}) with increasing sigma until we are unable to distinguish 100 unique structures. This gives us a comparable tolerance value we can use across all DDAs. With the value established we then create 20 copies of each structure in the dataset with perturbed atomic positions with a given sigma these will act as increasingly difficult checks to see how well the DDAs can perform. To record the performance we will create a dataset of the original 100 structures and remove 10 at random. We will then classify the uniqueness of each of the structures in the full set of 2000 perturbed struuctures. Structures that are correctly matched to their corresponding original structure are considered true positives, structures that are correctly identified as unique, i.e. the strucures that were derived from the removed structures are considered true negatives, structures that are incorrectly matched to an original structure are considered false positives, and structures that are incorrectly identified as unique are considered false negatives. The confusion matrices for each are shown in the supporting information. We derive the overall score for each as simply the number of `true' predictions divided by the total number of predictions. This score is referred to as \(Q_{LJ38}\) and is defined as
+
+\begin{gather}
+    Q_{LJ38} = \frac{N_\text{TP} + N_\text{TN}}{N}
+\end{gather}
+    
+Where \(N\) is the number of samples we test and \(N_{x}\) is the number of times a sample returns a result (TN: true negative, TP: true positive)
 
 We plot the results of this benchmark in figure~\ref{fig:lj38_benchmark} for each DDA and GD combination in figure~\ref{fig:lj38_benchmark} 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\linewidth]{../../
-    \caption{(Placeholder) A comparison of the performance of each DDA and GD combination on the LJ38 benchmark. The x-axis is the standard deviation of the rattle function used to generate the perturbed structures. The y-axis is the \(Q_{\text{CM}}\) score for each DDA and GD combination.}
+    \includegraphics[width=0.75\linewidth]{../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png}
+    \caption{\(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the GlobalSOAP (left), ADV (middle), and MBTR (right) GDs. The tolerance was set that so a  dataset containing only the original structures would label them all as unique, the maximum value that allows this was chosen.}
     \label{fig:lj38_benchmark}
 \end{figure}
 
+In thise results we observe, all methods recover 100\% for TN results, i.e. all instances of a structure being checked against the dataset whose original strucuture is not there is correctly repoted as unique. This is why the \(Q_{\text{LJ38}}\) score never drops below \(0.1\).  For the MBTR and GlobalSOAP descriptors the DM and MH methods are essentially equivalent in performance. They both are able to correctly catagorize all methods at the lowest two rattles. SH is unable to be so consistant even at the lowest rattles. ADV leads to the greatest seperation in clustering capabilities. DM proves to be very resilient to rattles in this representation whereas MH shows an earlier decline in performance. SH performs the worst overall for this. A possible cause of the discrepency between MH and DM is that DM uses a Euclidean distance to catagorze two vectors' closesness, MH approximates the Hamming distance.
 
-To ensuring a DDA is continuous we would want to be able to navigate the configuration space based on some sort of novelty gradient. To ensure the underlying novelty surface is correctly determined by our DDA we can compare to a ground truth... 
-The 2GI metric is sufficient for probing a simplified case where only a few structure clusters are possible. This is not however representative of a more realistic use-case. To this end we create a second benchmark using the Lennard-Jones (LJ) 38 dataset\cite{chill_benchmarks_2014}. This dataset consists of 100 unique local minima with the same number of particles.
-
-This section will:
-\begin{enumerate}
-    \item Create a new metric based on the confusion matrix, \(Q_{\text{CM}}\), of correct cluster assignment (true positive), correct cluster creation (true negative), incorrect cluster assignment (false positive), and incorrect cluster creation (false negative)
-    \item assess how this score evolves with increasingly diverse tuning datasets
-\end{enumerate}
-
+Regardless for small perturbations, typical of structures you would wish to be clustered together MH is comparable to that of DM. 
 % We can tune our tolerance values to the minimum threshold at which all structures are uniquely clustered. We then can begin with the procedure of adding slightly perturbed structures each round consists of 3 perturbed structures of each 
 
 % , we enhance the dataset with a further 400 slightly perturbed structures, four for each structure. We shall call this dataset \textsc{LJ38noise4}. From the \textsc{LJ38noise4} dataset we construct a means of testing the accuracy of our DCAs. This is achieved by attempting to recover the 100 original structures with our duplication checking algorithms. 
@@ -498,12 +497,12 @@ This section will:
 % \end{figure}
 
 % In figure~\ref{fig:DDR_bar}, we find...
-\subsection{Timings for large datasets (Placeholder)}\label{sec:timings}
+\subsection{Timings for large datasets}\label{sec:timings}
 The primary motivation for the creation of the MH DDA is that its time to evaluate a structure's uniqueness scales independently of dataset size. Thereby enabling large dataset size similarity checks. Figure~\ref{fig:timings_and_memory} demonstrates explicitly how timings and memory requirements scale with database size for SH, MH, and DM DDAs.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\linewidth]{images/addition_timings_and_memory_10k.pdf}
+    \includegraphics[width=0.9\linewidth]{../results/benchmarks/timings/output/timings_addition.png}
     \caption{Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left) and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomised atomic structures in the dataset then using the DDAs to check their uniqueness and add them to the dataset. we take the average time to repeat this process in 100 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH), single hashing (SH), and distance matrix (DM) DDAs (c.f. section~\ref{sec:ddas}). For DM the memory shown is the filled part of the \textsf{numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}
     \label{fig:timings_and_memory}
 \end{figure}
@@ -534,7 +533,7 @@ The dataset size scaling independence is very useful for workflows that generate
 \section{Application}\label{sec:application}
 To demonstrate the utility of our MH DDA we use it with real datasets to evaluate key properties about their contents
 \subsection{Carbon-VII}
-Inspired by \citeauthor{martirossyan_all_2025} we demonstrate MH's ability to find duplicates on a dataset with known duplicate structures\cite{martirossyan_all_2025}. \citeauthor{pickard_airss_2020} published a dataset of approximately 11K carbon structures labelled C-VII. Unfortunately due to not strict enough tolerances used in  \textsc{pyMatGen}'s structure matching, a number of duplicate structures made it into the dataset.\cite{original finder of the dupes} While unfortunate, it also provides us with the ideal deduplication use case for our MH DDA. 
+Inspired by \citeauthor{martirossyan_all_2025} we demonstrate MH's ability to find duplicates on a dataset with known duplicate structures\cite{martirossyan_all_2025}. \citeauthor{pickard_airss_2020} published a dataset of approximately 11K carbon structures labelled C-VII. Unfortunately due to not strict enough tolerances used in  \textsc{pyMatGen}'s structure matching, a number of duplicate structures made it into the dataset.\cite{original_finder_of_the_dupes} While unfortunate, it also provides us with the ideal deduplication use case for our MH DDA. 
 
 The easiest way to determine if there are likely duplicates is to perform a tolerance probe. This is performed by starting from the tightest possible tolerance (0) where all structures are considered unique, then loosening the tolerance and performing another duplicate check, until all structures are considered duplicates. We do this in figure~\ref{fig:cvii-probe} for the ADV, mean SOAP, and MBTR descriptors to demonstrate the modularity of our implementation. To compare the GDs ability to capture and relay  information transfer in a fair manner we ensure the descriptors are restricted to the same number of dimensions in our case a relatively small value of 128 was chosen. Details on how the same dimension size was achieved in section~\ref{sec:gd_settings}.
 

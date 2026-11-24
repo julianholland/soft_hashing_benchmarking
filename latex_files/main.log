@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2024.12.13)  19 NOV 2026 17:43
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2024.12.13)  24 NOV 2026 16:18
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -728,7 +728,74 @@ Package xr Info: IMPORTING LABELS FROM SI.aux on input line 106.
 (SI.tex)
 (SI.aux)
 Package translations Info: No language package found. I am going to use `english' as default language. on input line 107.
-(./main.aux)
+(./main.aux
+
+Package natbib Warning: Citation `holland_workflow_2023' multiply defined.
+
+
+Package natbib Warning: Citation `holland_asynchronous_2024' multiply defined.
+
+
+Package natbib Warning: Citation `donaldson_genetic_2024' multiply defined.
+
+
+Package natbib Warning: Citation `christiansen_atomistic_2022' multiply defined.
+
+
+Package natbib Warning: Citation `lv_particle-swarm_2012' multiply defined.
+
+
+Package natbib Warning: Citation `karabin_entropy-maximization_2020' multiply defined.
+
+
+Package natbib Warning: Citation `stocker_machine_2020' multiply defined.
+
+
+Package natbib Warning: Citation `timmermann_data-efficient_2021' multiply defined.
+
+
+Package natbib Warning: Citation `hinuma_hashing_2024' multiply defined.
+
+
+Package natbib Warning: Citation `valle_crystal_2010' multiply defined.
+
+
+Package natbib Warning: Citation `lonie_identifying_2012' multiply defined.
+
+
+Package natbib Warning: Citation `de_comparing_2016' multiply defined.
+
+
+Package natbib Warning: Citation `mavracic_similarity_2018' multiply defined.
+
+
+Package natbib Warning: Citation `cheng_mapping_2020' multiply defined.
+
+
+Package natbib Warning: Citation `widdowson_average_2022' multiply defined.
+
+
+Package natbib Warning: Citation `zhu_fingerprint_2016' multiply defined.
+
+
+Package natbib Warning: Citation `siron_lemat-bulk_2025' multiply defined.
+
+
+Package natbib Warning: Citation `ong_python_2013' multiply defined.
+
+
+Package natbib Warning: Citation `probst_probabilistic_2018' multiply defined.
+
+
+Package natbib Warning: Citation `therrien_matching_2020' multiply defined.
+
+
+Package natbib Warning: Citation `mighell_lattice_2002' multiply defined.
+
+
+Package natbib Warning: Citation `ongari_data-driven_2022' multiply defined.
+
+)
 \openout1 = `main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 107.
@@ -827,558 +894,123 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 LaTeX Font Info:    Trying to load font information for U+esint on input line 107.
  (/usr/share/texlive/texmf-dist/tex/latex/esint/uesint.fd
 File: uesint.fd 
-)
-
-Package natbib Warning: Citation `fletcher_optimal_2025' on page 1 undefined on input line 117.
-
-
-Package natbib Warning: Citation `holland_workflow_2023' on page 1 undefined on input line 117.
-
-
-Package natbib Warning: Citation `liu_automated_2025' on page 1 undefined on input line 117.
-
-[1
+) [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
-
-Package natbib Warning: Citation `holland_asynchronous_2024' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `donaldson_genetic_2024' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `christiansen_atomistic_2022' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `lv_particle-swarm_2012' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `karabin_entropy-maximization_2020' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `stocker_machine_2020' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `timmermann_data-efficient_2021' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `holland_workflow_2023' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `hinuma_hashing_2024' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `valle_crystal_2010' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `yang_data-mined_2013' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `xiao_invertible_2023' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `xu_cloud_2025' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `holland_asynchronous_2024' on page 2 undefined on input line 119.
-
 
 Package natbib Warning: Citation `chiaras_ga_ref' on page 2 undefined on input line 119.
 
 
-Package natbib Warning: Citation `timmermann_data-efficient_2021' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `kulichenko_uncertainty-driven_2023' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `karabin_entropy-maximization_2020' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `stocker_machine_2020' on page 2 undefined on input line 119.
-
-
 Package natbib Warning: Citation `ape_paper_if_done' on page 2 undefined on input line 119.
 
+[2] [3] [4{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
 
-Package natbib Warning: Citation `lonie_identifying_2012' on page 2 undefined on input line 119.
+Package natbib Warning: Citation `minhash' on page 5 undefined on input line 135.
 
-
-Package natbib Warning: Citation `holland_asynchronous_2024' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `holland_workflow_2023' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `karabin_entropy-maximization_2020' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `timmermann_data-efficient_2021' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `stocker_machine_2020' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `de_comparing_2016' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `mavracic_similarity_2018' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `cheng_mapping_2020' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `lv_particle-swarm_2012' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `widdowson_average_2022' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `valle_crystal_2010' on page 2 undefined on input line 119.
-
-
-Package natbib Warning: Citation `lonie_identifying_2012' on page 2 undefined on input line 119.
-
-
-LaTeX Warning: Reference `sec:timings' on page 2 undefined on input line 119.
-
-[2]
-
-Package natbib Warning: Citation `zhu_fingerprint_2016' on page 3 undefined on input line 121.
-
-
-Package natbib Warning: Citation `zhu_fingerprint_2016' on page 3 undefined on input line 121.
-
-
-Package natbib Warning: Citation `lonie_identifying_2012' on page 3 undefined on input line 121.
-
-
-Package natbib Warning: Citation `holland_workflow_2023' on page 3 undefined on input line 121.
-
-
-Package natbib Warning: Citation `deringer_machine_2017' on page 3 undefined on input line 121.
-
-
-Package natbib Warning: Citation `deringer_towards_2018' on page 3 undefined on input line 121.
-
-
-Package natbib Warning: Citation `christiansen_atomistic_2022' on page 3 undefined on input line 123.
-
-
-Package natbib Warning: Citation `hinuma_hashing_2024' on page 3 undefined on input line 123.
-
-
-Package natbib Warning: Citation `siron_lemat-bulk_2025' on page 3 undefined on input line 123.
-
-
-Package natbib Warning: Citation `christiansen_atomistic_2022' on page 3 undefined on input line 124.
-
-
-Package natbib Warning: Citation `christiansen_atomistic_2022' on page 3 undefined on input line 124.
-
-
-Package natbib Warning: Citation `hinuma_hashing_2024' on page 3 undefined on input line 124.
-
-
-Package natbib Warning: Citation `hinuma_hashing_2024' on page 3 undefined on input line 124.
-
-
-Package natbib Warning: Citation `siron_lemat-bulk_2025' on page 3 undefined on input line 124.
-
-
-Package natbib Warning: Citation `siron_lemat-bulk_2025' on page 3 undefined on input line 124.
-
-[3]
-
-Package natbib Warning: Citation `hinuma_hashing_2024' on page 4 undefined on input line 126.
-
-
-Package natbib Warning: Citation `holland_workflow_2023' on page 4 undefined on input line 126.
-
-
-Package natbib Warning: Citation `fang_movable_2002' on page 4 undefined on input line 126.
-
-
-Package natbib Warning: Citation `ong_python_2013' on page 4 undefined on input line 132.
-
-
-Package natbib Warning: Citation `merchant_scaling_2023' on page 4 undefined on input line 132.
-
-
-Package natbib Warning: Citation `martirossyan_all_2025' on page 4 undefined on input line 133.
-
-
-Package natbib Warning: Citation `martirossyan_all_2025' on page 4 undefined on input line 133.
-
-
-Package natbib Warning: Citation `pickard_airss_2020' on page 4 undefined on input line 133.
-
-
-Package natbib Warning: Citation `wang_pubchem_2009' on page 4 undefined on input line 135.
-
-
-Package natbib Warning: Citation `ruddigkeit_enumeration_2012' on page 4 undefined on input line 135.
-
-
-Package natbib Warning: Citation `probst_probabilistic_2018' on page 4 undefined on input line 135.
-
-
-Package natbib Warning: Citation `probst_probabilistic_2018' on page 4 undefined on input line 135.
-
-
-Package natbib Warning: Citation `minhash' on page 4 undefined on input line 135.
-
-
-Package natbib Warning: Citation `charikar_similarity_2002' on page 4 undefined on input line 135.
-
-[4{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc}] [5]
-
-Package natbib Warning: Citation `zhu_fingerprint_2016' on page 6 undefined on input line 144.
-
-
-Package natbib Warning: Citation `xu_cloud_2025' on page 6 undefined on input line 144.
-
-
-Package natbib Warning: Citation `yang_data-mined_2013' on page 6 undefined on input line 144.
-
-
-Package natbib Warning: Citation `meyer_reverse_2025' on page 6 undefined on input line 144.
-
-
-Package natbib Warning: Citation `xiao_invertible_2023' on page 6 undefined on input line 144.
-
-
-Package natbib Warning: Citation `s_nair_interpretable_2025' on page 6 undefined on input line 144.
-
-
-Package natbib Warning: Citation `bartok_representing_2013' on page 6 undefined on input line 144.
-
-
-LaTeX Warning: Reference `tab:summary_requirments' on page 6 undefined on input line 148.
-
-
-Package natbib Warning: Citation `zhu_fingerprint_2016' on page 6 undefined on input line 150.
-
-
-Package natbib Warning: Citation `donaldson_genetic_2024' on page 6 undefined on input line 150.
-
-
-Package natbib Warning: Citation `therrien_matching_2020' on page 6 undefined on input line 150.
-
-
-Package natbib Warning: Citation `mighell_lattice_2002' on page 6 undefined on input line 150.
-
-
-Package natbib Warning: Citation `zhu_fingerprint_2016' on page 6 undefined on input line 150.
-
-
-Package natbib Warning: Citation `donaldson_genetic_2024' on page 6 undefined on input line 150.
-
-
-Package natbib Warning: Citation `therrien_matching_2020' on page 6 undefined on input line 150.
-
-
-Package natbib Warning: Citation `mighell_lattice_2002' on page 6 undefined on input line 150.
-
-
-Package natbib Warning: Citation `lv_particle-swarm_2012' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `holland_asynchronous_2024' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `de_comparing_2016' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `mavracic_similarity_2018' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `cheng_mapping_2020' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `karabin_entropy-maximization_2020' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `stocker_machine_2020' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `timmermann_data-efficient_2021' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `holland_workflow_2023' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `lonie_identifying_2012' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `widdowson_average_2022' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `valle_crystal_2010' on page 6 undefined on input line 165.
-
-
-Overfull \hbox (38.10474pt too wide) in paragraph at lines 165--165
+[5]
+Overfull \hbox (1.93225pt too wide) in paragraph at lines 165--165
  \OT1/cmr/m/n/10.95 trix$[]$| 
  []
 
-
-Package natbib Warning: Citation `siron_lemat-bulk_2025' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `hinuma_hashing_2024' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `ongari_data-driven_2022' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `christiansen_atomistic_2022' on page 6 undefined on input line 165.
-
-
-Package natbib Warning: Citation `probst_probabilistic_2018' on page 6 undefined on input line 165.
-
-[6]
-
-Package natbib Warning: Citation `siron_lemat-bulk_2025' on page 7 undefined on input line 183.
-
-
-Package natbib Warning: Citation `siron_lemat-bulk_2025' on page 7 undefined on input line 183.
-
-
-LaTeX Warning: Reference `sec:timings' on page 7 undefined on input line 183.
-
-[7]
-
-Package natbib Warning: Citation `de_comparing_2016' on page 8 undefined on input line 210.
-
-[8]
-
-Package natbib Warning: Citation `gordon_constructing_1990' on page 9 undefined on input line 230.
-
-[9]
-
-Package natbib Warning: Citation `siron_lemat-bulk_2025' on page 10 undefined on input line 237.
-
-
-LaTeX Warning: Reference `alg:eh_dda' on page 10 undefined on input line 240.
-
-
-LaTeX Warning: Reference `alg:eh_dda' on page 10 undefined on input line 244.
-
-
-Package natbib Warning: Citation `datar_locality-sensitive_2004' on page 10 undefined on input line 246.
-
-[10]
+[6] [7] [8]
+<images/dda_comparison.png, id=47, 686.565pt x 412.54124pt>
+File: images/dda_comparison.png Graphic file (type png)
+<use images/dda_comparison.png>
+Package pdftex.def Info: images/dda_comparison.png  used on input line 235.
+(pdftex.def)             Requested size: 352.31653pt x 211.69629pt.
+ [9] [10 <./images/dda_comparison.png>]
 
 LaTeX Warning: Reference `sec:ntpp' on page 11 undefined on input line 277.
 
 [11]
 
-Package natbib Warning: Citation `cedrics paper' on page 12 undefined on input line 283.
+Package natbib Warning: Citation `cedrics_paper' on page 12 undefined on input line 283.
 
 
-Package natbib Warning: Citation `hjorth_larsen_atomic_2017' on page 12 undefined on input line 285.
+Package natbib Warning: Citation `TODO' on page 12 undefined on input line 283.
 
 
-LaTeX Warning: Reference `alg:binary_search' on page 12 undefined on input line 285.
-
-
-LaTeX Warning: Reference `sec:NTPP_on_PDR' on page 12 undefined on input line 287.
+Package natbib Warning: Citation `TODO' on page 12 undefined on input line 283.
 
 [12]
 
-LaTeX Warning: Reference `sec:tuning' on page 13 undefined on input line 300.
+LaTeX Warning: Reference `sec:NTPP_on_PDR' on page 13 undefined on input line 287.
 
-
-LaTeX Warning: Reference `fig:2gi_cartoon' on page 13 undefined on input line 300.
-
-<images/2gi_cartoon.png, id=60, 1617.04124pt x 635.37375pt>
+<images/2gi_cartoon.png, id=63, 1617.04124pt x 635.37375pt>
 File: images/2gi_cartoon.png Graphic file (type png)
 <use images/2gi_cartoon.png>
 Package pdftex.def Info: images/2gi_cartoon.png  used on input line 304.
 (pdftex.def)             Requested size: 352.31653pt x 138.42535pt.
-[13]
-
-LaTeX Warning: Reference `fig:lj_lxi_exi' on page 14 undefined on input line 309.
-
-
-LaTeX Warning: Reference `alg:2gi' on page 14 undefined on input line 309.
-
-
-LaTeX Warning: Reference `alg:2gi_lj' on page 14 undefined on input line 309.
-
-[14 <./images/2gi_cartoon.png>]
-
-LaTeX Warning: Reference `fig:q2gi_2lj' on page 15 undefined on input line 352.
-
-<images/2LJ_bars.png, id=68, 1631.09375pt x 1091.07625pt>
+[13] [14 <./images/2gi_cartoon.png>]
+<images/2LJ_bars.png, id=71, 1631.09375pt x 1091.07625pt>
 File: images/2LJ_bars.png Graphic file (type png)
 <use images/2LJ_bars.png>
 Package pdftex.def Info: images/2LJ_bars.png  used on input line 356.
 (pdftex.def)             Requested size: 352.31653pt x 235.67561pt.
 
-LaTeX Warning: Reference `sec:temp_e_dataset' on page 15 undefined on input line 357.
-
 
 LaTeX Warning: Reference `sec:mh' on page 15 undefined on input line 357.
-
-
-LaTeX Warning: Reference `sec:temp_e_dataset' on page 15 undefined on input line 357.
 
 
 LaTeX Warning: Reference `sec:mh' on page 15 undefined on input line 357.
 
 [15]
 
-LaTeX Warning: Reference `sec:temp_e_dataset' on page 16 undefined on input line 361.
-
-
 LaTeX Warning: Reference `sec:converging_mh' on page 16 undefined on input line 361.
 
 [16 <./images/2LJ_bars.png>]
-
-LaTeX Warning: Reference `alg:2gi_lj' on page 17 undefined on input line 363.
-
-
-LaTeX Warning: Reference `fig:lj_lxi_exi' on page 17 undefined on input line 363.
-
-<images/lxi_exi_table.png, id=79, 1315.91624pt x 611.28375pt>
+<images/lxi_exi_table.png, id=82, 1315.91624pt x 611.28375pt>
 File: images/lxi_exi_table.png Graphic file (type png)
 <use images/lxi_exi_table.png>
 Package pdftex.def Info: images/lxi_exi_table.png  used on input line 367.
 (pdftex.def)             Requested size: 352.31653pt x 163.65903pt.
-[17]
-
-LaTeX Warning: Reference `fig:cumulative_q2gi' on page 18 undefined on input line 379.
-
-<images/2LJ_mu_bars.png, id=84, 1107.13625pt x 731.73375pt>
+ [17]
+<images/2LJ_mu_bars.png, id=87, 1107.13625pt x 731.73375pt>
 File: images/2LJ_mu_bars.png Graphic file (type png)
 <use images/2LJ_mu_bars.png>
 Package pdftex.def Info: images/2LJ_mu_bars.png  used on input line 383.
 (pdftex.def)             Requested size: 352.31653pt x 232.85324pt.
-[18 <./images/lxi_exi_table.png>]
+ [18 <./images/lxi_exi_table.png>]
 
 LaTeX Warning: Reference `sec:q2gi' on page 19 undefined on input line 450.
 
-
-LaTeX Warning: Reference `sec:tolerance' on page 19 undefined on input line 454.
-
 [19 <./images/2LJ_mu_bars.png (PNG copy)>]
-
-LaTeX Warning: Reference `fig:lj38_benchmark' on page 20 undefined on input line 456.
-
-
-LaTeX Warning: Reference `fig:lj38_benchmark' on page 20 undefined on input line 456.
-
-Runaway argument?
-{../../ \caption {(Placeholder) A comparison of the performance of ea\ETC.
-/home/holland/repos/soft_hashing_benchmarking/latex_files/main.tex:464: Paragraph ended before \Gin@ii was complete.
-<to be read again> 
-                   \par 
-l.464 
-      
-I suspect you've forgotten a `}', causing me to apply this
-control sequence to too much text. How can we recover?
-My plan is to forget the whole thing and hope for the best.
-
-
-Package natbib Warning: Citation `chill_benchmarks_2014' on page 20 undefined on input line 467.
-
-
-LaTeX Warning: Reference `fig:timings_and_memory' on page 20 undefined on input line 502.
-
-
-
-pdfTeX warning: pdflatex (file ./images/addition_timings_and_memory_10k.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
-<images/addition_timings_and_memory_10k.pdf, id=92, 796.67719pt x 448.1309pt>
-File: images/addition_timings_and_memory_10k.pdf Graphic file (type pdf)
-<use images/addition_timings_and_memory_10k.pdf>
-Package pdftex.def Info: images/addition_timings_and_memory_10k.pdf  used on input line 506.
-(pdftex.def)             Requested size: 422.77698pt x 237.81595pt.
-
-LaTeX Warning: Reference `sec:ddas' on page 20 undefined on input line 507.
-
-
-LaTeX Warning: Reference `sec:ddas' on page 20 undefined on input line 507.
-
-
-LaTeX Warning: Reference `fig:timings_100k' on page 20 undefined on input line 511.
-
-
-LaTeX Warning: Reference `fig:timings_100k' on page 20 undefined on input line 511.
-
-
+<../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png, id=95, 780.516pt x 245.718pt>
+File: ../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png Graphic file (type png)
+<use ../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png>
+Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png  used on input line 466.
+(pdftex.def)             Requested size: 352.31653pt x 110.91325pt.
+ [20]
+<../results/benchmarks/timings/output/timings_addition.png, id=99, 722.7pt x 303.534pt>
+File: ../results/benchmarks/timings/output/timings_addition.png Graphic file (type png)
+<use ../results/benchmarks/timings/output/timings_addition.png>
+Package pdftex.def Info: ../results/benchmarks/timings/output/timings_addition.png  used on input line 505.
+(pdftex.def)             Requested size: 422.77698pt x 177.56435pt.
+ [21 <../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png>] [22 <../results/benchmarks/timings/output/timings_addition.png>]
 
 pdfTeX warning: pdflatex (file ./images/addition_timings_and_memory_100k.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
-<images/addition_timings_and_memory_100k.pdf, id=93, 796.67719pt x 448.1309pt>
+<images/addition_timings_and_memory_100k.pdf, id=108, 796.67719pt x 448.1309pt>
 File: images/addition_timings_and_memory_100k.pdf Graphic file (type pdf)
 <use images/addition_timings_and_memory_100k.pdf>
-Package pdftex.def Info: images/addition_timings_and_memory_100k.pdf  used on input line 515.
+Package pdftex.def Info: images/addition_timings_and_memory_100k.pdf  used on input line 514.
 (pdftex.def)             Requested size: 422.77698pt x 237.81595pt.
 
-LaTeX Warning: Reference `sec:ddas' on page 20 undefined on input line 516.
+Package natbib Warning: Citation `original_finder_of_the_dupes' on page 23 undefined on input line 536.
 
-
-LaTeX Warning: Reference `sec:ddas' on page 20 undefined on input line 516.
-
-
-Package natbib Warning: Citation `martirossyan_all_2025' on page 20 undefined on input line 537.
-
-
-Package natbib Warning: Citation `martirossyan_all_2025' on page 20 undefined on input line 537.
-
-
-Package natbib Warning: Citation `pickard_airss_2020' on page 20 undefined on input line 537.
-
-
-Package natbib Warning: Citation `original finder of the dupes' on page 20 undefined on input line 537.
-
-
-LaTeX Warning: Reference `fig:cvii-probe' on page 20 undefined on input line 539.
-
-<images/cvii_all_gd_all_dda.png, id=94, 2189.17876pt x 541.02126pt>
+[23 <./images/addition_timings_and_memory_100k.pdf>]
+<images/cvii_all_gd_all_dda.png, id=122, 2189.17876pt x 541.02126pt>
 File: images/cvii_all_gd_all_dda.png Graphic file (type png)
 <use images/cvii_all_gd_all_dda.png>
-Package pdftex.def Info: images/cvii_all_gd_all_dda.png  used on input line 543.
+Package pdftex.def Info: images/cvii_all_gd_all_dda.png  used on input line 542.
 (pdftex.def)             Requested size: 469.75539pt x 116.08615pt.
-
-Package natbib Warning: Citation `martirossyan_all_2025' on page 20 undefined on input line 548.
-
-
-LaTeX Warning: Reference `sec:timings' on page 20 undefined on input line 548.
-
-(./main.bbl
-
-LaTeX Warning: Mciteplus max count has changed.
-
-
-LaTeX Warning: Mciteplus max width has changed.
-
-)
+ [24 <./images/cvii_all_gd_all_dda.png>] [25] [26] (./main.bbl [27] [28] [29] [30])
 
 Package natbib Warning: There were undefined citations.
 
 
-LaTeX Warning: Rerun to ensure correct mciteplus label max width/count.
+Package natbib Warning: There were multiply defined citations.
 
-
-/home/holland/repos/soft_hashing_benchmarking/latex_files/main.tex:557: LaTeX Error: \begin{figure} on input line 458 ended by \end{document}.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.557 \end{document}
-                    
-Your command was ignored.
-Type  I <command> <return>  to replace it with another command,
-or  <return>  to continue without it.
-
-(./main.aux
-
-Package natbib Warning: Citation(s) may have changed.
-(natbib)                Rerun to get citations correct.
-
-)
+[31] (./main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1387,56 +1019,20 @@ L3 programming layer <2024-01-22>
 
 LaTeX Warning: There were undefined references.
 
-
-LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
-
-/home/holland/repos/soft_hashing_benchmarking/latex_files/main.tex:557: You can't use `\end' in internal vertical mode.
-\enddocument ...cument/end}\deadcycles \z@ \@@end 
-                                                  
-l.557 \end{document}
-                    
-Sorry, but I'm not programmed to handle this case;
-I'll just pretend that you didn't ask for it.
-If you're in the wrong mode, you might be able to
-return to the right one by typing `I}' or `I$' or `I\par'.
-
-
-/home/holland/repos/soft_hashing_benchmarking/latex_files/main.tex:557: LaTeX Error: \begin{figure} on input line 458 ended by \end{document}.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.557 \end{document}
-                    
-Your command was ignored.
-Type  I <command> <return>  to replace it with another command,
-or  <return>  to continue without it.
-
-/home/holland/repos/soft_hashing_benchmarking/latex_files/main.tex:557: Missing } inserted.
-<inserted text> 
-                }
-l.557 \end{document}
-                    
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-)
-! Emergency stop.
-<*> ...t_hashing_benchmarking/latex_files/main.tex
-                                                  
-*** (job aborted, no legal \end found)
-
- 
+ ) 
 Here is how much of TeX's memory you used:
- 29580 strings out of 474222
- 652296 string characters out of 5748732
- 1954975 words of memory out of 5000000
- 51347 multiletter control sequences out of 15000+600000
+ 29626 strings out of 474222
+ 654006 string characters out of 5748732
+ 1937975 words of memory out of 5000000
+ 51393 multiletter control sequences out of 15000+600000
  574237 words of font info for 102 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 99i,16n,131p,2744b,766s stack positions out of 10000i,1000n,20000p,200000b,200000s
-!  ==> Fatal error occurred, no output PDF file produced!
+ 99i,16n,131p,2744b,547s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/esint-type1/esint10.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0800.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/zapfding/uzdr.pfb>
+Output written on main.pdf (31 pages, 1769347 bytes).
+PDF statistics:
+ 247 PDF objects out of 1000 (max. 8388607)
+ 150 compressed objects within 2 object streams
+ 0 named destinations out of 1000 (max. 500000)
+ 58 words of extra memory for PDF output out of 10000 (max. 10000000)
+

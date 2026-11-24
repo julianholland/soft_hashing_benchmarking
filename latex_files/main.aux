@@ -100,46 +100,60 @@
 \newlabel{sec:gds}{{2.1}{8}{}{}{}}
 \citation{gordon_constructing_1990}
 \citation{gordon_constructing_1990}
+\citation{siron_lemat-bulk_2025}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Duplication Detection Algorithms}{9}{}\protected@file@percent }
 \newlabel{sec:ddas}{{2.2}{9}{}{}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.1}Distance Matrix}{9}{}\protected@file@percent }
-\newlabel{sec:dm}{{2.2.1}{9}{}{}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.2}Single Hashing}{9}{}\protected@file@percent }
-\newlabel{sec:sh}{{2.2.2}{9}{}{}{}}
-\citation{siron_lemat-bulk_2025}
+\@writefile{toc}{\contentsline {paragraph}{Distance Matrix}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Single Hashing}{9}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces A worked example of the different duplicate detection algorithms.}}{10}{}\protected@file@percent }
+\newlabel{fig:dda_comparison}{{1}{10}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Multi Hashing}{10}{}\protected@file@percent }
 \citation{datar_locality-sensitive_2004}
 \citation{datar_locality-sensitive_2004}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.3}Multi Hashing}{10}{}\protected@file@percent }
-\newlabel{sec:mh}{{2.2.3}{10}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Tuning the Tolerance}{11}{}\protected@file@percent }
 \newlabel{sec:tuning}{{2.3}{11}{}{}{}}
-\citation{cedrics paper}
-\citation{cedrics paper}
-\citation{}
-\citation{}
+\citation{cedrics_paper}
+\citation{cedrics_paper}
+\citation{TODO}
+\citation{TODO}
+\citation{TODO}
 \citation{hjorth_larsen_atomic_2017}
 \citation{hjorth_larsen_atomic_2017}
 \@writefile{toc}{\contentsline {section}{\numberline {3}Benchmarking}{13}{}\protected@file@percent }
 \newlabel{sec:benchmarking}{{3}{13}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Two Group Interpolation}{13}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Simplified depiction of the basis of the two two-group interpolation. Structure A and B are two distinct atomic structures connected by a geometric transformation of their coordinates. The circles surrounding these points represent the radii proportional to the tolerance value of the DDA. They effectively represent the volume in which a DDA should consider equivalent to the original structure. Outside of these spheres a DDA should classify these structures as unique. }}{14}{}\protected@file@percent }
-\newlabel{fig:2gi_cartoon}{{1}{14}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Simplified depiction of the basis of the two two-group interpolation. Structure A and B are two distinct atomic structures connected by a geometric transformation of their coordinates. The circles surrounding these points represent the radii proportional to the tolerance value of the DDA. They effectively represent the volume in which a DDA should consider equivalent to the original structure. Outside of these spheres a DDA should classify these structures as unique. }}{14}{}\protected@file@percent }
+\newlabel{fig:2gi_cartoon}{{2}{14}{}{}{}}
 \newlabel{eq:q2gi}{{1}{14}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces  \(Q_{\text  {2-GI}}\) scores of the SH, MH, and DM DDAs using the ADV descriptor for different perturbation magnitudes. Perturbation magnitudes are the standard deviation of the rattle function applied to the atoms, Lennard Jones temperature is determined from the standard deviation of Lennard Jones potential energies as described in section~\ref {sec:temp_e_dataset}, the number of structures used to tune the tolerance and find the temperature is 2250, which are converged such that the the atomic position of the moving atom is consistently within 0.1\% of the rattle target value. The intra-bar colouring represents the relative proportional contributions of \(q_{\text  {in}}\) and \(q_{\text  {out}}\) to the overall \(Q_{\text  {2-GI}}\). The error bars for of the hashing methodologies were found by performing the same test with 5 random seeds used to select the perturbation array (c.f. section~\ref {sec:mh}). }}{16}{}\protected@file@percent }
-\newlabel{fig:q2gi_2lj}{{2}{16}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces The low-x isomer (LxI) and equidistant-x isomer (ExI) for LJ clusters 2, 10, and 100. }}{18}{}\protected@file@percent }
-\newlabel{fig:lj_lxi_exi}{{3}{18}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Cumulative score of two group interpolations for Lennard Jones clusters 2-10. Individual cluster size contributions are shown with proportional color intensity to cluster size. Hashing based methods were run 5 times with different perturbation array seeds to get an average. The horizontal grid was drawn such that each horizontal line corresponds to where each contribution of individual LJ cluster \(Q_{\text  {2-GI}}\)'s should be to get a \(\mu Q_{\text  {2-GI}}\) of 1 }}{19}{}\protected@file@percent }
-\newlabel{fig:cumulative_q2gi}{{4}{19}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces  \(Q_{\text  {2-GI}}\) scores of the SH, MH, and DM DDAs using the ADV descriptor for different perturbation magnitudes. Perturbation magnitudes are the standard deviation of the rattle function applied to the atoms, Lennard Jones temperature is determined from the standard deviation of Lennard Jones potential energies as described in section~\ref {sec:temp_e_dataset}, the number of structures used to tune the tolerance and find the temperature is 2250, which are converged such that the the atomic position of the moving atom is consistently within 0.1\% of the rattle target value. The intra-bar colouring represents the relative proportional contributions of \(q_{\text  {in}}\) and \(q_{\text  {out}}\) to the overall \(Q_{\text  {2-GI}}\). The error bars for of the hashing methodologies were found by performing the same test with 5 random seeds used to select the perturbation array (c.f. section~\ref {sec:mh}). }}{16}{}\protected@file@percent }
+\newlabel{fig:q2gi_2lj}{{3}{16}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces The low-x isomer (LxI) and equidistant-x isomer (ExI) for LJ clusters 2, 10, and 100. }}{18}{}\protected@file@percent }
+\newlabel{fig:lj_lxi_exi}{{4}{18}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Cumulative score of two group interpolations for Lennard Jones clusters 2-10. Individual cluster size contributions are shown with proportional color intensity to cluster size. Hashing based methods were run 5 times with different perturbation array seeds to get an average. The horizontal grid was drawn such that each horizontal line corresponds to where each contribution of individual LJ cluster \(Q_{\text  {2-GI}}\)'s should be to get a \(\mu Q_{\text  {2-GI}}\) of 1 }}{19}{}\protected@file@percent }
+\newlabel{fig:cumulative_q2gi}{{5}{19}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}LJ38 cluster recovery (Placeholder)}{19}{}\protected@file@percent }
-\citation{chill_benchmarks_2014}
-\citation{chill_benchmarks_2014}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces \(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the GlobalSOAP (left), ADV (middle), and MBTR (right) GDs. The tolerance was set that so a dataset containing only the original structures would label them all as unique, the maximum value that allows this was chosen.}}{21}{}\protected@file@percent }
+\newlabel{fig:lj38_benchmark}{{6}{21}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Timings for large datasets}{21}{}\protected@file@percent }
+\newlabel{sec:timings}{{3.3}{21}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left) and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomised atomic structures in the dataset then using the DDAs to check their uniqueness and add them to the dataset. we take the average time to repeat this process in 100 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH), single hashing (SH), and distance matrix (DM) DDAs (c.f. section~\ref {sec:ddas}). For DM the memory shown is the filled part of the \textsf  {numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}}{22}{}\protected@file@percent }
+\newlabel{fig:timings_and_memory}{{7}{22}{}{}{}}
 \citation{martirossyan_all_2025}
 \citation{martirossyan_all_2025}
 \citation{pickard_airss_2020}
-\citation{original finder of the dupes}
-\citation{original finder of the dupes}
+\citation{original_finder_of_the_dupes}
+\citation{original_finder_of_the_dupes}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left) and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomised atomic structures in the dataset then using the DDAs to check their uniqueness and add them to the dataset. we take the average time to repeat this process in 100 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH) and single hashing (SH) DDAs (c.f. section~\ref {sec:ddas}).}}{23}{}\protected@file@percent }
+\newlabel{fig:timings_100k}{{8}{23}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Application}{23}{}\protected@file@percent }
+\newlabel{sec:application}{{4}{23}{}{}{}}
 \citation{martirossyan_all_2025}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Carbon-VII}{24}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Number of structures eliminated using deduplication with changing tolerance value for the single hashing (SH), multi hashing (MH), and distance matrix (DM) duplicate detection algorithms (DDAs) for the ADV, MBTR, and Global SOAP global descriptors. The tolerances used were from 0 to the value that returns approximately 10\% of the target number of structures for 100 evenly spaced increments. The range of these tolerance values were normalized so that they can be directly compared.}}{24}{}\protected@file@percent }
+\newlabel{fig:cvii-probe}{{9}{24}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Methane}{25}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Conclusions}{25}{}\protected@file@percent }
+\newlabel{sec:conclusions}{{5}{25}{}{}{}}
 \bibdata{acs-main,references}
 \bibcite{fletcher_optimal_2025}{{1}{}{{Fletcher et~al.}}{{Fletcher, Bartók, and Pártay}}}
 \bibcite{holland_workflow_2023}{{2}{}{{Holland et~al.}}{{Holland, Demeyere, Bhandari, Hanke, Milman, and Skylaris}}}
@@ -150,6 +164,8 @@
 \bibcite{lv_particle-swarm_2012}{{7}{}{{Lv et~al.}}{{Lv, Wang, Zhu, and Ma}}}
 \bibcite{karabin_entropy-maximization_2020}{{8}{}{{Karabin and Perez}}{{Karabin, and Perez}}}
 \bibcite{stocker_machine_2020}{{9}{}{{Stocker et~al.}}{{Stocker, Csányi, Reuter, and Margraf}}}
+\@writefile{toc}{\contentsline {section}{Acknowledgments}{27}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{27}{}\protected@file@percent }
 \bibcite{timmermann_data-efficient_2021}{{10}{}{{Timmermann et~al.}}{{Timmermann, Lee, Staacke, Margraf, Scheurer, and Reuter}}}
 \bibcite{hinuma_hashing_2024}{{11}{}{{Hinuma}}{{}}}
 \bibcite{valle_crystal_2010}{{12}{}{{Valle and Oganov}}{{Valle, and Oganov}}}
@@ -184,9 +200,8 @@
 \bibcite{gordon_constructing_1990}{{41}{}{{Gordon}}{{}}}
 \bibcite{datar_locality-sensitive_2004}{{42}{}{{Datar et~al.}}{{Datar, Immorlica, Indyk, and Mirrokni}}}
 \bibcite{hjorth_larsen_atomic_2017}{{43}{}{{Hjorth~Larsen et~al.}}{{Hjorth~Larsen, Jørgen~Mortensen, Blomqvist, Castelli, Christensen, Dułak, Friis, Groves, Hammer, Hargus, Hermes, Jennings, Bjerre~Jensen, Kermode, Kitchin, Leonhard~Kolsbjerg, Kubal, Kaasbjerg, Lysgaard, Bergmann~Maronsson, Maxson, Olsen, Pastewka, Peterson, Rostgaard, Schiøtz, Schütt, Strange, Thygesen, Vegge, Vilhelmsen, Walter, Zeng, and Jacobsen}}}
-\bibcite{chill_benchmarks_2014}{{44}{}{{Chill et~al.}}{{Chill, Stevenson, Ruehle, Shang, Xiao, Farrell, Wales, and Henkelman}}}
-\mciteSetMaxCount{main}{bibitem}{44}
+\mciteSetMaxCount{main}{bibitem}{43}
 \mciteSetMaxCount{main}{subitem}{1}
 \mciteSetMaxWidth{main}{bibitem}{770040}
 \mciteSetMaxWidth{main}{subitem}{0}
-\gdef \@abspage@last{19}
+\gdef \@abspage@last{31}

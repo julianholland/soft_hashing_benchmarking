@@ -2,14 +2,19 @@ $sub_doc_output = 'output-subdoc';
 
 @sub_doc_options = ();
 
-push @sub_doc_options, '-pdf'; # Use pdflatex for compilation of external documents.
+push @sub_doc_options, '-pdf', '-interaction=nonstopmode'; # Use pdflatex for compilation of external documents.
 # Replace '-pdf' by '-pdfdvi', 'pdfxe', or 'pdflua' if needed.
 
 push @file_not_found, '^No file\\s*(.+)\s*$';
 
 add_cus_dep( 'tex', 'aux', 0, 'makeexternaldocument' );
 sub makeexternaldocument {
+    # main.tex and SI.tex reference each other. Without this guard the SI sub-build
+    # would itself rebuild main in output-subdoc and copy that main.aux over the one
+    # the outer build is using, leaving it truncated.
+    return 0 if $ENV{LATEXMK_IN_SUBDOC};
     if ( $root_filename ne $_[0] )  {
+        local $ENV{LATEXMK_IN_SUBDOC} = 1;
         my ($base_name, $path) = fileparse( $_[0] );
         pushd $path;
         my $return = system "latexmk",

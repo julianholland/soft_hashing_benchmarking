@@ -7,7 +7,7 @@
 \makeatother
 \providecommand*\mcitethebibliography{\thebibliography}
 \csname @ifundefined\endcsname{endmcitethebibliography}  {\let\endmcitethebibliography\endthebibliography}{}
-\begin{mcitethebibliography}{45}
+\begin{mcitethebibliography}{44}
 \providecommand*\natexlab[1]{#1}
 \providecommand*\mciteSetBstSublistMode[1]{}
 \providecommand*\mciteSetBstMaxWidthForm[2]{}
@@ -279,12 +279,6 @@ Datar,~M.; Immorlica,~N.; Indyk,~P.; Mirrokni,~V.~S. Locality-sensitive hashing 
 \EndOfBibitem
 \bibitem[Hjorth~Larsen \latin{et~al.}()Hjorth~Larsen, Jørgen~Mortensen, Blomqvist, Castelli, Christensen, Dułak, Friis, Groves, Hammer, Hargus, Hermes, Jennings, Bjerre~Jensen, Kermode, Kitchin, Leonhard~Kolsbjerg, Kubal, Kaasbjerg, Lysgaard, Bergmann~Maronsson, Maxson, Olsen, Pastewka, Peterson, Rostgaard, Schiøtz, Schütt, Strange, Thygesen, Vegge, Vilhelmsen, Walter, Zeng, and Jacobsen]{hjorth_larsen_atomic_2017}
 Hjorth~Larsen,~A.; Jørgen~Mortensen,~J.; Blomqvist,~J.; Castelli,~I.~E.; Christensen,~R.; Dułak,~M.; Friis,~J.; Groves,~M.~N.; Hammer,~B.; Hargus,~C.; Hermes,~E.~D.; Jennings,~P.~C.; Bjerre~Jensen,~P.; Kermode,~J.; Kitchin,~J.~R.; Leonhard~Kolsbjerg,~E.; Kubal,~J.; Kaasbjerg,~K.; Lysgaard,~S.; Bergmann~Maronsson,~J.; Maxson,~T.; Olsen,~T.; Pastewka,~L.; Peterson,~A.; Rostgaard,~C.; Schiøtz,~J.; Schütt,~O.; Strange,~M.; Thygesen,~K.~S.; Vegge,~T.; Vilhelmsen,~L.; Walter,~M.; Zeng,~Z.; Jacobsen,~K.~W. The atomic simulation environment—a Python library for working with atoms. \emph{29}, 273002\relax
-\mciteBstWouldAddEndPuncttrue
-\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
-{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
-\EndOfBibitem
-\bibitem[Chill \latin{et~al.}()Chill, Stevenson, Ruehle, Shang, Xiao, Farrell, Wales, and Henkelman]{chill_benchmarks_2014}
-Chill,~S.~T.; Stevenson,~J.; Ruehle,~V.; Shang,~C.; Xiao,~P.; Farrell,~J.~D.; Wales,~D.~J.; Henkelman,~G. Benchmarks for Characterization of Minima, Transition States, and Pathways in Atomic, Molecular, and Condensed Matter Systems. \emph{10}, 5476--5482\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
