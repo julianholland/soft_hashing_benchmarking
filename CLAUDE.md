@@ -47,8 +47,11 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
     full dataset up to that pair's own tolerance where fewer than 5% of structures are unique; descriptor matrices cached as `.npy`, MBTR is ~9 h for the dataset),
     `felix.py` (prototype), `methane.py` (ADV + MultiHashing N=200 only: streamed descriptor `.npy` of all 7.7M
     structures, tolerance sweep on a 100K subset, random trial CH4 structures scored against the full set with an
-    on-disk hash index, sorted by uniqueness; the run script prompts for the scoring tolerance after the sweep plot).
-  - `plotting/`: `plot_benchmark_results.py` (paper plotting, verbatim) + `structure_reclustering.py` (LJ38 hatched stacked bars, confusion matrices with $Q_{LJ38}$ = (TP+TN)/total, $Q_{LJ38}$ vs rattle std). + `timings.py` (`timings_and_memory_addition.png`: paper timing curve, an "average time to create dataset" bar panel, paper memory curve; the curves redrawn on axes). + `large_scale_hashing.py` (single-addition time vs number of vectors with a line where MH runs out of RAM; bars of mean bulk time per vector within / beyond MH's RAM limit; RAM per variant with the hybrid's storage stacked on top and the RAM budget). + `c_vii.py` (C-VII tolerance probes: a panel per DDA in its colour, a line style per descriptor, x = relative tolerance). + `methane.py` (methane sweep vs relative tolerance, absolute tolerance on the top axis; trial overview: uniqueness-score histogram, most unique trial drawn with ASE, 2D PCA of the dataset with the 100 most unique trials and pure methane, the dataset's lowest-energy frame).
+    on-disk hash index, sorted by uniqueness; the sweep runs only when no scoring tolerance is given, and the run script then prompts for one after the sweep plot).
+    Trials are generated, described and scored in chunks (`run_trials`) on forked worker processes that inherit the
+    opened index, each chunk saved as an `.npz` as it finishes (rerunning resumes); trials stay as arrays, never as
+    millions of `Atoms` (~1.4 KB each), so 14M trials fit in RAM.
+  - `plotting/`: `plot_benchmark_results.py` (paper plotting, verbatim) + `structure_reclustering.py` (LJ38 hatched stacked bars, confusion matrices with $Q_{LJ38}$ = (TP+TN)/total, $Q_{LJ38}$ vs rattle std). + `timings.py` (`timings_and_memory_addition.png`: paper timing curve, an "average time to create dataset" bar panel, paper memory curve; the curves redrawn on axes). + `large_scale_hashing.py` (single-addition time vs number of vectors with a line where MH runs out of RAM; bars of mean bulk time per vector within / beyond MH's RAM limit; RAM per variant with the hybrid's storage stacked on top and the RAM budget). + `c_vii.py` (C-VII tolerance probes: a panel per DDA in its colour, a line style per descriptor, x = relative tolerance). + `methane.py` (methane sweep vs relative tolerance, absolute tolerance on the top axis; trial overview: uniqueness-score histogram, most unique trial drawn with ASE, 2D PCA of the dataset with the 100 most unique trials and pure methane (ideal tetrahedral CH4); trial regions: three panels of PCA hexagons (same grid as the overview) visited by both the dataset and the trials / only the trials / only the dataset, sharing one PCA via `dataset_pca`).
 - `results/<benchmarks|applications>/<study>/`: thin `run_<study>.py` / `plot_<study>.py` scripts.
   Keep logic out of them. They write only to their own `output/` via
   `Path(__file__).resolve().parent / "output"`. Only the `.png` plots in `output*/` dirs (incl. dated copies
@@ -102,10 +105,17 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
   (tolerance / that maximum), which is the plots' x-axis.
 - Tolerance probes (C-VII, Felix, methane): `tolerance_probe_results_<DDA>[_perturbations_<N>].csv` with columns
   `Tolerance`, `Unique Structures`, `New Eliminations` (+ `Relative Tolerance` for C-VII and methane).
-- Methane trials: `output/ADV/trial_uniqueness_N<N>_tol<tol>.csv` (`Rank, Trial, Uniqueness Score, Clash Percentage`,
-  most unique first) and `trial_structures_N<N>_tol<tol>.extxyz` (same order, scores in `atoms.info`). Pure methane
-  (lowest DFT `energy=` in the dataset) is cached in `output/ADV/<dataset>_lowest_energy.extxyz` (`frame_index` =
-  its row in the descriptor `.npy`, `dataset_energy`).
+- Methane trials (`output/ADV/`, `<label>` = `N<N>_tol<tol>_r<radius>_n<trials>`): `trial_uniqueness_<label>.csv`
+  (`Rank, Trial, Uniqueness Score, Clash Percentage`, every trial, most unique first), `trial_positions_<label>.npy`
+  (n, 5, 3) and `trial_vectors_<label>.npy` (n, dims) in the same ranked order, `trial_structures_<label>.extxyz` (only
+  the `TOP_N` most unique, most unique first, scores in `atoms.info`), and the resumable chunks in
+  `trial_chunks_<label>_s<seed>_c<chunk size>/chunk_<i>.npz`. The hash index `hash_index_N<N>_tol<tol>/` is shared
+  by every run at that tolerance. Pure methane is ideal tetrahedral CH4 (C-H 1.09 Å), kept in its own files
+  `pure_methane.extxyz` and `pure_methane_ADV_<dims>.npy` (its ADV vector, projected onto the PCA plots). It is not
+  the dataset's lowest-energy frame: the dataset is random H positions within 3 Å and has no near-tetrahedral
+  structure (`lowest_energy_frame` finds that frame; it is no longer plotted). Runs from
+  before the chunked layout have `trial_*_N<N>_tol<tol>.*` names and every trial in the extxyz; the plots still read
+  them (trial descriptors are recomputed and saved once if missing).
 
 ## Testing
 

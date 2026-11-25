@@ -3,18 +3,27 @@
 Steps (driven by ``results/applications/methane/run_methane.py``):
 
 1. :func:`compute_descriptor_npy`: ADV vectors for every structure, streamed from the extxyz into a ``.npy`` memmap
-   (file order). :func:`lowest_energy_frame` finds pure methane (the lowest-energy frame) as a PCA reference.
+   (file order). :func:`write_pure_methane`: ideal tetrahedral CH4 (:func:`pure_methane`) and its ADV vector, kept in
+   their own files, as the PCA reference. (:func:`lowest_energy_frame` finds the dataset's lowest-energy frame; the
+   dataset is random H positions within 3 Å, so that frame is far from tetrahedral.)
 2. :func:`subset_sweep`: tolerance sweep over a random subset of those vectors, up to the tolerance at which fewer
    than 5% are unique (``common.tuning.relative_tolerance_sweep``).
-3. :func:`random_methane`: a random trial CH4 (C at the origin, 4 H uniform in a ball, minimum pair distance).
-4. :func:`generate_trial_structures`: N such trials.
-5. :func:`build_reference_dda` + :func:`score_trials`: MultiHashing over the *full* descriptor array (out-of-core,
-   hash tables in an on-disk index) and each trial's uniqueness score, 1 - fraction of its hashes that clash.
-6. :func:`rank_trials`: trials sorted by uniqueness, most unique (most likely a hole) first.
+3. :func:`random_methane_positions` / :func:`random_methane`: a random trial CH4 (C at the origin, 4 H uniform in a
+   ball, minimum pair distance).
+4./5. :func:`build_reference_dda` (MultiHashing over the *full* descriptor array, out-of-core, hash tables in an on-disk
+   index) and :func:`run_trials`: N trials generated, described and scored (1 - fraction of their hashes that clash)
+   in independent chunks (:func:`score_trial_chunk`), in parallel worker processes, each chunk saved as it finishes so
+   an interrupted run resumes. Trials are kept as arrays, never as millions of ``Atoms`` (~1.4 KB each).
+6. :func:`rank_table`: trials sorted by uniqueness, most unique (most likely a hole) first.
+
+:func:`generate_trial_structures`, :func:`score_trials` and :func:`rank_trials` do the same on ``Atoms`` lists, for
+small sets.
 """
 
+import multiprocessing
 import re
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
@@ -64,6 +73,29 @@ def count_frames(extxyz_path: Path, progress: bool = True) -> int:
             n_frames += 1
             if n_frames % 10_000 == 0:
                 bar.update(f.tell() - bar.n)
+
+
+PURE_CH_DISTANCE = 1.09  # Å, equilibrium C-H bond length of methane
+
+
+def pure_methane(ch_distance: float = PURE_CH_DISTANCE) -> Atoms:
+    """Ideal tetrahedral CH4: C at the origin, the 4 H at ``ch_distance`` along alternate cube corners
+    (H-C-H angles of 109.47°)."""
+    corners = np.array([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]]) / np.sqrt(3)
+    atoms = methane_atoms(np.vstack([np.zeros(3), ch_distance * corners]))
+    atoms.info["ch_distance"] = ch_distance
+    return atoms
+
+
+def write_pure_methane(extxyz_path: Path, gd_dimensions: int, ch_distance: float = PURE_CH_DISTANCE) -> Path:
+    """Write pure methane to ``extxyz_path`` and its ADV vector (``gd_dimensions`` wide) to
+    ``<stem>_ADV_<gd_dimensions>.npy`` next to it; returns the ``.npy`` path."""
+    extxyz_path = Path(extxyz_path)
+    atoms = pure_methane(ch_distance)
+    write(extxyz_path, atoms, format="extxyz")
+    npy_path = extxyz_path.with_name(f"{extxyz_path.stem}_ADV_{gd_dimensions}.npy")
+    np.save(npy_path, descriptor_vectors(methane_descriptor(gd_dimensions), [atoms], progress=False)[0])
+    return npy_path
 
 
 ENERGY_PATTERN = re.compile(rb"(?:^|\s)energy=([-+0-9.eE]+)")
@@ -167,8 +199,13 @@ def subset_sweep(
                                     progress=progress)
 
 
-def random_methane(rng: np.random.Generator, max_radius: float = 3.0, min_distance: float = 0.5) -> Atoms:
-    """CH4 with C at the origin and 4 H uniform in a ball of radius ``max_radius``.
+PAIRS = np.triu_indices(5, k=1)
+
+
+def random_methane_positions(
+    rng: np.random.Generator, max_radius: float = 3.0, min_distance: float = 0.5
+) -> np.ndarray:
+    """``(5, 3)`` positions of CH4 with C at the origin and 4 H uniform in a ball of radius ``max_radius``.
 
     A draw with any pair of atoms (C-H or H-H) closer than ``min_distance`` is rejected as a whole and redrawn,
     so the result is uniform over the allowed configurations.
@@ -178,9 +215,17 @@ def random_methane(rng: np.random.Generator, max_radius: float = 3.0, min_distan
         directions /= np.linalg.norm(directions, axis=1, keepdims=True)
         radii = max_radius * rng.random(4) ** (1 / 3)
         positions = np.vstack([np.zeros(3), directions * radii[:, None]])
-        pair_distances = np.linalg.norm(positions[:, None] - positions[None], axis=-1)[np.triu_indices(5, k=1)]
-        if pair_distances.min() >= min_distance:
-            return Atoms("CH4", positions=positions, pbc=False)
+        if np.linalg.norm(positions[:, None] - positions[None], axis=-1)[PAIRS].min() >= min_distance:
+            return positions
+
+
+def methane_atoms(positions: np.ndarray) -> Atoms:
+    return Atoms("CH4", positions=positions, pbc=False)
+
+
+def random_methane(rng: np.random.Generator, max_radius: float = 3.0, min_distance: float = 0.5) -> Atoms:
+    """:func:`random_methane_positions` as ``Atoms``."""
+    return methane_atoms(random_methane_positions(rng, max_radius, min_distance))
 
 
 def generate_trial_structures(
@@ -219,28 +264,141 @@ def score_trials(dda: MultiHashing, vectors: np.ndarray, progress: bool = True, 
     return scores
 
 
+_REFERENCE_DDA: MultiHashing | None = None  # set by run_trials; forked workers inherit it, index already open
+
+
+def chunk_rng(seed: int, chunk_index: int) -> np.random.Generator:
+    """The random stream of one chunk: independent of the chunk size of other chunks and of the worker count."""
+    return np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(chunk_index,)))
+
+
+def score_trial_chunk(
+    chunk_index: int,
+    size: int,
+    seed: int,
+    max_radius: float,
+    min_distance: float,
+    gd_dimensions: int,
+    dda: MultiHashing | None = None,
+) -> dict[str, np.ndarray]:
+    """``size`` trials of chunk ``chunk_index``: their ``positions`` (size, 5, 3), ADV ``vectors`` and uniqueness
+    ``scores`` against ``dda`` (default: the reference set by :func:`run_trials`)."""
+    dda = dda if dda is not None else _REFERENCE_DDA
+    rng = chunk_rng(seed, chunk_index)
+    positions = np.array([random_methane_positions(rng, max_radius, min_distance) for _ in range(size)])
+    gd = methane_descriptor(gd_dimensions)
+    atoms = methane_atoms(positions[0]) if size else None
+    vectors = np.empty((size, gd_dimensions))
+    for i, position in enumerate(positions):
+        atoms.positions = position
+        gd.structure = atoms
+        vectors[i] = gd.compute_descriptor()
+    scores = score_trials(dda, vectors, progress=False)
+    return {"positions": positions, "vectors": vectors, "scores": scores}
+
+
+def trial_chunk_sizes(n_trials: int, chunk_size: int) -> list[int]:
+    return [min(chunk_size, n_trials - start) for start in range(0, n_trials, chunk_size)]
+
+
+def trial_chunk_path(chunk_dir: Path, chunk_index: int) -> Path:
+    return Path(chunk_dir) / f"chunk_{chunk_index:05d}.npz"
+
+
+def run_trials(
+    dda: MultiHashing,
+    chunk_dir: Path,
+    n_trials: int,
+    chunk_size: int = 50_000,
+    seed: int = 803,
+    max_radius: float = 3.0,
+    min_distance: float = 0.5,
+    gd_dimensions: int = 64,
+    workers: int = 1,
+    progress: bool = True,
+) -> Path:
+    """Generate, describe and score ``n_trials`` trials in chunks of ``chunk_size`` against ``dda``, writing each
+    chunk to ``chunk_dir/chunk_<i>.npz`` as it finishes. Chunks already there are skipped, so a rerun resumes.
+
+    ``workers > 1`` runs chunks in forked processes, which inherit the opened ``dda`` (its on-disk index is only read).
+    Results depend on ``seed`` and ``chunk_size`` only, not on ``workers``; keep one ``chunk_dir`` per setting.
+    """
+    global _REFERENCE_DDA
+    chunk_dir = Path(chunk_dir)
+    chunk_dir.mkdir(parents=True, exist_ok=True)
+    sizes = trial_chunk_sizes(n_trials, chunk_size)
+    todo = [i for i in range(len(sizes)) if not trial_chunk_path(chunk_dir, i).exists()]
+    bar = tqdm(total=n_trials, initial=n_trials - sum(sizes[i] for i in todo), desc="trials (generate, ADV, score)",
+               unit="trial", unit_scale=True, disable=not progress)
+
+    def save(index: int, chunk: dict[str, np.ndarray]) -> None:
+        path = trial_chunk_path(chunk_dir, index)
+        partial = path.with_name(path.stem + ".partial.npz")
+        np.savez(partial, **chunk)
+        partial.replace(path)
+        bar.update(sizes[index])
+
+    args = (seed, max_radius, min_distance, gd_dimensions)
+    _REFERENCE_DDA = dda
+    try:
+        if workers <= 1:
+            for i in todo:
+                save(i, score_trial_chunk(i, sizes[i], *args))
+        else:
+            with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as pool:
+                futures = {pool.submit(score_trial_chunk, i, sizes[i], *args): i for i in todo}
+                for future in as_completed(futures):
+                    save(futures[future], future.result())
+    finally:
+        _REFERENCE_DDA = None
+        bar.close()
+    return chunk_dir
+
+
+def load_trial_chunks(chunk_dir: Path, n_trials: int, chunk_size: int) -> dict[str, np.ndarray]:
+    """All chunks of :func:`run_trials`, concatenated in trial order (``positions``, ``vectors``, ``scores``)."""
+    parts = [np.load(trial_chunk_path(chunk_dir, i)) for i in range(len(trial_chunk_sizes(n_trials, chunk_size)))]
+    return {key: np.concatenate([part[key] for part in parts]) for key in ("positions", "vectors", "scores")}
+
+
+def rank_table(scores: np.ndarray) -> pd.DataFrame:
+    """Trials sorted by uniqueness score, most unique first (stable for ties): ``Rank``, ``Trial`` (index into
+    ``scores``), ``Uniqueness Score``, ``Clash Percentage``."""
+    scores = np.asarray(scores, dtype=float)
+    order = np.argsort(-scores, kind="stable")
+    return pd.DataFrame({
+        "Rank": np.arange(1, len(order) + 1),
+        "Trial": order,
+        "Uniqueness Score": scores[order],
+        "Clash Percentage": np.round(100 * (1 - scores[order]), 10),
+    })
+
+
+def ranked_atoms(positions: np.ndarray, table: pd.DataFrame, n: int) -> list[Atoms]:
+    """The ``n`` most unique trials, most unique first (``table`` from :func:`rank_table`), as ``Atoms`` with
+    ``trial``, ``uniqueness_score``, ``clash_percentage`` in ``atoms.info``."""
+    return [_ranked_atoms(positions[trial], trial, score, clash)
+            for trial, score, clash in _ranked_rows(table.head(n))]
+
+
+def _ranked_rows(table: pd.DataFrame):
+    return zip(table["Trial"].to_numpy(), table["Uniqueness Score"].to_numpy(), table["Clash Percentage"].to_numpy())
+
+
+def _ranked_atoms(positions_or_atoms, trial, score, clash) -> Atoms:
+    atoms = positions_or_atoms.copy() if isinstance(positions_or_atoms, Atoms) else methane_atoms(positions_or_atoms)
+    atoms.info.update(trial=int(trial), uniqueness_score=float(score), clash_percentage=float(clash))
+    return atoms
+
+
 def rank_trials(atoms_list: list[Atoms], scores: np.ndarray) -> tuple[pd.DataFrame, list[Atoms]]:
     """Trials sorted by uniqueness score, most unique first (stable for ties).
 
     Returns a table (``Rank``, ``Trial`` = index in ``atoms_list``, ``Uniqueness Score``, ``Clash Percentage``) and
     the sorted structures, each carrying ``uniqueness_score``, ``clash_percentage`` and ``trial`` in ``atoms.info``.
     """
-    scores = np.asarray(scores, dtype=float)
-    order = np.argsort(-scores, kind="stable")
-    clash_percentage = np.round(100 * (1 - scores), 10)
-    table = pd.DataFrame({
-        "Rank": np.arange(1, len(order) + 1),
-        "Trial": order,
-        "Uniqueness Score": scores[order],
-        "Clash Percentage": clash_percentage[order],
-    })
-    sorted_atoms = []
-    for trial in order:
-        atoms = atoms_list[trial].copy()
-        atoms.info.update(trial=int(trial), uniqueness_score=float(scores[trial]),
-                          clash_percentage=float(clash_percentage[trial]))
-        sorted_atoms.append(atoms)
-    return table, sorted_atoms
+    table = rank_table(scores)
+    return table, [_ranked_atoms(atoms_list[trial], trial, score, clash) for trial, score, clash in _ranked_rows(table)]
 
 
 def ask_tolerance(input_fn: Callable[[str], str] = input, prompt: str | None = None) -> float:
