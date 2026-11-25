@@ -59,7 +59,7 @@ SWEEP_START_TOL = 0.000001  # where the search for that tolerance starts
 SCORING_TOLERANCE: float | None = 0.19  # set after looking at the sweep plot; None = ask
 N_TRIALS = 1_000_000
 TRIAL_SEED = 803
-MAX_RADIUS = 3.0  # Å, H atoms within this distance of C
+MAX_RADIUS = 1.5 # Å, H atoms within this distance of C
 MIN_DISTANCE = 0.5  # Å, minimum distance between any two atoms
 SEED = 803  # subset choice and MultiHashing perturbations
 TOP_N = 100  # most unique trials highlighted in the PCA panel

@@ -4,12 +4,12 @@ Panels:
 
 1. **Time to add a vector**: the median time of a single (streaming) addition against the number of vectors in the
    dataset (millions), log scale. A dotted vertical line marks where MH ran out of RAM ("MH reaches 32 GB RAM").
-2. **Memory used**: against the number of vectors (millions). "MH RAM" and "MH-hybrid RAM" are the memory each
+2. **Average time per vector**: bars of the mean bulk time per vector (``add_vectors``, saves and merges included)
+   over the steps within MH's RAM limit and beyond it (split at MH's out-of-memory point; see :func:`regime_means`).
+3. **Memory used**: against the number of vectors (millions). "MH RAM" and "MH-hybrid RAM" are the memory each
    process owns (anon; the hybrid's page cache, a reclaimable copy of its index, is left out). "MH-hybrid Storage"
    (its index on disk) is a band stacked on its RAM, so the band's top edge is RAM + storage. The horizontal line is
    the RAM budget.
-3. **Average time per vector**: bars of the mean bulk time per vector (``add_vectors``, saves and merges included)
-   over the steps within MH's RAM limit and beyond it (split at MH's out-of-memory point; see :func:`regime_means`).
 
 MH (tables in RAM) solid / plain bars, MH-hybrid (tables in an on-disk index) dashed / hatched bars, both in MH's
 colour (as in the timings plot). Per-save timings stay in ``saves_<variant>.csv``; they are not plotted.
@@ -87,7 +87,7 @@ def plot_large_scale_hashing(results_dir: Path, memory_max_gb: float | None = No
     if not results:
         raise FileNotFoundError(f"No large-scale hashing results in {results_dir}.")
 
-    fig, (ax_time, ax_memory, ax_bars) = plt.subplots(1, 3, figsize=(16, 4.8))
+    fig, (ax_time, ax_bars, ax_memory) = plt.subplots(1, 3, figsize=(16, 4.8))
     ax_time.set_yscale("log")
     budget = f"{memory_max_gb:g} GB RAM" if memory_max_gb is not None else "its RAM budget"
     mh_limit = next(
@@ -106,7 +106,7 @@ def plot_large_scale_hashing(results_dir: Path, memory_max_gb: float | None = No
             ax_time.plot(steps["Vectors"] / 1e6, steps["Streaming ms Median"], "--s" if hybrid else "-o",
                          color=colour, markersize=4, markerfacecolor="none" if hybrid else colour, label=name)
 
-        # 2: RAM (and the hybrid's storage stacked on it)
+        # 3: RAM (and the hybrid's storage stacked on it)
         memory = _memory_frame(frames)
         if not memory.empty:
             millions = memory["Vectors"] / 1e6
@@ -127,7 +127,7 @@ def plot_large_scale_hashing(results_dir: Path, memory_max_gb: float | None = No
         ax_memory.axhline(memory_max_gb, color="grey", linestyle="--", linewidth=1, label="RAM budget")
     ax_memory.set_ylim(0, 1.05 * memory_top if memory_top > 0 else None)
 
-    # 3: average bulk time per vector, within and beyond MH's RAM limit
+    # 2: average bulk time per vector, within and beyond MH's RAM limit
     means = regime_means(results, mh_limit)
     if mh_limit is not None:
         groups = [f"Within MH's RAM limit\n(≤ {mh_limit / 1e6:.3g} M vectors)", f"Beyond it\n(> {mh_limit / 1e6:.3g} M)"]

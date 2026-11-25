@@ -1,10 +1,13 @@
-"""Timings plot with a dataset-creation panel.
+"""Timings and memory plot, three panels side by side.
 
-Left: multi_hash_paper_data's ``plot_timings_addition`` panel (mean +/- std over seeds of the time to add one vector
-against dataset size, in milliseconds here instead of the paper's seconds), redrawn here on an explicit axis because
-the paper function draws on the current pyplot figure and cannot take a second panel. Right: "Average time to create dataset", a bar per DDA of the total time to
-add all vectors (sum over batches of per-vector time x batch size), mean over seeds with the standard deviation as
-error bars.
+1. multi_hash_paper_data's ``plot_timings_addition`` (mean +/- std over seeds of the time to add one vector against
+   dataset size, in milliseconds here instead of the paper's seconds).
+2. "Average time to create dataset": a bar per DDA of the total time to add all vectors (sum over batches of
+   per-vector time x batch size), mean over seeds with the standard deviation as error bars.
+3. multi_hash_paper_data's ``plot_memory_addition`` (mean +/- std over seeds of the memory used, GB).
+
+The paper functions draw on the current pyplot figure and cannot share one, so panels 1 and 3 are redrawn here on
+explicit axes.
 
 Reads the paper CSV layout ``<label>_timings_and_memory_addition_<seed>.csv`` (``Number of Structures``,
 ``Average Time per Vector``) and uses the paper's SH/MH/DM palette. MH-hybrid (``MultiHashing_200_index``: MultiHashing
@@ -47,30 +50,46 @@ def dataset_creation_time(df: pd.DataFrame) -> float:
     return float(np.sum(df["Average Time per Vector"].to_numpy() * batch_sizes))
 
 
-def plot_timings_with_dataset_time(results_dir: Path) -> Path:
-    """Write ``timings_addition.png``: the paper's addition-timing curve plus the dataset-creation bar panel."""
+def _mean_std(dfs: list[pd.DataFrame], column: str) -> tuple[np.ndarray, np.ndarray]:
+    values = np.array([df[column].to_numpy() for df in dfs])
+    return values.mean(axis=0), values.std(axis=0)
+
+
+def plot_timings_and_memory(results_dir: Path) -> Path:
+    """Write ``timings_and_memory_addition.png``: addition timings, dataset-creation bars, memory usage."""
     results_dir = Path(results_dir)
     runs = load_timings(results_dir)
     if not runs:
         raise FileNotFoundError(f"No timings CSVs in {results_dir}.")
 
-    fig, (ax_line, ax_bar) = plt.subplots(1, 2, figsize=(10, 4.2), gridspec_kw={"width_ratios": [2, 1]})
+    fig, (ax_line, ax_bar, ax_memory) = plt.subplots(1, 3, figsize=(15, 4.2),
+                                                     gridspec_kw={"width_ratios": [2, 1, 2]})
     names, means, stds, colours, hybrid = [], [], [], [], []
     for label, dfs in runs.items():
         colour = get_hex_color_from_shorthand(get_shorthand_name(label))
         is_hybrid = label.endswith(HYBRID_SUFFIX)
+        linestyle = "--" if is_hybrid else "-"
         sizes = dfs[0]["Number of Structures"].to_numpy()
-        per_vector = np.array([df["Average Time per Vector"].to_numpy() for df in dfs])
-        mean, std = per_vector.mean(axis=0) * 1e3, per_vector.std(axis=0) * 1e3  # milliseconds
-        ax_line.plot(sizes, mean, label=display_name(label), color=colour, linestyle="--" if is_hybrid else "-")
+
+        # 1: time to add one vector
+        mean, std = _mean_std(dfs, "Average Time per Vector")
+        mean, std = mean * 1e3, std * 1e3  # milliseconds
+        ax_line.plot(sizes, mean, label=display_name(label), color=colour, linestyle=linestyle)
         ax_line.fill_between(sizes, mean - std, mean + std, alpha=0.2, color=colour)
 
+        # 2: total time to create the dataset
         totals = [dataset_creation_time(df) for df in dfs]
         names.append(display_name(label))
         means.append(np.mean(totals))
         stds.append(np.std(totals))
         colours.append(colour)
         hybrid.append(is_hybrid)
+
+        # 3: memory (the paper's plot_memory_addition, on this axis and with MH-hybrid)
+        mean, std = _mean_std(dfs, "Memory Usage (Bytes)")
+        mean, std = mean / 1024**3, std / 1024**3
+        ax_memory.plot(sizes, mean, label=display_name(label), color=colour, linestyle=linestyle)
+        ax_memory.fill_between(sizes, mean - std, mean + std, alpha=0.2, color=colour)
 
     ax_line.set_xlabel("Number of Vectors in Dataset")
     ax_line.set_ylabel("Time to add Vector (ms)")
@@ -88,8 +107,13 @@ def plot_timings_with_dataset_time(results_dir: Path) -> Path:
     ax_bar.set_ylabel(f"Time to add {n_vectors} vectors (seconds)")
     ax_bar.set_title("Average time to create dataset")
 
+    ax_memory.set_xlabel("Number of Vectors in Dataset")
+    ax_memory.set_ylabel("Memory Usage (GB)")
+    ax_memory.set_title("Addition to Dataset Memory Usage")
+    ax_memory.legend()
+
     fig.tight_layout()
-    output_path = results_dir / "timings_addition.png"
+    output_path = results_dir / "timings_and_memory_addition.png"
     fig.savefig(output_path, dpi=300)
     plt.close(fig)
     return output_path

@@ -1,5 +1,6 @@
-"""Plot for the large-scale hashing benchmark: ``output/large_scale_hashing.png`` (time to add a vector, memory and
-save times against the number of vectors, with where in-memory MH ran out of memory)."""
+"""Plot for the large-scale hashing benchmark: ``output/large_scale_hashing.png`` (time to add a vector, average time per
+vector within / beyond MH's RAM limit, and memory, against the number of vectors, with where in-memory MH ran out of
+memory)."""
 
 from pathlib import Path
 

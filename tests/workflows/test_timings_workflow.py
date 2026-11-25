@@ -33,4 +33,4 @@ def test_timings_run_and_plot(tmp_path):
 
     plot = load_script("benchmarks/timings/plot_timings.py")
     plot.main(output_dir=tmp_path)
-    assert pngs(tmp_path) == ["memory_addition.png", "timings_addition.png"]
+    assert pngs(tmp_path) == ["timings_and_memory_addition.png"]
