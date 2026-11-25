@@ -1,24 +1,37 @@
-"""Plots for the methane hash graph (``applications.methane_graph``), on the methane study's PCA hexagon grid.
+"""Plots for the methane hash graph (``applications.methane_graph``): the paths in a 3D energy landscape.
 
-- :func:`pca_backdrop`: a 2D PCA of the dataset's descriptors (``plotting.methane.dataset_pca``) and its hexagon
-  counts on a ``gridsize`` grid, cached as ``.npz`` (one pass over 7.7M descriptors, then reused by every plot).
-- :func:`plot_paths_pca`: both paths projected onto that PCA over the dataset's density hexagons; bridging hops
-  dashed, pure CH4 a white diamond, the end point a star.
-- :func:`plot_path_energies`: energy along each path relative to pure CH4, with its barrier, and the shared hashes
-  of each hop below (bridging hops marked).
+The landscape has x = PC1, y = PC2 (a 2D PCA of the dataset's descriptors, ``plotting.methane.dataset_pca``; drawn
+as one "PCA" plane without ticks) and z = energy relative to pure CH4. The dataset is binned on a fine 3D grid over those three axes and each occupied bin
+is drawn as one translucent point at the centroid of its structures (one colour), with GLPlot
+(``glplot``, GPU accelerated; headless exports use its matplotlib-based renderer).
+
+- :func:`energy_landscape`: the PCA and the binned centroids, cached as ``.npz`` (one pass over 7.7M descriptors).
+- :func:`best_view`: the camera that shows the most of the paths: the energy axis stays vertical (low energy at the
+  bottom), the elevation within ``MAX_ELEVATION`` (10°) of a side view, and the azimuth maximises the paths'
+  projected length on screen (pure CH4 on the left).
+- :func:`render_landscape`: the centroids, the three paths (most connected, smoothest, lowest barrier; bridging hops
+  dashed), pure CH4 (white diamond) and the end point (gold star) with GLPlot, saved as a PNG or opened
+  interactively.
+- :func:`plot_path_energies`: energy along each path relative to pure CH4, with its barrier, and the ADV length of
+  each hop below (bridging hops marked).
 - :func:`write_path_gif`: one frame per path node: the aligned molecule, the energy profile with the current step,
-  and the PCA with the path so far.
+  and the landscape with the path so far, turning one full circle about the energy axis over the path.
 
 :func:`plot_graph_outputs` draws all of them from a run's saved files.
 """
 
+import contextlib
+import tempfile
 from pathlib import Path
 
+import glplot.pyplot as glplt
+import glplot.utils.preview as glplot_preview
+import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.colors import LogNorm
 from PIL import Image
+from tqdm import tqdm
 
 from soft_hashing_benchmarking.applications.methane import descriptor_vectors, methane_descriptor, pure_methane
 from soft_hashing_benchmarking.applications.methane_graph import (
@@ -27,42 +40,141 @@ from soft_hashing_benchmarking.applications.methane_graph import (
     graph_files,
     read_path_positions,
 )
-from soft_hashing_benchmarking.plotting.methane import dataset_pca, hex_counts, visible_cmap
+from soft_hashing_benchmarking.plotting.methane import dataset_pca
 from soft_hashing_benchmarking.plotting.plot_benchmark_results import get_hex_color_from_shorthand
 
-PATH_WIDTHS = {"most_connected": 3.2, "lowest_barrier": 1.4}  # wide under narrow, so shared stretches show both
-PATH_COLOURS = {"most_connected": get_hex_color_from_shorthand("MH"), "lowest_barrier": get_hex_color_from_shorthand("DM")}
+PATH_WIDTHS = {"most_connected": 8.0, "smoothest": 5.0, "lowest_barrier": 2.5}  # wide under narrow: shared
+#                                                                                 stretches show every colour
+PATH_COLOURS = {"most_connected": get_hex_color_from_shorthand("MH"), "smoothest": "#7B2D8E",
+                "lowest_barrier": get_hex_color_from_shorthand("DM")}
 ATOM_COLOURS = {0: "#404040", 1: "#f2f2f2"}  # C, H
 ATOM_SIZES = {0: 420, 1: 200}
 VIEW = (25, 35)  # elevation, azimuth (degrees) of the molecule in the GIFs
+MAX_ELEVATION = 10.0  # degrees: the landscape camera stays within this of a side view
+MIN_ELEVATION = 2.0  # and always looks slightly down, so the PC1-PC2 plane stays at the bottom
+CAMERA_AZIM = 45.0  # the landscape camera never turns (energy axis on the left, "PCA" along the bottom); the data
+#                      is turned about the energy axis instead to show it from any azimuth
+MIN_AXIS_ANGLE = 20.0  # degrees: and at least this far from looking straight down PC1 or PC2 (keeps both readable)
+LANDSCAPE_COLOUR = "#7f8c9a"  # dataset centroids: one muted grey-blue, clear of the path colours
+LANDSCAPE_ALPHA = 0.25  # translucent, so the paths show through the dataset
+LANDSCAPE_POINT_SIZE = 9.0  # centroid marker size in the landscape PNG (the GIF panel uses 2/3 of it)
+EXPORT_FONTS = {"TITLE_FONTSIZE": 34, "AXIS_LABEL_FONTSIZE": 28, "TICK_LABEL_FONTSIZE": 21, "LEGEND_FONTSIZE": 20}
+EXPORT_LABEL_PAD = 36  # points between an axis label and its tick labels
+GLYPH_SIZE = 0.035  # pure CH4 diamond / end point star, as a fraction of the plot box
 
 
-# --- PCA backdrop ---------------------------------------------------------------------------------------------------
+@contextlib.contextmanager
+def _export_style():
+    """GLPlot's headless export (``glplot.utils.preview``) draws 3D axes with matplotlib, with fixed fonts, no label
+    padding, at most 5 legend entries and no way to drop a 3D axis's ticks. While saving: our fonts and a label pad,
+    up to 10 legend entries, and the PC1 / PC2 ticks and the grid cleared once the axes are finished (one "PCA" label
+    stands for the plane; the energy ticks stay)."""
+    settings = {**EXPORT_FONTS, "MAX_LEGEND_ITEMS": 10}
+    saved = {name: getattr(glplot_preview, name) for name in settings}
+    finish_axes = glplot_preview._finish_axes
 
-def pca_backdrop(vectors_npy: Path, cache_path: Path, gridsize: int = 60, pca_subset_size: int = -1,
-                 seed: int = 803) -> dict[str, np.ndarray]:
-    """PCA axes of the dataset (``mean``, ``axes_2d``, ``explained``) and its hexagons on a ``gridsize`` grid
-    (``centres``, ``counts``, ``extent``; pure CH4 inside the extent), cached at ``cache_path``."""
+    def finish_without_plane_ticks(ax, has_3d, engine):
+        finish_axes(ax, has_3d, engine)
+        if has_3d:
+            ax.set_xticks([])
+            ax.set_yticks([])
+            ax.grid(False)
+
+    for name, value in settings.items():
+        setattr(glplot_preview, name, value)
+    glplot_preview._finish_axes = finish_without_plane_ticks
+    try:
+        with matplotlib.rc_context({"axes.labelpad": EXPORT_LABEL_PAD}):
+            yield
+    finally:
+        for name, value in saved.items():
+            setattr(glplot_preview, name, value)
+        glplot_preview._finish_axes = finish_axes
+
+
+# --- the landscape --------------------------------------------------------------------------------------------------
+
+def bin_centroids(points: np.ndarray, bins: tuple[int, int, int], limits: np.ndarray,
+                  weights: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """``(centroids, counts, cells)`` of the occupied bins of a regular 3D grid (``bins`` per axis over ``limits``,
+    shape ``(3, 2)``): each centroid is the (``weights``-weighted) mean of the points in its bin, ``cells`` the bins'
+    flat indices (sorted). Points outside are dropped."""
+    flat = point_cells(points, bins, limits)
+    inside = flat >= 0
+    points, flat = points[inside], flat[inside]
+    weights = np.ones(len(points)) if weights is None else np.asarray(weights, dtype=float)[inside]
+    return _group(points, flat, weights)
+
+
+def point_cells(points: np.ndarray, bins, limits: np.ndarray) -> np.ndarray:
+    """Flat grid cell of each point (-1 outside ``limits``)."""
+    bins = np.asarray(bins)
+    inside = np.all((points >= limits[:, 0]) & (points <= limits[:, 1]), axis=1)
+    scaled = (points[inside] - limits[:, 0]) / (limits[:, 1] - limits[:, 0])
+    cell = np.minimum((scaled * bins).astype(np.int64), bins - 1)
+    flat = np.full(len(points), -1, dtype=np.int64)
+    flat[inside] = np.ravel_multi_index(cell.T, bins)
+    return flat
+
+
+def _group(points: np.ndarray, flat: np.ndarray, weights: np.ndarray):
+    occupied, inverse = np.unique(flat, return_inverse=True)
+    counts = np.bincount(inverse, weights=weights)
+    centroids = np.stack([np.bincount(inverse, weights=weights * points[:, k]) for k in range(3)], axis=1)
+    return centroids / counts[:, None], counts, occupied
+
+
+def _coarse_cells(cells: np.ndarray, fine_bins, factor: int, bins) -> np.ndarray:
+    index = np.array(np.unravel_index(cells, tuple(fine_bins))) // factor
+    return np.ravel_multi_index(tuple(np.minimum(index, np.asarray(bins)[:, None] - 1)), tuple(bins))
+
+
+def energy_landscape(vectors_npy: Path, energies: np.ndarray, pure_energy: float, cache_path: Path,
+                     bins: tuple[int, int, int] = (160, 160, 120), energy_quantiles: tuple[float, float] = (0.0, 0.99),
+                     pca_subset_size: int = -1, seed: int = 803) -> dict[str, np.ndarray]:
+    """The dataset's PCA (``mean``, ``axes_2d``, ``explained``) and its (PC1, PC2, energy - ``pure_energy``) points
+    binned on a ``bins`` grid (``centroids``, ``counts``, ``limits``; energies outside ``energy_quantiles`` are left
+    out so a few very high energies do not flatten the plot; ``n_total``, ``n_shown``). Cached at ``cache_path``."""
     if Path(cache_path).exists():
         with np.load(cache_path) as cached:
             return dict(cached)
     pca = dataset_pca(vectors_npy, pca_subset_size, seed)
-    pure_2d = pca.project(descriptor_vectors(methane_descriptor(len(pca.mean)), [pure_methane()], progress=False))
-    points = np.vstack([pca.coordinates.min(axis=0), pca.coordinates.max(axis=0), pure_2d])
-    extent = np.array([points[:, 0].min(), points[:, 0].max(), points[:, 1].min(), points[:, 1].max()])
-    centres, counts = hex_counts(pca.coordinates, gridsize, tuple(extent))
-    backdrop = {"mean": pca.mean, "axes_2d": pca.axes_2d, "explained": pca.explained, "centres": centres,
-                "counts": counts, "extent": extent, "gridsize": np.array(gridsize)}
-    np.savez(cache_path, **backdrop)
-    return backdrop
+    relative = np.asarray(energies, dtype=np.float64) - pure_energy
+    if len(relative) != len(pca.coordinates):
+        raise ValueError(f"{len(relative)} energies for {len(pca.coordinates)} PCA points (pca_subset_size must be -1).")
+    points = np.column_stack([pca.coordinates, relative])
+    limits = np.array([[points[:, 0].min(), points[:, 0].max()], [points[:, 1].min(), points[:, 1].max()],
+                       np.quantile(relative, energy_quantiles)])
+    structure_cell = point_cells(points, bins, limits)
+    inside = structure_cell >= 0
+    centroids, counts, cells = _group(points[inside], structure_cell[inside], np.ones(inside.sum()))
+    landscape = {"mean": pca.mean, "axes_2d": pca.axes_2d, "explained": pca.explained, "centroids": centroids,
+                 "counts": counts, "cells": cells, "limits": limits, "bins": np.asarray(bins), "factor": np.array(1),
+                 "n_total": np.array(len(points)), "n_shown": np.array(int(counts.sum())),
+                 "pure_energy": np.array(pure_energy)}
+    np.savez(cache_path, **landscape)
+    return landscape
 
 
-def project(backdrop: dict, vectors: np.ndarray) -> np.ndarray:
-    return (np.asarray(vectors, dtype=np.float64) - backdrop["mean"]) @ backdrop["axes_2d"].T
+def coarsen(landscape: dict, factor: int) -> dict:
+    """The landscape on a grid ``factor`` times coarser per axis (each coarse bin merges ``factor``³ fine bins; its
+    centroid is their count-weighted mean)."""
+    if int(landscape["factor"]) != 1:
+        raise ValueError("coarsen the fine landscape from energy_landscape, not a coarsened one")
+    bins = tuple(max(1, int(b) // factor) for b in landscape["bins"])
+    coarse = _coarse_cells(landscape["cells"], landscape["bins"], factor, bins)
+    centroids, counts, cells = _group(landscape["centroids"], coarse, landscape["counts"])
+    return {**landscape, "centroids": centroids, "counts": counts, "cells": cells, "bins": np.asarray(bins),
+            "factor": np.array(factor)}
 
 
-def path_pca_coordinates(table: pd.DataFrame, vectors_npy: Path, backdrop: dict) -> np.ndarray:
-    """``(len(table), 2)`` PCA coordinates of every row of a path table (pure CH4 for frame index -1)."""
+def project(landscape: dict, vectors: np.ndarray) -> np.ndarray:
+    return (np.asarray(vectors, dtype=np.float64) - landscape["mean"]) @ landscape["axes_2d"].T
+
+
+def path_coordinates(table: pd.DataFrame, vectors_npy: Path, landscape: dict) -> np.ndarray:
+    """``(len(table), 3)`` landscape coordinates (PC1, PC2, energy - E(pure CH4)) of every row of a path table
+    (pure CH4 for frame index -1)."""
     vectors = np.load(vectors_npy, mmap_mode="r")
     frames = table["Frame Index"].to_numpy()
     rows = np.empty((len(frames), vectors.shape[1]))
@@ -70,76 +182,195 @@ def path_pca_coordinates(table: pd.DataFrame, vectors_npy: Path, backdrop: dict)
     rows[dataset] = vectors[frames[dataset]]
     if (~dataset).any():
         rows[~dataset] = descriptor_vectors(methane_descriptor(vectors.shape[1]), [pure_methane()], progress=False)[0]
-    return project(backdrop, rows)
+    return np.column_stack([project(landscape, rows), table["Energy"].to_numpy() - float(landscape["pure_energy"])])
 
 
-def _draw_backdrop(ax, backdrop: dict, colourbar: bool = False):
-    visited = backdrop["counts"] > 0
-    layer = ax.hexbin(*backdrop["centres"][visited].T, C=backdrop["counts"][visited], reduce_C_function=np.max,
-                      gridsize=int(backdrop["gridsize"]), extent=tuple(backdrop["extent"]),
-                      cmap=visible_cmap("Greys", 0.15), norm=LogNorm(vmin=1, vmax=max(backdrop["counts"].max(), 2)),
-                      linewidths=0, rasterized=True, alpha=0.8, zorder=1)
-    if colourbar:
-        ax.figure.colorbar(layer, ax=ax, pad=0.02, fraction=0.05, label="Dataset structures per hexagon")
-    ax.set_xlabel(f"PC1 ({backdrop['explained'][0]:.0%})")
-    ax.set_ylabel(f"PC2 ({backdrop['explained'][1]:.0%})")
-    return layer
+# --- camera ---------------------------------------------------------------------------------------------------------
+
+def screen_axes(elev: float, azim: float) -> tuple[np.ndarray, np.ndarray]:
+    """Screen right and up directions (data space, matplotlib's ``elev`` / ``azim`` convention)."""
+    el, az = np.radians(elev), np.radians(azim)
+    right = np.array([-np.sin(az), np.cos(az), 0.0])
+    up = np.array([-np.sin(el) * np.cos(az), -np.sin(el) * np.sin(az), np.cos(el)])
+    return right, up
 
 
-def _draw_path(ax, coordinates: np.ndarray, bridge: np.ndarray, colour, upto: int | None = None, label=None,
-               linewidth=1.4, markersize=3):
-    """A path as line segments (bridging hops dashed) with markers, up to step ``upto``."""
-    stop = len(coordinates) if upto is None else upto + 1
-    for step in range(1, stop):
-        ax.plot(*coordinates[step - 1:step + 1].T, color=colour, linewidth=linewidth, zorder=4,
-                linestyle="--" if bridge[step] else "-", solid_capstyle="round")
-    ax.plot(*coordinates[:stop].T, "o", color=colour, markersize=markersize, zorder=4)
-    if label:
-        ax.plot([], [], "-o", color=colour, linewidth=linewidth, markersize=markersize, label=label)
+def best_view(paths: list[np.ndarray], limits: np.ndarray, max_elevation: float = MAX_ELEVATION,
+              min_axis_angle: float = MIN_AXIS_ANGLE, step: float = 1.0, min_elevation: float = MIN_ELEVATION,
+              tolerance: float = 0.02) -> tuple[float, float]:
+    """``(elev, azim)`` showing the most of ``paths`` (each ``(k, 3)``): the largest total projected segment length
+    on screen, axes scaled to the plot box (``limits``). The elevation stays between ``min_elevation`` and
+    ``max_elevation`` (looking slightly down, so the energy axis is vertical and the PC1-PC2 plane is the floor) and
+    the azimuth at least ``min_axis_angle`` from looking straight down PC1 or PC2. Among views within ``tolerance``
+    of the longest, the longest with the first path's start on the left of its end."""
+    span = limits[:, 1] - limits[:, 0]
+    scaled = [(p - limits[:, 0]) / np.where(span > 0, span, 1) for p in paths]
+    views = []
+    for elev in np.arange(min_elevation, max_elevation + 1e-9, step):
+        for azim in np.arange(-180.0, 180.0, step):
+            if min(azim % 90.0, 90.0 - azim % 90.0) < min_axis_angle:
+                continue
+            right, up = screen_axes(elev, azim)
+            length = sum(np.hypot(np.diff(p @ right), np.diff(p @ up)).sum() for p in scaled)
+            left_to_right = scaled[0][0] @ right <= scaled[0][-1] @ right
+            views.append((length, left_to_right, float(elev), float(azim)))
+    longest = max(view[0] for view in views)
+    close = [view for view in views if view[0] >= (1 - tolerance) * longest]
+    preferred = [view for view in close if view[1]] or close
+    _, _, elev, azim = max(preferred, key=lambda view: view[0])
+    return elev, azim
 
 
-def _mark_ends(ax, start, end, size=1.0):
-    ax.scatter(*start, s=70 * size, marker="D", facecolor="white", edgecolor="black", linewidths=1.2, zorder=6,
-               label="pure CH$_4$")
-    ax.scatter(*end, s=140 * size, marker="*", facecolor="gold", edgecolor="black", linewidths=0.8, zorder=6,
-               label="end point")
+# --- rendering ------------------------------------------------------------------------------------------------------
+
+def _dashed(points: np.ndarray, dashes: int = 7) -> list[np.ndarray]:
+    """A straight segment split into ``dashes`` pieces with gaps (GLPlot's 3D lines ignore dash styles)."""
+    t = np.linspace(0, 1, 2 * dashes)
+    along = points[0] + t[:, None] * (points[1] - points[0])
+    return [along[k:k + 2] for k in range(0, len(along) - 1, 2)]
+
+
+def _nan_join(segments: list[np.ndarray]) -> np.ndarray:
+    """Polylines joined into one array with NaN rows between them, drawn by a single ``plot3d`` call."""
+    if not segments:
+        return np.zeros((0, 3))
+    gap = np.full((1, 3), np.nan)
+    return np.vstack([part for segment in segments for part in (segment, gap)])[:-1]
+
+
+GLYPHS = {
+    "diamond": np.array([[0, 1], [0.7, 0], [0, -1], [-0.7, 0]]),
+    "star": np.array([[np.cos(a), np.sin(a)] for a in np.pi / 2 + np.arange(10) * np.pi / 5])
+    * np.where(np.arange(10) % 2, 0.42, 1.0)[:, None],
+}
+
+
+def glyph_segments(centre: np.ndarray, shape: str, view: tuple[float, float], limits: np.ndarray,
+                   size: float = GLYPH_SIZE, fill_lines: int = 16) -> tuple[np.ndarray, list[np.ndarray]]:
+    """``(outline, fill)`` of a ``shape`` (:data:`GLYPHS`) facing the camera at ``view``, centred on ``centre``:
+    a closed outline and horizontal fill strokes, in data coordinates (GLPlot draws 3D points only as discs).
+    ``size`` is a fraction of the plot box."""
+    right, up = screen_axes(*view)
+    span = limits[:, 1] - limits[:, 0]
+    polygon = GLYPHS[shape]
+
+    def to_3d(xy):
+        return centre + size * (np.outer(xy[:, 0], right) + np.outer(xy[:, 1], up)) * span
+
+    fill = []
+    for y in np.linspace(-0.97, 0.97, fill_lines):
+        xs = []
+        for (x0, y0), (x1, y1) in zip(polygon, np.roll(polygon, -1, axis=0)):
+            if (y0 <= y < y1) or (y1 <= y < y0):
+                xs.append(x0 + (y - y0) * (x1 - x0) / (y1 - y0))
+        xs = sorted(xs)
+        fill += [to_3d(np.array([[xs[k], y], [xs[k + 1], y]])) for k in range(0, len(xs) - 1, 2)]
+    return to_3d(np.vstack([polygon, polygon[:1]])), fill
+
+
+def turned_plane(landscape: dict, points: np.ndarray, turn: float) -> np.ndarray:
+    """``points`` (PC1, PC2, energy) with the PCA plane rescaled to a unit square about the dataset's centre (PC1 and
+    PC2 to the same range; they carry no ticks) and turned by ``turn`` degrees about the energy axis."""
+    limits = landscape["limits"][:2]
+    span = limits[:, 1] - limits[:, 0]
+    plane = (points[:, :2] - limits.mean(axis=1)) / np.where(span > 0, span, 1)
+    angle = np.radians(turn)
+    rotation = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
+    return np.column_stack([plane @ rotation.T, points[:, 2]])
+
+
+def render_landscape(landscape: dict, paths: list[dict], view: tuple[float, float], output_path: Path | None,
+                     title: str = "", figsize=(13, 9.75), point_size: float = LANDSCAPE_POINT_SIZE,
+                     current: dict | None = None, legend: bool = True) -> None:
+    """Draw the landscape centroids and ``paths`` (dicts with ``coords`` ``(k, 3)``, ``bridge`` ``(k,)``,
+    ``colour``, ``width``, ``label``; drawn up to ``upto`` if given) as seen from ``view`` (elev, azim), with GLPlot;
+    pure CH4 as a white diamond, the end point as a gold star. The camera stays at ``CAMERA_AZIM`` (axes fixed: the
+    energy axis on the left, "PCA" along the bottom) and the data is turned to give the view (:func:`turned_plane`).
+    Saved to ``output_path``, or opened in an interactive window if it is None. ``current`` (``coords``,
+    ``colour``) highlights one point."""
+    # a fresh figure every time, closed by its handle at the end: GLPlot's figure(name) hands back an open figure of
+    # that name (adding to its layers), and close("all") is not supported, so renders would otherwise pile up
+    figure = glplt.figure(figsize=figsize)
+    turn = CAMERA_AZIM - view[1]  # turning the data by +t looks like turning the camera by -t
+    camera = (view[0], CAMERA_AZIM)
+
+    def place(points):
+        return turned_plane(landscape, np.atleast_2d(points), turn)
+
+    def label(text):  # GLPlot draws a legend whenever anything is labelled
+        return text if legend else None
+
+    centroids, counts = place(landscape["centroids"]), landscape["counts"]
+    glplt.scatter3d(*centroids.T, c=LANDSCAPE_COLOUR, s=point_size, alpha=LANDSCAPE_ALPHA, elev=camera[0],
+                    azim=camera[1], label=label(f"dataset: {int(landscape['n_shown']):,} structures in "
+                                                f"{len(counts):,} bins"))
+    # fixed limits for every turn: a square holding the dataset's square plane (radius sqrt(1/2)) and the whole paths
+    every = np.vstack([turned_plane(landscape, p["coords"], 0.0) for p in paths])
+    radius = max(np.sqrt(0.5), float(np.hypot(every[:, 0], every[:, 1]).max())) * 1.02
+    limits = np.array([[-radius, radius], [-radius, radius],
+                       [min(landscape["limits"][2, 0], every[:, 2].min()),
+                        max(landscape["limits"][2, 1], every[:, 2].max())]])
+    for path in paths:
+        coords = place(path["coords"][: path.get("upto", len(path["coords"]) - 1) + 1])
+        bridge = path["bridge"]
+        solid = [coords[k - 1:k + 1] for k in range(1, len(coords)) if not bridge[k]]
+        dashed = [piece for k in range(1, len(coords)) if bridge[k] for piece in _dashed(coords[k - 1:k + 1])]
+        if solid or dashed:
+            glplt.plot3d(*_nan_join(solid + dashed).T, "-", color=path["colour"], linewidth=path["width"])
+        glplt.scatter3d(*coords.T, c=path["colour"], s=6 * path["width"] + 12, label=label(path["label"]))
+    first = place(paths[0]["coords"])
+    for centre, shape, colour, text in ((first[0], "diamond", "white", "pure CH$_4$ (white diamond)"),
+                                        (first[-1], "star", "gold", "end point (gold star)")):
+        outline, fill = glyph_segments(centre, shape, camera, limits)
+        glplt.plot3d(*_nan_join(fill).T, "-", color=colour, linewidth=3.0)
+        glplt.plot3d(*outline.T, "-", color="black", linewidth=2.0, label=label(text))
+    if current is not None:
+        glplt.scatter3d(*place(current["coords"]).T, c=current["colour"], s=220)
+    glplt.xlim(*limits[0])
+    glplt.ylim(*limits[1])
+    glplt.zlim(*limits[2])
+    glplt.xticks([])  # the PC values mean little; one label for the plane
+    glplt.yticks([])
+    glplt.xlabel("PCA")
+    glplt.ylabel("")
+    glplt.zlabel("E - E(pure CH$_4$) (eV)")
+    if legend:
+        glplt.legend(max_items=12)
+    glplt.title(title or " ")
+    try:
+        if output_path is None:
+            glplt.show()
+        else:
+            with _export_style():
+                glplt.savefig(str(output_path))
+    finally:
+        glplt.close(figure)
+
+
+def _path_layers(table: pd.DataFrame, coordinates: np.ndarray) -> list[dict]:
+    layers = []
+    for name in PATH_NAMES:
+        rows = _rows(table, name)
+        if not rows.empty:
+            layers.append({"name": name, "coords": coordinates[rows.index], "bridge": rows["Bridge"].to_numpy(bool),
+                           "colour": PATH_COLOURS[name], "width": PATH_WIDTHS[name],
+                           "label": f"{PATH_TITLES[name]} ({len(rows) - 1} hops)"})
+    return layers
 
 
 def _rows(table: pd.DataFrame, name: str) -> pd.DataFrame:
     return table[table["Path"] == name].sort_values("Step")
 
 
-def plot_paths_pca(table: pd.DataFrame, coordinates: np.ndarray, backdrop: dict, output_path: Path,
-                   title: str = "") -> Path:
-    """Both paths of a path table (``coordinates`` row-aligned with it) on the dataset's PCA hexagons."""
-    fig, ax = plt.subplots(figsize=(7.5, 6), dpi=300)
-    _draw_backdrop(ax, backdrop, colourbar=True)
-    for name in PATH_NAMES:
-        rows = _rows(table, name)
-        if rows.empty:
-            continue
-        _draw_path(ax, coordinates[rows.index], rows["Bridge"].to_numpy(dtype=bool), PATH_COLOURS[name],
-                   label=f"{PATH_TITLES[name]} ({len(rows) - 1} hops)", linewidth=PATH_WIDTHS[name],
-                   markersize=PATH_WIDTHS[name] + 1.5)
-    first = _rows(table, PATH_NAMES[0])
-    _mark_ends(ax, coordinates[first.index[0]], coordinates[first.index[-1]])
-    if table["Bridge"].any():
-        ax.plot([], [], "k--", linewidth=1, label="bridging hop (< min shared)")
-    ax.legend(fontsize=7, loc="best")
-    ax.set_title(title, fontsize=9)
-    fig.tight_layout()
-    fig.savefig(output_path)
-    plt.close(fig)
-    return Path(output_path)
-
+# --- energy profile -------------------------------------------------------------------------------------------------
 
 def _relative(rows: pd.DataFrame) -> np.ndarray:
     return rows["Energy"].to_numpy() - rows["Energy"].iloc[0]
 
 
 def plot_path_energies(table: pd.DataFrame, output_path: Path) -> Path:
-    """Energy (relative to pure CH4) per step of each path, barrier marked, and the shared hashes of each hop below
-    (bridging hops as open markers)."""
+    """Energy (relative to pure CH4) per step of each path, barrier marked, and the ADV length of each hop below
+    (bridging hops as open markers), which shows how smooth each path is."""
     fig, (top, bottom) = plt.subplots(2, 1, figsize=(7, 5.5), dpi=300, sharex=True,
                                       gridspec_kw={"height_ratios": [3, 1.3]})
     for name in PATH_NAMES:
@@ -152,7 +383,7 @@ def plot_path_energies(table: pd.DataFrame, output_path: Path) -> Path:
                  label=f"{PATH_TITLES[name]}: barrier {barrier:.2f} eV")
         top.axhline(barrier, color=colour, linestyle=":", linewidth=0.9)
         hops = rows.iloc[1:]
-        shared = hops["Shared With Previous"].astype(float).to_numpy()
+        shared = hops["ADV Distance From Previous"].astype(float).to_numpy()
         bridge = hops["Bridge"].to_numpy(dtype=bool)
         steps = hops["Step"].to_numpy()
         bottom.plot(steps, shared, "-", color=colour, linewidth=1.2)
@@ -162,7 +393,7 @@ def plot_path_energies(table: pd.DataFrame, output_path: Path) -> Path:
     top.set_ylabel("E - E(pure CH$_4$) (eV)")
     top.legend(fontsize=8, frameon=False)
     top.grid(alpha=0.3)
-    bottom.set_ylabel("Shared hashes\nwith previous")
+    bottom.set_ylabel("ADV hop\nlength")
     bottom.set_xlabel("Step along path")
     bottom.grid(alpha=0.3)
     fig.tight_layout()
@@ -196,74 +427,125 @@ def _figure_image(fig) -> Image.Image:
     return Image.fromarray(np.asarray(fig.canvas.buffer_rgba())).convert("RGB")
 
 
-def write_path_gif(aligned: np.ndarray, rows: pd.DataFrame, coordinates: np.ndarray, backdrop: dict,
-                   output_path: Path, fps: float = 4, title: str = "") -> Path:
-    """GIF of one path (``rows`` of a path table, ``coordinates`` their PCA positions): per step the aligned molecule
-    (``aligned[step]``), the energy profile with the step highlighted, and the PCA with the path so far."""
+def _ink_box(image: Image.Image, pad: int = 10) -> tuple[int, int, int, int]:
+    """Bounding box of ``image``'s non-white pixels, ``pad`` pixels wider on each side."""
+    grey = np.asarray(image.convert("RGB")).min(axis=2) < 250
+    cols, rows = np.flatnonzero(grey.any(axis=0)), np.flatnonzero(grey.any(axis=1))
+    if not len(cols):
+        return 0, 0, image.width, image.height
+    return (max(cols[0] - pad, 0), max(rows[0] - pad, 0), min(cols[-1] + pad, image.width),
+            min(rows[-1] + pad, image.height))
+
+
+def _side_by_side(left: Image.Image, right: Image.Image, box: tuple[int, int, int, int] | None = None) -> Image.Image:
+    """``left`` and ``right`` (cropped to ``box``, default its own ink) side by side at ``left``'s height."""
+    right = right.convert("RGB").crop(box or _ink_box(right))
+    right = right.resize((round(right.width * left.height / right.height), left.height), Image.LANCZOS)
+    frame = Image.new("RGB", (left.width + right.width, left.height), "white")
+    frame.paste(left, (0, 0))
+    frame.paste(right, (left.width, 0))
+    return frame
+
+
+def write_path_gif(aligned: np.ndarray, rows: pd.DataFrame, path_layer: dict, landscape: dict,
+                   view: tuple[float, float], output_path: Path, fps: float = 15, title: str = "",
+                   frames_per_step: int = 6, dpi: int = 150, hold_last: float = 1.5, progress: bool = True) -> Path:
+    """GIF of one path (``rows`` of a path table, ``path_layer`` from :func:`_path_layers`): per step the aligned
+    molecule (``aligned[step]``) and the energy profile (matplotlib, ``dpi``), next to the landscape with the path so
+    far (GLPlot). The data (points and path) turns one full circle about the energy axis over the whole path,
+    starting from ``view``, with the axes fixed, in ``frames_per_step`` frames per step at ``fps``; the last frame is
+    held ``hold_last`` seconds."""
     name = rows["Path"].iloc[0]
     colour = PATH_COLOURS.get(name, "black")
     energy = _relative(rows)
     steps = rows["Step"].to_numpy()
-    bridge = rows["Bridge"].to_numpy(dtype=bool)
     frame_indices = rows["Frame Index"].to_numpy()
     limit = max(1.0, float(np.abs(aligned).max()) + 0.3)
+    total = len(aligned) * frames_per_step
     frames = []
-    for step in range(len(aligned)):
-        fig = plt.figure(figsize=(12, 4.2), dpi=100)
-        mol = fig.add_subplot(1, 3, 1, projection="3d")
-        _draw_molecule(mol, aligned[step], limit)
-        label = "pure CH$_4$" if frame_indices[step] < 0 else f"frame {frame_indices[step]}"
-        mol.set_title(f"step {step}/{len(aligned) - 1}: {label}", fontsize=9)
-
-        prof = fig.add_subplot(1, 3, 2)
-        prof.plot(steps, energy, "-", color=colour, linewidth=1.2, alpha=0.4)
-        prof.plot(steps[: step + 1], energy[: step + 1], "-o", color=colour, markersize=3, linewidth=1.6)
-        prof.scatter(steps[step], energy[step], s=60, color=colour, edgecolor="black", zorder=5)
-        prof.axhline(0, color="grey", linewidth=0.6)
-        prof.set_xlabel("Step along path")
-        prof.set_ylabel("E - E(pure CH$_4$) (eV)")
-        prof.set_title(f"{energy[step]:+.2f} eV", fontsize=9)
-        prof.grid(alpha=0.3)
-
-        pca_ax = fig.add_subplot(1, 3, 3)
-        _draw_backdrop(pca_ax, backdrop)
-        _draw_path(pca_ax, coordinates, bridge, colour, upto=step, linewidth=1.2, markersize=2)
-        _mark_ends(pca_ax, coordinates[0], coordinates[-1], size=0.6)
-        pca_ax.scatter(*coordinates[step], s=60, color=colour, edgecolor="black", zorder=7)
-        pca_ax.set_title("dataset PCA", fontsize=9)
-
-        fig.suptitle(title or PATH_TITLES.get(name, name), fontsize=10)
-        fig.tight_layout()
-        frames.append(_figure_image(fig))
-        plt.close(fig)
-    frames[0].save(output_path, save_all=True, append_images=frames[1:], duration=int(1000 / fps), loop=0)
+    render_kwargs = dict(figsize=(10, 7.5), point_size=LANDSCAPE_POINT_SIZE * 2 / 3, legend=False)
+    bar = tqdm(total=1 + total, desc=f"GIF {Path(output_path).name}", unit="frame", disable=not progress)
+    with tempfile.TemporaryDirectory() as scratch:
+        # one crop for every frame: the camera and axes never move (only the data turns), so one render of the
+        # whole path fixes it
+        probe = Path(scratch) / "probe.png"
+        render_landscape(landscape, [path_layer], view, probe, **render_kwargs)
+        image = Image.open(probe)
+        box = _ink_box(image, pad=max(image.width, image.height) // 30)
+        bar.update()
+        for step in range(len(aligned)):
+            fig = plt.figure(figsize=(4.8, 7.2), dpi=dpi)
+            grid = fig.add_gridspec(2, 1, height_ratios=(1.25, 1))
+            mol = fig.add_subplot(grid[0], projection="3d")
+            _draw_molecule(mol, aligned[step], limit)
+            label = "pure CH$_4$" if frame_indices[step] < 0 else f"frame {frame_indices[step]}"
+            mol.set_title(f"step {step}/{len(aligned) - 1}: {label}", fontsize=9)
+            prof = fig.add_subplot(grid[1])
+            prof.plot(steps, energy, "-", color=colour, linewidth=1.2, alpha=0.4)
+            prof.plot(steps[: step + 1], energy[: step + 1], "-o", color=colour, markersize=3, linewidth=1.6)
+            prof.scatter(steps[step], energy[step], s=60, color=colour, edgecolor="black", zorder=5)
+            prof.axhline(0, color="grey", linewidth=0.6)
+            prof.set_xlabel("Step along path")
+            prof.set_ylabel("E - E(pure CH$_4$) (eV)")
+            prof.set_title(f"{energy[step]:+.2f} eV", fontsize=9)
+            prof.grid(alpha=0.3)
+            fig.suptitle(title or PATH_TITLES.get(name, name), fontsize=10)
+            fig.tight_layout()
+            left = _figure_image(fig)
+            plt.close(fig)
+            for sub in range(frames_per_step):
+                turn = 360.0 * (step * frames_per_step + sub) / total
+                azim = (view[1] + turn + 180.0) % 360.0 - 180.0
+                render_path = Path(scratch) / f"landscape_{step:04d}_{sub:02d}.png"
+                render_landscape(landscape, [{**path_layer, "upto": step}], (view[0], azim), render_path,
+                                 current={"coords": path_layer["coords"][step], "colour": colour}, **render_kwargs)
+                frames.append(_side_by_side(left, Image.open(render_path), box))
+                bar.update()
+    bar.close()
+    # adaptive palette per frame, no dithering: the default conversion merges the gold star into the path orange
+    frames = [frame.quantize(colors=255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE) for frame in frames]
+    durations = [int(1000 / fps)] * len(frames)
+    durations[-1] = int(1000 * hold_last)
+    frames[0].save(output_path, save_all=True, append_images=frames[1:], duration=durations, loop=0,
+                   optimize=False)
     return Path(output_path)
 
 
 # --- everything from saved files ------------------------------------------------------------------------------------
 
-def plot_graph_outputs(output_dir: Path, label: str, vectors_npy: Path, gridsize: int = 60,
-                       pca_subset_size: int = -1, seed: int = 803, gif_fps: float = 4) -> dict[str, Path]:
-    """All plots of a run (``graph_files(output_dir, label)``) from its paths CSV and aligned path extxyz files; the
-    PCA backdrop is cached as ``pca_backdrop_<descriptor stem>_g<gridsize>.npz`` in ``output_dir``."""
+def plot_graph_outputs(output_dir: Path, label: str, vectors_npy: Path, energies: np.ndarray,
+                       bins: tuple[int, int, int] = (160, 160, 120), gif_coarsen: int = 1,
+                       energy_quantiles: tuple[float, float] = (0.0, 0.99), seed: int = 803, gif_fps: float = 4,
+                       interactive: bool = False, gif_frames_per_step: int = 6,
+                       gif_dpi: int = 150) -> dict[str, Path]:
+    """All plots of a run (``graph_files(output_dir, label)``) from its paths CSV and aligned path extxyz files.
+    ``energies`` are the dataset's, in descriptor order. The landscape is cached as ``landscape_<descriptor stem>_
+    <bins>.npz`` in ``output_dir``; GIFs use it ``gif_coarsen`` times coarser. ``interactive`` also opens the
+    landscape in a GLPlot window."""
     files = graph_files(output_dir, label)
-    backdrop = pca_backdrop(vectors_npy, Path(output_dir) / f"pca_backdrop_{Path(vectors_npy).stem}_g{gridsize}.npz",
-                            gridsize, pca_subset_size, seed)
     table = pd.read_csv(files["paths"], dtype={"Shared With Previous": "Int64"})
-    coordinates = path_pca_coordinates(table, vectors_npy, backdrop)
-    np.save(files["paths_pca"], coordinates)
-    n_dataset = int(backdrop["counts"].sum())
-    written = {
-        "pca_png": plot_paths_pca(table, coordinates, backdrop, files["pca_png"],
-                                  f"Hash-graph paths from pure CH$_4$ over {n_dataset:,} structures ({label})"),
-        "energy_png": plot_path_energies(table, files["energy_png"]),
-    }
-    for name in PATH_NAMES:
-        rows = _rows(table, name)
-        if rows.empty:
-            continue
-        written[f"{name}_gif"] = write_path_gif(read_path_positions(files[f"{name}_extxyz"]),
-                                                rows.reset_index(drop=True), coordinates[rows.index], backdrop,
-                                                files[f"{name}_gif"], gif_fps,
-                                                f"{PATH_TITLES[name]} path from pure CH$_4$ ({label})")
+    pure_energy = float(table.loc[table["Frame Index"] < 0, "Energy"].iloc[0])
+    cache = Path(output_dir) / f"landscape_{Path(vectors_npy).stem}_{'x'.join(map(str, bins))}.npz"
+    landscape = energy_landscape(vectors_npy, energies, pure_energy, cache, bins, energy_quantiles, seed=seed)
+    if "cells" not in landscape or not np.isclose(float(landscape["pure_energy"]), pure_energy):
+        cache.unlink()
+        landscape = energy_landscape(vectors_npy, energies, pure_energy, cache, bins, energy_quantiles, seed=seed)
+    coordinates = path_coordinates(table, vectors_npy, landscape)
+    np.save(files["paths_3d"], coordinates)
+    layers = _path_layers(table, coordinates)
+    view = best_view([layer["coords"] for layer in layers], landscape["limits"], min_axis_angle=0.0)  # no PC ticks
+    title = "Hash-graph paths from pure CH$_4$"
+    render_landscape(landscape, layers, view, files["landscape_png"], title)
+    if interactive:
+        render_landscape(landscape, layers, view, None, title)
+    written = {"landscape_png": files["landscape_png"], "energy_png": plot_path_energies(table, files["energy_png"])}
+    coarse = coarsen(landscape, gif_coarsen) if gif_coarsen > 1 else landscape
+    for layer in layers:
+        name = layer["name"]
+        rows = _rows(table, name).reset_index(drop=True)
+        view_one = best_view([layer["coords"]], landscape["limits"], min_axis_angle=0.0)
+        written[f"{name}_gif"] = write_path_gif(read_path_positions(files[f"{name}_extxyz"]), rows, layer, coarse,
+                                                view_one, files[f"{name}_gif"], gif_fps,
+                                                f"{PATH_TITLES[name]} path from pure CH$_4$",
+                                                frames_per_step=gif_frames_per_step, dpi=gif_dpi)
     return written

@@ -13,8 +13,10 @@ interpolation path, and each node's DFT energy gives the energy profile (and bar
 
 Steps (driven by ``results/applications/methane_graph/run_methane_graph.py``):
 
-0. :func:`write_hash_npy`: the ``(N, n)`` hash file from a descriptor ``.npy`` (chunked, written atomically);
-   :func:`check_hashes` re-hashes the first rows of a given file to catch a wrong tolerance or seed.
+0. :func:`write_hash_npy`: the ``(N, n)`` bucket-label file from a descriptor ``.npy`` (pure CH4 labelled in the
+   same pass), with adaptive splitting (:func:`split_labels`): a bucket holding more than ``max_bucket`` structures
+   is re-hashed at half the tolerance, repeatedly, so dense regions get finer cells and no bucket is too big to
+   count; :func:`check_hashes` checks a file's recorded settings.
 1. :func:`shared_hash_graph`: blocked counting, never holding all pairs in memory. A pre-pass counts the pairs each
    block of nodes will produce (:func:`pair_plan`, also a disk estimate); pass 1 sorts each perturbation's hashes and
    writes the key ``i n + j`` (``i < j``) of every pair in every bucket to the on-disk shard of ``i``'s block; pass 2
@@ -24,9 +26,10 @@ Steps (driven by ``results/applications/methane_graph/run_methane_graph.py``):
    at least ``min_shared`` hashes, else (bridge) the ``bridge_k`` sharing the most, else (bridge) the ``bridge_k``
    nearest by ADV distance. It becomes the last node, ``n``.
 3. :func:`random_far_node`: a random end point among the nodes at or beyond a quantile of hop distance from pure CH4.
-4. Two paths, both with edge cost ``log((N + 1) / shared)``: :func:`most_connected_path` (Dijkstra) and
-   :func:`lowest_barrier_path` (the lowest possible highest energy, :func:`minimax_barrier`, then the most connected
-   path among nodes at or below it).
+4. Three paths over the hash-graph edges: :func:`most_connected_path` (Dijkstra, edge cost ``log((N + 1) /
+   shared)``), :func:`smoothest_path` (edge cost the squared ADV distance, :func:`edge_distances`, so many short
+   hops) and :func:`lowest_barrier_path` (the lowest possible highest energy, :func:`minimax_barrier`, then the most
+   connected path among nodes at or below it).
 5. :func:`align_path`: each frame rotated (proper rotations) and its H atoms relabelled to match the previous frame.
 
 Node ids are frame indices (rows of the descriptor and hash files); pure CH4 is node ``n`` (frame index -1).
@@ -59,8 +62,8 @@ from soft_hashing_benchmarking.common.dda_setup import make_dda
 LOGGER_NAME = "methane_graph"
 logger = logging.getLogger(LOGGER_NAME)
 
-PATH_NAMES = ("most_connected", "lowest_barrier")
-PATH_TITLES = {"most_connected": "Most connected", "lowest_barrier": "Lowest barrier"}
+PATH_NAMES = ("most_connected", "smoothest", "lowest_barrier")
+PATH_TITLES = {"most_connected": "Most connected", "smoothest": "Smoothest", "lowest_barrier": "Lowest barrier"}
 FINE_BLOCKS = 4096  # node blocks the pair counts are planned over (shards are runs of them)
 
 
@@ -83,6 +86,23 @@ def read_frame_positions(extxyz_path: Path, offsets: np.ndarray, indices) -> np.
     return positions
 
 
+def write_subset(extxyz_path: Path, descriptor_npy: Path, offsets: np.ndarray, indices: np.ndarray,
+                 out_extxyz: Path, out_npy: Path) -> tuple[Path, Path]:
+    """The frames ``indices`` (sorted) of ``extxyz_path`` copied byte for byte into ``out_extxyz``, and their
+    descriptor rows into ``out_npy``, so a subset runs through the same pipeline as the full dataset. Frame ``k`` of
+    the subset is frame ``indices[k]`` of the dataset."""
+    ends = np.append(offsets[1:], Path(extxyz_path).stat().st_size)
+    partial = Path(out_extxyz).with_suffix(".partial")
+    with open(extxyz_path, "rb") as source, open(partial, "wb") as target:
+        for index in indices:
+            source.seek(int(offsets[index]))
+            target.write(source.read(int(ends[index] - offsets[index])))
+    partial.replace(out_extxyz)
+    vectors = np.load(descriptor_npy, mmap_mode="r")
+    np.save(out_npy, np.asarray(vectors[np.asarray(indices)]))
+    return Path(out_extxyz), Path(out_npy)
+
+
 # --- hashes ---------------------------------------------------------------------------------------------------------
 
 def perturbation_array(perturbations: int, seed: int = 803) -> np.ndarray:
@@ -97,41 +117,84 @@ def hash_matrix(vectors: np.ndarray, perturbations: np.ndarray, tolerance: float
     return fast_quantise_and_hash(np.ascontiguousarray(vectors, dtype=np.float64), perturbations, float(tolerance))
 
 
-def hash_file_name(perturbations: int, tolerance: float, seed: int) -> str:
-    return f"hashes_N{perturbations}_tol{tolerance:g}_s{seed}.npy"
+def hash_file_name(perturbations: int, tolerance: float, seed: int, max_bucket: int | None = None) -> str:
+    cap = "" if max_bucket is None else f"_cap{max_bucket}"
+    return f"hashes_N{perturbations}_tol{tolerance:g}{cap}_s{seed}.npy"
+
+
+LABEL_MIX = np.uint64(0x9E3779B97F4A7C15)
+MAX_SPLITS = 16  # a bucket is halved at most this many times (tolerance / 2**16)
+
+
+def split_labels(vectors: np.ndarray, perturbation: float, tolerance: float, max_bucket: int | None,
+                 max_splits: int = MAX_SPLITS) -> np.ndarray:
+    """``(len(vectors),)`` uint64 bucket labels of one perturbation: the hash at ``tolerance``; then, while any bucket
+    holds more than ``max_bucket`` structures, its members are re-hashed at half the previous tolerance and their
+    label combined with the finer cell, so a big bucket splits into its sub-cells and nothing else changes. Two
+    structures share the label when they share the cell at every level their bucket was split to. ``max_bucket``
+    None = plain hashes."""
+    values = np.array([perturbation], dtype=np.float64)
+    labels = hash_matrix(vectors, values, tolerance)[0]
+    if max_bucket is None:
+        return labels
+    for level in range(1, max_splits + 1):
+        _, inverse, counts = np.unique(labels, return_inverse=True, return_counts=True)
+        big = np.flatnonzero(counts[inverse] > max_bucket)
+        if len(big) == 0:
+            break
+        finer = hash_matrix(vectors[big], values, tolerance / 2**level)[0]
+        labels[big] = (labels[big] * LABEL_MIX) ^ finer
+    return labels
 
 
 def write_hash_npy(descriptor_npy: Path, out: Path, tolerance: float, perturbations: int = 200, seed: int = 803,
-                   chunk: int = 200_000, progress: bool = True) -> Path:
-    """Hashes of every row of ``descriptor_npy`` as a ``(perturbations, n)`` uint64 ``.npy`` at ``out`` (rows in
-    descriptor order), hashed in chunks of ``chunk`` rows. Written to ``<stem>.partial.npy`` and renamed when
+                   max_bucket: int | None = 200, extra_vectors: np.ndarray | None = None,
+                   progress: bool = True) -> Path:
+    """Bucket labels (:func:`split_labels`) of every row of ``descriptor_npy`` as a ``(perturbations, n)`` uint64
+    ``.npy`` at ``out`` (rows in descriptor order), one perturbation at a time. ``extra_vectors`` (e.g. pure CH4) are
+    labelled in the same pass, so they follow the same splits, and saved as ``<stem>_extra.npy``
+    (``(perturbations, k)``); the settings go to ``<stem>.json``. Written to ``<stem>.partial.npy`` and renamed when
     complete, so an existing ``out`` is always whole."""
     out = Path(out)
-    vectors = np.load(descriptor_npy, mmap_mode="r")
+    dataset = np.asarray(np.load(descriptor_npy, mmap_mode="r"), dtype=np.float64)
+    n = len(dataset)
+    extra = np.zeros((0, dataset.shape[1])) if extra_vectors is None else np.atleast_2d(extra_vectors)
+    vectors = np.vstack([dataset, extra]) if len(extra) else dataset
     values = perturbation_array(perturbations, seed)
     partial = out.with_name(out.stem + ".partial.npy")
-    hashes = np.lib.format.open_memmap(partial, mode="w+", dtype=np.uint64, shape=(perturbations, len(vectors)))
-    for start in tqdm(range(0, len(vectors), chunk), desc="hashing", disable=not progress):
-        stop = min(start + chunk, len(vectors))
-        hashes[:, start:stop] = hash_matrix(vectors[start:stop], values, tolerance)
-    hashes.flush()
-    del hashes
+    labels = np.lib.format.open_memmap(partial, mode="w+", dtype=np.uint64, shape=(perturbations, n))
+    extra_labels = np.empty((perturbations, len(extra)), dtype=np.uint64)
+    for p in tqdm(range(perturbations), desc="hashing", disable=not progress):
+        row = split_labels(vectors, values[p], tolerance, max_bucket)
+        labels[p] = row[:n]
+        extra_labels[p] = row[n:]
+    labels.flush()
+    del labels
+    np.save(out.with_name(out.stem + "_extra.npy"), extra_labels)
+    (out.with_suffix(".json")).write_text(json.dumps(
+        {"tolerance": tolerance, "perturbations": perturbations, "seed": seed, "max_bucket": max_bucket, "n": n,
+         "descriptor_npy": str(descriptor_npy), "extra": len(extra)}))
     partial.replace(out)
     return out
 
 
-def check_hashes(hashes: np.ndarray, descriptor_npy: Path, tolerance: float, perturbations: int, seed: int,
-                 rows: int = 1000) -> None:
-    """Raise if ``hashes`` (``(perturbations, n)``) is not the hashes of ``descriptor_npy`` at this tolerance and seed
-    (checked on its first ``rows`` columns)."""
-    vectors = np.load(descriptor_npy, mmap_mode="r")
-    if hashes.shape != (perturbations, len(vectors)):
-        raise ValueError(f"Hash file shape {hashes.shape}, expected ({perturbations}, {len(vectors)}).")
-    rows = min(rows, len(vectors))
-    expected = hash_matrix(vectors[:rows], perturbation_array(perturbations, seed), tolerance)
-    if not np.array_equal(np.asarray(hashes[:, :rows]), expected):
-        raise ValueError(f"The hash file does not match {descriptor_npy} at tolerance {tolerance:g}, "
-                         f"{perturbations} perturbations, seed {seed}.")
+def check_hashes(hashes_npy: Path, n: int, tolerance: float, perturbations: int, seed: int,
+                 max_bucket: int | None) -> np.ndarray:
+    """Raise if the hash file's shape or recorded settings (``<stem>.json``) differ from these; returns its extra
+    labels (``<stem>_extra.npy``, e.g. pure CH4's)."""
+    hashes_npy = Path(hashes_npy)
+    shape = np.load(hashes_npy, mmap_mode="r").shape
+    if shape != (perturbations, n):
+        raise ValueError(f"{hashes_npy} has shape {shape}, expected ({perturbations}, {n}).")
+    meta_path = hashes_npy.with_suffix(".json")
+    if not meta_path.exists():
+        raise ValueError(f"{hashes_npy} has no {meta_path.name}; write it with write_hash_npy.")
+    meta = json.loads(meta_path.read_text())
+    expected = {"tolerance": tolerance, "perturbations": perturbations, "seed": seed, "max_bucket": max_bucket}
+    wrong = {k: (meta.get(k), v) for k, v in expected.items() if meta.get(k) != v}
+    if wrong:
+        raise ValueError(f"{hashes_npy} was written with other settings (file, expected): {wrong}.")
+    return np.load(hashes_npy.with_name(hashes_npy.stem + "_extra.npy"))
 
 
 # --- blocked counting of shared hashes ------------------------------------------------------------------------------
@@ -427,6 +490,29 @@ def most_connected_path(costs: sparse.csr_matrix, start: int, end: int) -> list[
     return _trace(predecessors, start, end)
 
 
+def edge_distances(graph: sparse.csr_matrix, descriptor_npy: Path, extra_vectors: np.ndarray | None = None,
+                   chunk: int = 5_000_000) -> sparse.csr_matrix:
+    """The graph's edges weighted by the squared ADV distance between their two structures (``+1e-12``, so
+    duplicates stay edges). Nodes ``0..n-1`` are the rows of ``descriptor_npy``; any further nodes (e.g. pure CH4,
+    node ``n``) are ``extra_vectors``."""
+    vectors = np.asarray(np.load(descriptor_npy, mmap_mode="r"), dtype=np.float32)
+    if extra_vectors is not None:
+        vectors = np.vstack([vectors, np.atleast_2d(extra_vectors).astype(np.float32)])
+    coo = graph.tocoo()
+    squared = np.empty(coo.nnz)
+    for start in range(0, coo.nnz, chunk):
+        rows, cols = coo.row[start:start + chunk], coo.col[start:start + chunk]
+        difference = vectors[rows] - vectors[cols]
+        squared[start:start + chunk] = np.einsum("ij,ij->i", difference, difference, dtype=np.float64)
+    return sparse.csr_matrix((squared + 1e-12, (coo.row, coo.col)), shape=graph.shape)
+
+
+def smoothest_path(distances: sparse.csr_matrix, start: int, end: int) -> list[int]:
+    """Path from ``start`` to ``end`` over the hash-graph edges with the least summed squared ADV hop length
+    (:func:`edge_distances`): splitting a hop in two halves its cost, so the path takes many short steps."""
+    return most_connected_path(distances, start, end)
+
+
 @njit(cache=True)
 def _minimax(indptr, indices, energies, order, start, end):  # pragma: no cover (numba)
     parent = np.arange(energies.shape[0])
@@ -484,9 +570,11 @@ def lowest_barrier_path(
 
 
 def path_table(paths: dict[str, list[int]], shared: sparse.csr_matrix, frame_indices: np.ndarray,
-               energies: np.ndarray, bridge_edges: set[frozenset] = frozenset()) -> pd.DataFrame:
-    """``Path, Step, Node, Frame Index, Energy, Shared With Previous, Bridge`` (frame index -1 = pure CH4; empty
-    shared count at step 0; ``Bridge`` marks a hop over one of ``bridge_edges``, node pairs)."""
+               energies: np.ndarray, bridge_edges: set[frozenset] = frozenset(),
+               distances: sparse.csr_matrix | None = None) -> pd.DataFrame:
+    """``Path, Step, Node, Frame Index, Energy, Shared With Previous, Bridge, ADV Distance From Previous`` (frame
+    index -1 = pure CH4; empty shared count / distance at step 0; ``Bridge`` marks a hop over one of
+    ``bridge_edges``, node pairs; the distance is from ``distances``, squared ADV distances, if given)."""
     rows = []
     for name, path in paths.items():
         for step, node in enumerate(path):
@@ -494,7 +582,9 @@ def path_table(paths: dict[str, list[int]], shared: sparse.csr_matrix, frame_ind
             rows.append({"Path": name, "Step": step, "Node": node, "Frame Index": int(frame_indices[node]),
                          "Energy": float(energies[node]),
                          "Shared With Previous": int(shared[previous, node]) if step else pd.NA,
-                         "Bridge": bool(step) and frozenset((previous, node)) in bridge_edges})
+                         "Bridge": bool(step) and frozenset((previous, node)) in bridge_edges,
+                         "ADV Distance From Previous": (float(np.sqrt(max(distances[previous, node] - 1e-12, 0)))
+                                                        if step and distances is not None else np.nan)})
     table = pd.DataFrame(rows)
     table["Shared With Previous"] = table["Shared With Previous"].astype("Int64")
     return table
@@ -549,8 +639,8 @@ def graph_files(output_dir: Path, label: str) -> dict[str, Path]:
         "edges": output_dir / f"edges_{label}.npz",
         "shards": output_dir / f"shards_{label}",
         "paths": output_dir / f"paths_{label}.csv",
-        "paths_pca": output_dir / f"paths_pca_{label}.npy",
-        "pca_png": output_dir / f"paths_pca_{label}.png",
+        "paths_3d": output_dir / f"paths_3d_{label}.npy",
+        "landscape_png": output_dir / f"paths_3d_{label}.png",
         "energy_png": output_dir / f"path_energy_{label}.png",
     }
     for name in PATH_NAMES:
@@ -605,7 +695,7 @@ def run_graph(
     output_dir = Path(output_dir)
     frames = scan_frames(extxyz_path, frames_cache, progress)
     hashes = np.load(hashes_npy, mmap_mode="r")
-    check_hashes(hashes, descriptor_npy, tolerance, perturbations, seed)
+    extra = check_hashes(hashes_npy, hashes.shape[1], tolerance, perturbations, seed, max_bucket)
     n = hashes.shape[1]
     if len(frames["offsets"]) != n:
         raise ValueError(f"{hashes_npy} has {n} structures but {extxyz_path} has {len(frames['offsets'])} frames.")
@@ -626,7 +716,9 @@ def run_graph(
     pure = pure_methane()
     pure_vector = descriptor_vectors(methane_descriptor(np.load(descriptor_npy, mmap_mode="r").shape[1]), [pure],
                                      progress=False)[0]
-    pure_hashes = hash_matrix(pure_vector[None], perturbation_array(perturbations, seed), tolerance)[:, 0]
+    if extra.shape[1] != 1:
+        raise ValueError(f"{hashes_npy} holds {extra.shape[1]} extra label columns; expected pure CH4's only.")
+    pure_hashes = extra[:, 0]  # labelled with the dataset, so it follows the same bucket splits
     graph, how, neighbours = connect_pure_methane(shared, hashes, pure_hashes, descriptor_npy, pure_vector,
                                                   min_shared, max_bucket, bridge_k)
     start = n
@@ -636,11 +728,13 @@ def run_graph(
     end = end_frame if end_frame is not None else random_far_node(graph, start, far_quantile, seed)
     costs = edge_costs(graph, perturbations)
     barrier_path, barrier = lowest_barrier_path(graph, costs, energies, start, end)
-    paths = {"most_connected": most_connected_path(costs, start, end), "lowest_barrier": barrier_path}
-    logger.info("Paths to frame %d: %d / %d hops; lowest possible barrier %.3f eV above pure CH4", end,
-                len(paths["most_connected"]) - 1, len(barrier_path) - 1, barrier - pure_energy)
+    distances = edge_distances(graph, descriptor_npy, pure_vector)
+    paths = {"most_connected": most_connected_path(costs, start, end),
+             "smoothest": smoothest_path(distances, start, end), "lowest_barrier": barrier_path}
+    logger.info("Paths to frame %d: %s hops; lowest possible barrier %.3f eV above pure CH4", end,
+                " / ".join(f"{name} {len(path) - 1}" for name, path in paths.items()), barrier - pure_energy)
     bridge_edges = {frozenset((start, int(node))) for node in neighbours} if how != "shared" else set()
-    table = path_table(paths, graph, frame_indices, energies, bridge_edges)
+    table = path_table(paths, graph, frame_indices, energies, bridge_edges, distances)
     table.to_csv(files["paths"], index=False)
     for name, path in paths.items():
         positions = np.concatenate([pure.positions[None] if node == start else

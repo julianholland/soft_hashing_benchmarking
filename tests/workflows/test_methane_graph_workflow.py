@@ -9,8 +9,9 @@ from .conftest import load_script, pngs
 
 pytestmark = [pytest.mark.workflow, require_data("methane", "dummy_methane.extxyz")]
 
-SMALL = dict(hash_tolerance=0.06, perturbations=50, min_shared=5, max_bucket=200, max_shard_pairs=20_000,
-             pca_gridsize=15)
+SMALL = dict(subset_size=-1, hash_tolerance=0.06, perturbations=50, min_shared=5, max_bucket=200, max_shard_pairs=20_000,
+             landscape_bins=(20, 20, 15),
+             gif_frames_per_step=1, gif_dpi=60)
 LABEL = "N50_tol0.06_min5_cap200"
 
 
@@ -20,7 +21,8 @@ def test_methane_graph_run_and_plot_on_dummy_set(tmp_path):
         run.main(None, output_dir=tmp_path, dummy=True, **SMALL)
 
     only = run.main(None, output_dir=tmp_path, dummy=True, hashes_only=True, **SMALL)
-    assert only == {"hashes": tmp_path / "hashes_N50_tol0.06_s803.npy"}
+    assert only == {"hashes": tmp_path / "hashes_N50_tol0.06_cap200_s803.npy"}
+    assert np.load(tmp_path / "hashes_N50_tol0.06_cap200_s803_extra.npy").shape == (50, 1)  # pure CH4
     n = len(np.load(only["hashes"], mmap_mode="r")[0])
     assert np.load(only["hashes"], mmap_mode="r").shape == (50, n) and n > 1000
 
@@ -28,11 +30,13 @@ def test_methane_graph_run_and_plot_on_dummy_set(tmp_path):
     assert files["edges"].name == f"edges_{LABEL}.npz" and not files["shards"].exists()
 
     paths = pd.read_csv(files["paths"])
-    assert list(paths.columns) == ["Path", "Step", "Node", "Frame Index", "Energy", "Shared With Previous", "Bridge"]
+    assert list(paths.columns) == ["Path", "Step", "Node", "Frame Index", "Energy", "Shared With Previous", "Bridge",
+                                   "ADV Distance From Previous"]
     nodes = {name: rows.sort_values("Step")["Node"].tolist() for name, rows in paths.groupby("Path")}
-    assert set(nodes) == {"most_connected", "lowest_barrier"}
-    assert nodes["most_connected"][0] == nodes["lowest_barrier"][0] == n  # pure CH4 is node n
-    assert nodes["most_connected"][-1] == nodes["lowest_barrier"][-1]
+    assert set(nodes) == {"most_connected", "smoothest", "lowest_barrier"}
+    assert {path[0] for path in nodes.values()} == {n}  # all start at pure CH4 (node n)
+    assert len({path[-1] for path in nodes.values()}) == 1  # and end at the same structure
+    assert (paths.loc[paths["Step"] > 0, "ADV Distance From Previous"] > 0).all()
     starts = paths[paths["Step"] == 0]
     assert (starts["Frame Index"] == -1).all() and (starts["Energy"] == -40.0).all()
     hops = paths[(paths["Step"] > 0) & ~paths["Bridge"]]
@@ -43,8 +47,11 @@ def test_methane_graph_run_and_plot_on_dummy_set(tmp_path):
         assert [a.info["node"] for a in frames] == path
         assert all(np.allclose(a.positions[0], 0) for a in frames)
         assert Image.open(files[f"{name}_gif"]).n_frames == len(path)
-    assert np.load(files["paths_pca"]).shape == (len(paths), 2)
+    coords = np.load(files["paths_3d"])  # PC1, PC2, energy relative to pure CH4
+    assert coords.shape == (len(paths), 3)
+    np.testing.assert_allclose(coords[:, 2], paths["Energy"] + 40.0)
 
-    assert pngs(tmp_path) == [f"path_energy_{LABEL}.png", f"paths_pca_{LABEL}.png"]
+    assert pngs(tmp_path) == [f"path_energy_{LABEL}.png", f"paths_3d_{LABEL}.png"]
     plot = load_script("applications/methane_graph/plot_methane_graph.py")
-    assert plot.main(output_dir=tmp_path, dummy=True, pca_gridsize=15) == [LABEL]
+    assert plot.main(output_dir=tmp_path, dummy=True, landscape_bins=(20, 20, 15), gif_frames_per_step=1,
+                     gif_dpi=60) == [LABEL]

@@ -18,10 +18,22 @@ from soft_hashing_benchmarking.applications.methane_graph import (
     random_far_node,
     read_frame_positions,
     shared_hash_graph,
+    edge_distances,
     shared_with,
+    smoothest_path,
+    split_labels,
     write_hash_npy,
 )
 from soft_hashing_benchmarking.common.paths import DATA_DIR
+from soft_hashing_benchmarking.plotting.methane_graph import (
+    best_view,
+    bin_centroids,
+    coarsen,
+    glyph_segments,
+    point_cells,
+    screen_axes,
+    turned_plane,
+)
 
 from .conftest import require_data
 
@@ -154,13 +166,34 @@ def test_write_and_check_hashes(tmp_path):
     vectors = np.random.default_rng(2).normal(size=(53, 6))
     descriptor_npy = tmp_path / "vectors.npy"
     np.save(descriptor_npy, vectors)
-    out = write_hash_npy(descriptor_npy, tmp_path / "hashes.npy", 0.3, perturbations=20, chunk=10, progress=False)
+    out = write_hash_npy(descriptor_npy, tmp_path / "hashes.npy", 0.3, perturbations=20, max_bucket=None,
+                         extra_vectors=vectors[:2], progress=False)
     assert not (tmp_path / "hashes.partial.npy").exists()
     hashes = np.load(out)
-    np.testing.assert_array_equal(hashes, hash_matrix(vectors, perturbation_array(20), 0.3))
-    check_hashes(np.load(out, mmap_mode="r"), descriptor_npy, 0.3, 20, 803)
-    with pytest.raises(ValueError, match="does not match"):
-        check_hashes(hashes, descriptor_npy, 0.31, 20, 803)
+    np.testing.assert_array_equal(hashes, hash_matrix(vectors, perturbation_array(20), 0.3))  # no splitting
+    extra = check_hashes(out, 53, 0.3, 20, 803, None)
+    np.testing.assert_array_equal(extra, hashes[:, :2])  # extra rows labelled like the dataset
+    with pytest.raises(ValueError, match="other settings"):
+        check_hashes(out, 53, 0.31, 20, 803, None)
+    with pytest.raises(ValueError, match="shape"):
+        check_hashes(out, 54, 0.3, 20, 803, None)
+
+
+def test_split_labels_caps_buckets_and_only_splits_big_ones():
+    rng = np.random.default_rng(4)
+    dense = rng.normal(0, 0.01, size=(300, 4))  # one crowded region
+    sparse_points = rng.normal(0, 3.0, size=(40, 4))
+    vectors = np.vstack([dense, sparse_points])
+    plain = split_labels(vectors, 1.0, 0.5, None)
+    labels = split_labels(vectors, 1.0, 0.5, max_bucket=50)
+    _, counts = np.unique(labels, return_counts=True)
+    assert counts.max() <= 50 < np.unique(plain, return_counts=True)[1].max()
+    _, plain_counts = np.unique(plain, return_inverse=True, return_counts=True)[1:]
+    small = plain_counts[np.unique(plain, return_inverse=True)[1]] <= 50
+    np.testing.assert_array_equal(labels[small], plain[small])  # buckets under the cap are untouched
+    # sharing a split label implies sharing the plain one (splits only ever divide a bucket)
+    for value in np.unique(labels):
+        assert len(np.unique(plain[labels == value])) == 1
 
 
 def test_align_path_undoes_rotation_and_relabelling():
@@ -198,3 +231,76 @@ def test_scan_and_read_frames(tmp_path):
         atoms = read(extxyz, index=int(index))
         np.testing.assert_allclose(positions[row], atoms.positions)
         assert frames["energies"][index] == pytest.approx(atoms.get_potential_energy())
+
+
+def test_bin_centroids_and_coarsen():
+    points = np.array([[0.1, 0.1, 0.1], [0.2, 0.2, 0.2], [0.9, 0.9, 0.9], [5.0, 0, 0]])  # last one outside
+    limits = np.array([[0, 1], [0, 1], [0, 1]], dtype=float)
+    centroids, counts, cells = bin_centroids(points, (2, 2, 2), limits)
+    np.testing.assert_allclose(counts, [2, 1])
+    np.testing.assert_allclose(centroids, [[0.15, 0.15, 0.15], [0.9, 0.9, 0.9]])
+    assert list(cells) == [0, 7]
+    landscape = {"centroids": centroids, "counts": counts, "cells": cells, "limits": limits,
+                 "bins": np.array([2, 2, 2]), "factor": np.array(1)}
+    merged = coarsen(landscape, 2)
+    np.testing.assert_allclose(merged["counts"], [3])
+    np.testing.assert_allclose(merged["centroids"], [[(0.3 + 0.9) / 3] * 3])  # count-weighted mean of all points
+
+
+def test_best_view_shows_the_path_side_on_and_left_to_right():
+    limits = np.array([[0, 1], [0, 1], [0, 1]], dtype=float)
+    path = np.array([[0.1, 0.5, 0.5], [0.5, 0.5, 0.6], [0.9, 0.5, 0.5]])  # runs along PC1
+    elev, azim = best_view([path], limits)
+    assert 2 <= elev <= 10  # looking slightly down: the PC1-PC2 plane is the floor
+    right, up = screen_axes(elev, azim)
+    assert abs(right @ [1, 0, 0]) >= np.cos(np.radians(20)) - 1e-9  # PC1 across the screen, PC2 not edge-on
+    azim_mod = azim % 90
+    assert min(azim_mod, 90 - azim_mod) >= 20
+    assert path[0] @ right < path[-1] @ right  # start on the left
+    assert up[2] >= np.cos(np.radians(10))  # energy axis within 10 degrees of vertical
+
+
+def test_glyph_faces_the_camera():
+    limits = np.array([[0, 1], [0, 1], [0, 1]], dtype=float)
+    outline, fill = glyph_segments(np.array([0.5, 0.5, 0.5]), "diamond", (5.0, 40.0), limits)
+    right, up = screen_axes(5.0, 40.0)
+    towards = np.cross(right, up)
+    np.testing.assert_allclose((outline - 0.5) @ towards, 0, atol=1e-12)  # flat in the screen plane
+    assert len(fill) > 5 and np.allclose(outline[0], outline[-1])
+
+
+def test_smoothest_path_takes_many_short_hops(tmp_path):
+    # nodes on a line: 0 -> 3 directly (one long hop, many shared hashes) or 0-1-2-3 (short hops, fewer shared)
+    vectors = np.array([[0.0], [1.0], [2.0], [3.0]])
+    descriptor_npy = tmp_path / "vectors.npy"
+    np.save(descriptor_npy, vectors[:3])  # node 3 is an extra vector (as pure CH4 would be)
+    edges = {(0, 3): 150, (0, 1): 20, (1, 2): 20, (2, 3): 20}
+    rows, cols, data = zip(*[(i, j, w) for (i, j), w in edges.items()])
+    shared = sparse.coo_matrix((data, (rows, cols)), shape=(4, 4))
+    shared = (shared + shared.T).tocsr()
+    distances = edge_distances(shared, descriptor_npy, vectors[3])
+    assert distances[0, 3] == pytest.approx(9.0) and distances[1, 2] == pytest.approx(1.0)
+    assert smoothest_path(distances, 0, 3) == [0, 1, 2, 3]  # 3 x 1 < 9
+    assert most_connected_path(edge_costs(shared, 200), 0, 3) == [0, 3]
+
+
+def test_edge_distances_match_brute_force(tmp_path):
+    rng = np.random.default_rng(5)
+    vectors = rng.normal(size=(12, 4))
+    descriptor_npy = tmp_path / "vectors.npy"
+    np.save(descriptor_npy, vectors[:11])
+    graph = sparse.random(12, 12, density=0.4, random_state=1, format="csr")
+    graph = ((graph + graph.T) > 0).astype(np.uint8)
+    distances = edge_distances(graph, descriptor_npy, vectors[11], chunk=7)
+    coo = distances.tocoo()
+    expected = ((vectors[coo.row] - vectors[coo.col]) ** 2).sum(axis=1)
+    np.testing.assert_allclose(coo.data, expected + 1e-12, rtol=1e-5)
+    assert distances.nnz == graph.nnz
+
+
+def test_turned_plane_rescales_and_turns_only_the_pca_plane():
+    landscape = {"limits": np.array([[0.0, 4.0], [0.0, 2.0], [-1.0, 1.0]])}
+    points = np.array([[4.0, 1.0, 0.3], [2.0, 2.0, -0.5]])  # PC1 edge, PC2 edge (centre is (2, 1))
+    np.testing.assert_allclose(turned_plane(landscape, points, 0.0), [[0.5, 0.0, 0.3], [0.0, 0.5, -0.5]])
+    np.testing.assert_allclose(turned_plane(landscape, points, 90.0), [[0.0, 0.5, 0.3], [-0.5, 0.0, -0.5]],
+                               atol=1e-12)  # energy untouched
