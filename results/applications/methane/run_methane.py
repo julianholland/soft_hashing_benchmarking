@@ -94,7 +94,7 @@ def main(
     min_relative: float = MIN_RELATIVE,
     sweep_start_tol: float = SWEEP_START_TOL,
     scoring_tolerance: float | None = SCORING_TOLERANCE,
-    n_trials: int = N_TRIALS,
+n_trials: int = N_TRIALS,
     trial_seed: int = TRIAL_SEED,
     max_radius: float = MAX_RADIUS,
     min_distance: float = MIN_DISTANCE,

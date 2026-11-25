@@ -101,20 +101,18 @@ def write_pure_methane(extxyz_path: Path, gd_dimensions: int, ch_distance: float
 ENERGY_PATTERN = re.compile(rb"(?:^|\s)energy=([-+0-9.eE]+)")
 
 
-def lowest_energy_frame(extxyz_path: Path, cache_path: Path | None = None, progress: bool = True) -> Atoms:
-    """The lowest-energy frame of an extxyz dataset ("pure" methane), from the ``energy=`` of each comment line.
-
-    One byte-level pass (no ASE parsing), then only that frame is read. Returned as a plain ``Atoms`` with
-    ``info["frame_index"]`` (its row in the file-order descriptor ``.npy``) and ``info["dataset_energy"]``.
-    If ``cache_path`` exists it is read instead of scanning; otherwise the frame is written there.
-    """
+def scan_frames(extxyz_path: Path, cache_path: Path | None = None, progress: bool = True) -> dict[str, np.ndarray]:
+    """``offsets`` (byte offset of each frame's atom-count line) and ``energies`` (its ``energy=``) of every frame,
+    in file order. One byte-level pass (no ASE parsing); cached as ``.npz`` at ``cache_path`` if given."""
     if cache_path is not None and Path(cache_path).exists():
-        return read(cache_path)
-    best_index, best_energy, n_frames = -1, np.inf, 0
-    bar = tqdm(total=Path(extxyz_path).stat().st_size, desc="finding lowest energy", unit="B", unit_scale=True,
+        with np.load(cache_path) as cached:
+            return {key: cached[key] for key in ("offsets", "energies")}
+    offsets, energies = [], []
+    bar = tqdm(total=Path(extxyz_path).stat().st_size, desc="scanning frames", unit="B", unit_scale=True,
                disable=not progress)
     with open(extxyz_path, "rb") as f:
         while True:
+            offset = f.tell()
             line = f.readline()
             if not line:
                 break
@@ -123,22 +121,37 @@ def lowest_energy_frame(extxyz_path: Path, cache_path: Path | None = None, progr
             n_atoms = int(line)
             match = ENERGY_PATTERN.search(f.readline())
             if match is None:
-                raise ValueError(f"Frame {n_frames} of {extxyz_path} has no energy= in its comment line.")
-            energy = float(match.group(1))
-            if energy < best_energy:
-                best_index, best_energy = n_frames, energy
+                raise ValueError(f"Frame {len(offsets)} of {extxyz_path} has no energy= in its comment line.")
+            offsets.append(offset)
+            energies.append(float(match.group(1)))
             for _ in range(n_atoms):
                 f.readline()
-            n_frames += 1
-            if n_frames % 10_000 == 0:
+            if len(offsets) % 10_000 == 0:
                 bar.update(f.tell() - bar.n)
         bar.update(f.tell() - bar.n)
     bar.close()
-    if best_index < 0:
+    frames = {"offsets": np.asarray(offsets, dtype=np.int64), "energies": np.asarray(energies, dtype=np.float64)}
+    if cache_path is not None:
+        np.savez(cache_path, **frames)
+    return frames
+
+
+def lowest_energy_frame(extxyz_path: Path, cache_path: Path | None = None, progress: bool = True) -> Atoms:
+    """The lowest-energy frame of an extxyz dataset, from the ``energy=`` of each comment line (:func:`scan_frames`).
+
+    Returned as a plain ``Atoms`` with ``info["frame_index"]`` (its row in the file-order descriptor ``.npy``) and
+    ``info["dataset_energy"]``. If ``cache_path`` exists it is read instead of scanning; otherwise the frame is
+    written there.
+    """
+    if cache_path is not None and Path(cache_path).exists():
+        return read(cache_path)
+    energies = scan_frames(extxyz_path, progress=progress)["energies"]
+    if len(energies) == 0:
         raise ValueError(f"No frames in {extxyz_path}.")
+    best_index = int(np.argmin(energies))
     frame = read(extxyz_path, index=best_index)
     atoms = Atoms(frame.get_chemical_symbols(), positions=frame.get_positions(), pbc=False)
-    atoms.info.update(frame_index=best_index, dataset_energy=best_energy)
+    atoms.info.update(frame_index=best_index, dataset_energy=float(energies[best_index]))
     if cache_path is not None:
         write(cache_path, atoms, format="extxyz")
     return atoms

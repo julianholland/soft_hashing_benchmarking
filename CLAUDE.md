@@ -51,7 +51,16 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
     Trials are generated, described and scored in chunks (`run_trials`) on forked worker processes that inherit the
     opened index, each chunk saved as an `.npz` as it finishes (rerunning resumes); trials stay as arrays, never as
     millions of `Atoms` (~1.4 KB each), so 14M trials fit in RAM.
-  - `plotting/`: `plot_benchmark_results.py` (paper plotting, verbatim) + `structure_reclustering.py` (LJ38 hatched stacked bars, confusion matrices with $Q_{LJ38}$ = (TP+TN)/total, $Q_{LJ38}$ vs rattle std). + `timings.py` (`timings_and_memory_addition.png`: paper timing curve, an "average time to create dataset" bar panel, paper memory curve; the curves redrawn on axes). + `large_scale_hashing.py` (single-addition time vs number of vectors with a line where MH runs out of RAM; bars of mean bulk time per vector within / beyond MH's RAM limit; RAM per variant with the hybrid's storage stacked on top and the RAM budget). + `c_vii.py` (C-VII tolerance probes: a panel per DDA in its colour, a line style per descriptor, x = relative tolerance). + `methane.py` (methane sweep vs relative tolerance, absolute tolerance on the top axis; trial overview: uniqueness-score histogram, most unique trial drawn with ASE, 2D PCA of the dataset with the 100 most unique trials and pure methane (ideal tetrahedral CH4); trial regions: three panels of PCA hexagons (same grid as the overview) visited by both the dataset and the trials / only the trials / only the dataset, sharing one PCA via `dataset_pca`).
+    `methane_graph.py` (hash graph over all 7.7M structures: a `(N, n)` uint64 hash file, written from the methane
+    descriptor `.npy` if missing; edges = pairs sharing at least `MIN_SHARED` hashes, weighted by the count, found by
+    blocked counting on disk (sort each perturbation's hashes, write every in-bucket pair key `i n + j` to the shard of
+    `i`'s block, then `np.unique` per shard; resumable); buckets larger than `MAX_BUCKET` are skipped (the few tiny
+    `|N(0,1)|` perturbations put everyone in one bucket). Pure CH4 (not in the dataset; the user sets
+    `PURE_CH4_ENERGY`) joins structures sharing >= `MIN_SHARED` hashes, else bridges to the `BRIDGE_K` sharing most /
+    nearest. Paths to a random node beyond a hop-distance quantile: most connected (Dijkstra, cost log((N+1)/shared))
+    and lowest barrier (numba minimax energy, then most connected below it); frames aligned by Kabsch over the 24 H
+    relabellings. No graph layout: paths are drawn on the methane PCA hexagon grid).
+  - `plotting/`: `plot_benchmark_results.py` (paper plotting, verbatim) + `structure_reclustering.py` (LJ38 hatched stacked bars, confusion matrices with $Q_{LJ38}$ = (TP+TN)/total, $Q_{LJ38}$ vs rattle std). + `timings.py` (`timings_and_memory_addition.png`: paper timing curve, an "average time to create dataset" bar panel, paper memory curve; the curves redrawn on axes). + `large_scale_hashing.py` (single-addition time vs number of vectors with a line where MH runs out of RAM; bars of mean bulk time per vector within / beyond MH's RAM limit; RAM per variant with the hybrid's storage stacked on top and the RAM budget). + `c_vii.py` (C-VII tolerance probes: a panel per DDA in its colour, a line style per descriptor, x = relative tolerance). + `methane.py` (methane sweep vs relative tolerance, absolute tolerance on the top axis; trial overview: uniqueness-score histogram, most unique trial drawn with ASE, 2D PCA of the dataset with the 100 most unique trials and pure methane (ideal tetrahedral CH4); trial regions: three panels of PCA hexagons (same grid as the overview) visited by both the dataset and the trials / only the trials / only the dataset, sharing one PCA via `dataset_pca`). + `methane_graph.py` (both paths on the dataset's PCA hexagons (PCA + hexagon counts cached as `pca_backdrop_*.npz`), path energies + shared hashes per hop, one GIF per path: aligned molecule, energy profile, PCA).
 - `results/<benchmarks|applications>/<study>/`: thin `run_<study>.py` / `plot_<study>.py` scripts.
   Keep logic out of them. They write only to their own `output/` via
   `Path(__file__).resolve().parent / "output"`. Only the `.png` plots in `output*/` dirs (incl. dated copies
@@ -116,6 +125,14 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
   structure (`lowest_energy_frame` finds that frame; it is no longer plotted). Runs from
   before the chunked layout have `trial_*_N<N>_tol<tol>.*` names and every trial in the extxyz; the plots still read
   them (trial descriptors are recomputed and saved once if missing).
+- Methane graph (`results/applications/methane_graph/output/`, `<label>` = `N<N>_tol<tol>_min<min shared>_cap<max
+  bucket>`): `hashes_N<N>_tol<tol>_s<seed>.npy` (`(N, n)` uint64, rows = descriptor / frame order, ~12 GB at 7.7M),
+  `edges_<label>.npz` (scipy sparse uint8 shared counts between structures, node id = frame index), `paths_<label>.csv`
+  (`Path, Step, Node, Frame Index, Energy, Shared With Previous, Bridge`; pure CH4 = node n, frame index -1; paths
+  `most_connected` / `lowest_barrier`), `path_<path>_<label>.extxyz` (aligned frames), `paths_pca_<label>.npy/.png`,
+  `path_energy_<label>.png`, `path_<path>_<label>.gif`, and the caches `<dataset>_frames.npz` (frame offsets and
+  energies) and `pca_backdrop_<descriptor stem>_g<gridsize>.npz`. `shards_<label>/` holds the counting's on-disk pair
+  keys while it runs. Descriptors are read from the methane study's `output/ADV/` cache.
 
 ## Testing
 
