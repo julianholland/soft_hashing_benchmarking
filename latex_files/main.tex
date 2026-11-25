@@ -503,11 +503,22 @@ The primary motivation for the creation of the MH DDA is that its time to evalua
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{../results/benchmarks/timings/output/timings_addition.png}
-    \caption{Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left) and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomised atomic structures in the dataset then using the DDAs to check their uniqueness and add them to the dataset. we take the average time to repeat this process in 100 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH), single hashing (SH), and distance matrix (DM) DDAs (c.f. section~\ref{sec:ddas}). For DM the memory shown is the filled part of the \textsf{numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}
+    \caption{Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left), the total time it takes to construct the full dataset (middle), and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomised atomic structures in the dataset then using the DDAs to check their uniqueness and add them to the dataset. we take the average time to repeat this process in 250 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH), single hashing (SH), distance matrix (DM) and hybrid multi hashing (MH-hybrid) DDAs (c.f. section~\ref{sec:ddas}). For DM the memory shown is the filled part of the \textsf{numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}
     \label{fig:timings_and_memory}
 \end{figure}
 
-The time to add a new structure to a dataset for a given size is independent for MH and SH. The DM DDA scales linearly with dataset size. We ensure maximum efficiency for DM by pre-initialising the distance matrix size prior to filling it. The step in timings that occurs between 4000 and 5000 is likely due to.... The noisiness of addition to dataset, more clearly seen in figure~\ref{fig:timings_100k}, for MH is primarily due to python's auto resizing of dictionaries at certain thresholds. To avoid this in the future we would need to port this to a C implementation where we can pre-allocate the memory or sacrifice some speed by storing in a callable database on the hard drive. The memory requirements increase quadratically for DM and linearly for both hashing methods. Due to the memory requirements of storing a distance matrix it becomes impractical to go to larger sizes (e.g. storing a distance matrix for 100K structures requires approximately 75 GB, larger than many node allocations) whereas hashing based methods (even the more memory intensive MH) maximum memory for this size is approximately 0.9 GB. Furthermore, the time to add a new structure a database that is an order of magnitude larger is still dataset independent as shown in figure~\ref{fig:timings_100k}.
+The time to add a new structure to a dataset for a given size is independent for MH, MH-hybrid, and SH. The DM DDA scales linearly with dataset size. We ensure maximum efficiency for DM by pre-initialising the distance matrix size prior to filling it, hence the large timing step at 0 vectors. We observe that SH constructs the full dataset of 20000 vectors in around 1 second, MH in RAM takes around 25 seconds, MH in storage just over 40 seconds, and DM, on average, over 2 minutes. 
+
+We also benchmark beyond what is practical to achieve with DM. In figure~\ref{fig:big_hash} we compare the relative timing memory differences for truly large dataset (10s of millions of structures represented as GDs). As mentioned in section~\ref{sec:ddas} one can eventually run out of RAM space even when you are  just storing hashes. For a multi hash with \(N=200\) on a computer with 32 GB of RAM this limit comes at just above 18.5 million stored vectors. If one wanted to add to a larger dataset they would need to make the choice between increasing the RAM available to the computer (easier said than done) or reduce the quality of their hashing. Neither of which are particularly appealing. Instead we can sacrifice the \(\matchcal{O}(N)\) scaling and not rely RAM storage alone. MH-hybrid does this by storing an index in RAM which pulls the correct batch of memory to check when adding a new structure. in the middle panel of figure~\ref{fig:big_hash} we oberve how the RAM budget remains constant even at 30 million vectors and the storage is growing in line with the RAM trend of normal MH. There is a large jump in time to add a vector for MH-hybrid at the 20 million mark 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png}
+    \caption{to be filled}
+    \label{fig:big_hash}
+\end{figure}
+
+The step in timings that occurs between 4000 and 5000 is likely due to.... The noisiness of addition to dataset, more clearly seen in figure~\ref{fig:timings_100k}, for MH is primarily due to python's auto resizing of dictionaries at certain thresholds. To avoid this in the future we would need to port this to a C implementation where we can pre-allocate the memory or sacrifice some speed by storing in a callable database on the hard drive. The memory requirements increase quadratically for DM and linearly for both hashing methods. Due to the memory requirements of storing a distance matrix it becomes impractical to go to larger sizes (e.g. storing a distance matrix for 100K structures requires approximately 75 GB, larger than many node allocations) whereas hashing based methods (even the more memory intensive MH) maximum memory for this size is approximately 0.9 GB. Furthermore, the time to add a new structure a database that is an order of magnitude larger is still dataset independent as shown in figure~\ref{fig:timings_100k}.
 
 \begin{figure}[H]
     \centering
@@ -526,7 +537,12 @@ The dataset size scaling independence is very useful for workflows that generate
 
 % Due to the inherent storage efficiency of hashes, the increase in required storage for EH DDAs is significantly lower than that of DMB DDAs. Further more because we only store \(N\) hash tables which grow, at worst, linearly with dataset size the rate, memory availablility is unlikely to ever be an issue w. 
 
-
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../results/benchmarks/timings/output/memory_addition.png}
+    \caption{to be filled}
+    \label{fig:mem}
+\end{figure}
 
 
 
@@ -544,10 +560,22 @@ The easiest way to determine if there are likely duplicates is to perform a tole
     \label{fig:cvii-probe}
 \end{figure}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{../results/applications/c_vii/output/c_vii_tolerance_probe.png}
+    \caption{to be written}
+    \label{fig:cvii-probe}
+\end{figure}
+
 We observe in all cases a large peak at a very low tolerance value. This corresponds to structures being eliminated at very tight thresholds meaning that they have very high similarity and for most purposes can be considered duplicates\cite{martirossyan_all_2025}. The SH appears to be too noisy to interpret much detail beyond the initial duplicate spike. However, the MH and DM probes show a consistent second peak for all GDs. This peak is much broader and likely corresponds to the `typical dissimilarity distribution' i.e. where the most structures are equally dissimilar from one another. A conventional desire for users is to be able to eliminate the duplicate structures while retaining the structures in the typical dissimilarity distribution, as these are likely the structure that contain the information the user is after. To this end one could determine the best combination of DDA and GD by measuring the normalized distance between these two peaks. With this metric the best separation occurs using the DM DDA with the ADV GD. However, with the memory issues mentioned in section~\ref{sec:timings} associated with DM the next best separation occurs using the MH DDA with the ADV descriptor. This test is only for a small subset of global descriptors some of which may be handicapped by the dimensional constraints we impose. 
 
 \subsection{Methane}
-
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{../results/applications/methane/output/ADV/trial_overview_N200_tol0.19.png}
+    \caption{to be written}
+    \label{fig:methane_res}
+\end{figure}
 \section{Conclusions}\label{sec:conclusions}
 We present a new DDA based on random projection local sensitivity hashing that scales independently with dataset size. We have shown that this algorithm is sufficiently robust to perform similar to, and occasionally better than, DMB DDAs, the typical choice for most PES exploration algorithms. We also present two new benchmarks with clearly defined metrics that allows one to assess the quality of duplicate detection for a given DDA and GD. The two group interpolation metric assesses the duplicate detection strictness in intentionally niche and challenging cases allowing for direct characterisation of what occurs at the limits of the chosen DDA and GD combination. The 100 LJ38 benchmark assesses the duplicate detection performance in a more realistic scenario where duplicate detection will require sorting through large datasets with multiple unique structures to compare against. Finally we show the comparative time and memory scaling for the EH and DMB DDAs and show, unsurprisingly, that the DMB is unable to realistically be used for datasets larger than the order of xx whereas EH shows no hard limit other than the memory of the computer used. With our EH DDA we have addressed the computation time-based bottleneck for duplicate detection in large datasets and significantly reduced the associated memory-based bottleneck. In future work we intend to use the benchmarks developed here to assess the quality of GDs.
 \newpage
