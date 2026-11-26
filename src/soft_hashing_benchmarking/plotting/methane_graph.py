@@ -1,7 +1,7 @@
 """Plots for the methane hash graph (``applications.methane_graph``): the paths in a 3D energy landscape.
 
 The landscape has x = PC1, y = PC2 (a 2D PCA of the dataset's descriptors, ``plotting.methane.dataset_pca``; drawn
-as one "PCA" plane without ticks) and z = energy relative to pure CH4. The dataset is binned on a fine 3D grid over those three axes and each occupied bin
+as one "PCA" plane without ticks) and z = energy relative to the start (the lowest-energy structure on the paths). The dataset is binned on a fine 3D grid over those three axes and each occupied bin
 is drawn as a see-through density fog (:func:`density_fog`: a smoothed density grid whose cells get more opaque the
 denser they are), with GLPlot
 (``glplot``, GPU accelerated; headless exports use its matplotlib-based renderer).
@@ -9,11 +9,11 @@ denser they are), with GLPlot
 - :func:`energy_landscape`: the PCA and the binned centroids, cached as ``.npz`` (one pass over 7.7M descriptors).
 - :func:`best_view`: the camera that shows the most of the paths: the energy axis stays vertical (low energy at the
   bottom), the elevation within ``MAX_ELEVATION`` (10°) of a side view, and the azimuth maximises the paths'
-  projected length on screen (pure CH4 on the left).
+  projected length on screen (the start on the left).
 - :func:`render_landscape`: the centroids, the three paths (most connected, smoothest, lowest barrier; bridging hops
-  dashed), pure CH4 (white diamond) and the end point (gold star) with GLPlot, saved as a PNG or opened
+  dashed), the start (white diamond) and the end point (gold star) with GLPlot, saved as a PNG or opened
   interactively.
-- :func:`plot_path_energies`: energy along each path relative to pure CH4, with its barrier, and the ADV length of
+- :func:`plot_path_energies`: energy along each path relative to the start, with its barrier, and the ADV length of
   each hop below (bridging hops marked).
 - :func:`write_path_gif`: one frame per path node: the aligned molecule, the energy profile with the current step,
   and the landscape with the path so far, turning one full circle about the energy axis over the path.
@@ -37,7 +37,6 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter
 from tqdm import tqdm
 
-from soft_hashing_benchmarking.applications.methane import descriptor_vectors, methane_descriptor, pure_methane
 from soft_hashing_benchmarking.applications.methane_graph import (
     PATH_NAMES,
     PATH_TITLES,
@@ -70,8 +69,9 @@ EXPORT_TEXT_SIZE = 22  # one size for all the landscape's text: title, axis labe
 EXPORT_FONTS = {name: EXPORT_TEXT_SIZE for name in
                 ("TITLE_FONTSIZE", "AXIS_LABEL_FONTSIZE", "TICK_LABEL_FONTSIZE", "LEGEND_FONTSIZE")}
 ENERGY_TICKS = 4  # at most this many energy ticks
+ENERGY_LABEL = "E - E(start) (eV)"  # energies are relative to the start, the lowest-energy structure on the paths
 EXPORT_LABEL_PAD = 36  # points between an axis label and its tick labels
-GLYPH_SIZE = 0.035  # pure CH4 diamond / end point star, as a fraction of the plot box
+GLYPH_SIZE = 0.035  # start diamond / end point star, as a fraction of the plot box
 
 
 @contextlib.contextmanager
@@ -150,17 +150,17 @@ def _coarse_cells(cells: np.ndarray, fine_bins, factor: int, bins) -> np.ndarray
     return np.ravel_multi_index(tuple(np.minimum(index, np.asarray(bins)[:, None] - 1)), tuple(bins))
 
 
-def energy_landscape(vectors_npy: Path, energies: np.ndarray, pure_energy: float, cache_path: Path,
+def energy_landscape(vectors_npy: Path, energies: np.ndarray, reference_energy: float, cache_path: Path,
                      bins: tuple[int, int, int] = (160, 160, 120), energy_quantiles: tuple[float, float] = (0.0, 0.99),
                      pca_subset_size: int = -1, seed: int = 803) -> dict[str, np.ndarray]:
-    """The dataset's PCA (``mean``, ``axes_2d``, ``explained``) and its (PC1, PC2, energy - ``pure_energy``) points
+    """The dataset's PCA (``mean``, ``axes_2d``, ``explained``) and its (PC1, PC2, energy - ``reference_energy``) points
     binned on a ``bins`` grid (``centroids``, ``counts``, ``limits``; energies outside ``energy_quantiles`` are left
     out so a few very high energies do not flatten the plot; ``n_total``, ``n_shown``). Cached at ``cache_path``."""
     if Path(cache_path).exists():
         with np.load(cache_path) as cached:
             return dict(cached)
     pca = dataset_pca(vectors_npy, pca_subset_size, seed)
-    relative = np.asarray(energies, dtype=np.float64) - pure_energy
+    relative = np.asarray(energies, dtype=np.float64) - reference_energy
     if len(relative) != len(pca.coordinates):
         raise ValueError(f"{len(relative)} energies for {len(pca.coordinates)} PCA points (pca_subset_size must be -1).")
     points = np.column_stack([pca.coordinates, relative])
@@ -172,7 +172,7 @@ def energy_landscape(vectors_npy: Path, energies: np.ndarray, pure_energy: float
     landscape = {"mean": pca.mean, "axes_2d": pca.axes_2d, "explained": pca.explained, "centroids": centroids,
                  "counts": counts, "cells": cells, "limits": limits, "bins": np.asarray(bins), "factor": np.array(1),
                  "n_total": np.array(len(points)), "n_shown": np.array(int(counts.sum())),
-                 "pure_energy": np.array(pure_energy)}
+                 "reference_energy": np.array(reference_energy)}
     np.savez(cache_path, **landscape)
     return landscape
 
@@ -194,16 +194,25 @@ def project(landscape: dict, vectors: np.ndarray) -> np.ndarray:
 
 
 def path_coordinates(table: pd.DataFrame, vectors_npy: Path, landscape: dict) -> np.ndarray:
-    """``(len(table), 3)`` landscape coordinates (PC1, PC2, energy - E(pure CH4)) of every row of a path table
-    (pure CH4 for frame index -1)."""
+    """``(len(table), 3)`` landscape coordinates (PC1, PC2, energy - the landscape's reference energy) of every row of
+    a path table."""
     vectors = np.load(vectors_npy, mmap_mode="r")
-    frames = table["Frame Index"].to_numpy()
-    rows = np.empty((len(frames), vectors.shape[1]))
-    dataset = frames >= 0
-    rows[dataset] = vectors[frames[dataset]]
-    if (~dataset).any():
-        rows[~dataset] = descriptor_vectors(methane_descriptor(vectors.shape[1]), [pure_methane()], progress=False)[0]
-    return np.column_stack([project(landscape, rows), table["Energy"].to_numpy() - float(landscape["pure_energy"])])
+    rows = np.asarray(vectors[table["Frame Index"].to_numpy()], dtype=np.float64)
+    return np.column_stack([project(landscape, rows),
+                            table["Energy"].to_numpy() - float(landscape["reference_energy"])])
+
+
+def rereference(landscape: dict, reference_energy: float) -> dict:
+    """The landscape with energies relative to ``reference_energy`` instead (its energy axis shifted, nothing
+    re-binned). Caches written before the rename stored the reference as ``pure_energy``."""
+    old = float(landscape.get("reference_energy", landscape.get("pure_energy")))
+    shift = old - float(reference_energy)
+    centroids = landscape["centroids"].copy()
+    centroids[:, 2] += shift
+    limits = landscape["limits"].copy()
+    limits[2] += shift
+    moved = {key: value for key, value in landscape.items() if key != "pure_energy"}
+    return {**moved, "centroids": centroids, "limits": limits, "reference_energy": np.array(reference_energy)}
 
 
 # --- camera ---------------------------------------------------------------------------------------------------------
@@ -346,7 +355,7 @@ def render_landscape(landscape: dict, paths: list[dict], view: tuple[float, floa
                      current: dict | None = None, legend: bool = True) -> None:
     """Draw the dataset as a see-through density fog (:func:`density_fog`) and ``paths`` (dicts with ``coords`` ``(k, 3)``, ``bridge`` ``(k,)``,
     ``colour``, ``width``, ``label``; drawn up to ``upto`` if given) as seen from ``view`` (elev, azim), with GLPlot;
-    pure CH4 as a white diamond, the end point as a gold star. The camera stays at ``CAMERA_AZIM`` (axes fixed: the
+    the start as a white diamond, the end point as a gold star. The camera stays at ``CAMERA_AZIM`` (axes fixed: the
     energy axis on the left, "PCA" along the bottom) and the data is turned to give the view (:func:`turned_plane`).
     Saved to ``output_path``, or opened in an interactive window if it is None. ``current`` (``coords``,
     ``colour``) highlights one point."""
@@ -375,7 +384,7 @@ def render_landscape(landscape: dict, paths: list[dict], view: tuple[float, floa
             glplt.plot3d(*_nan_join(solid + dashed).T, "-", color=path["colour"], linewidth=path["width"])
         glplt.scatter3d(*coords.T, c=path["colour"], s=6 * path["width"] + 12, label=label(path["label"]))
     first = place(paths[0]["coords"])
-    for centre, shape, colour, text in ((first[0], "diamond", "white", "pure CH$_4$ (white diamond)"),
+    for centre, shape, colour, text in ((first[0], "diamond", "white", "start: lowest energy (white diamond)"),
                                         (first[-1], "star", "gold", "end point (gold star)")):
         outline, fill = glyph_segments(centre, shape, camera, limits)
         glplt.plot3d(*_nan_join(fill).T, "-", color=colour, linewidth=3.0)
@@ -389,7 +398,7 @@ def render_landscape(landscape: dict, paths: list[dict], view: tuple[float, floa
     glplt.yticks([])
     glplt.xlabel("PCA")
     glplt.ylabel("")
-    glplt.zlabel("E - E(pure CH$_4$) (eV)")
+    glplt.zlabel(ENERGY_LABEL)
     if legend:
         glplt.legend(max_items=12)
     glplt.title(title or " ")
@@ -408,7 +417,8 @@ def _path_layers(table: pd.DataFrame, coordinates: np.ndarray) -> list[dict]:
     for name in PATH_NAMES:
         rows = _rows(table, name)
         if not rows.empty:
-            layers.append({"name": name, "coords": coordinates[rows.index], "bridge": rows["Bridge"].to_numpy(bool),
+            bridge = rows["Bridge"].to_numpy(bool) if "Bridge" in rows else np.zeros(len(rows), dtype=bool)
+            layers.append({"name": name, "coords": coordinates[rows.index], "bridge": bridge,
                            "colour": PATH_COLOURS[name], "width": PATH_WIDTHS[name],
                            "label": f"{PATH_TITLES[name]} ({len(rows) - 1} hops)"})
     return layers
@@ -425,7 +435,7 @@ def _relative(rows: pd.DataFrame) -> np.ndarray:
 
 
 def plot_path_energies(table: pd.DataFrame, output_path: Path) -> Path:
-    """Energy (relative to pure CH4) per step of each path, barrier marked, and the ADV length of each hop below
+    """Energy (relative to the start) per step of each path, barrier marked, and the ADV length of each hop below
     (bridging hops as open markers), which shows how smooth each path is."""
     fig, (top, bottom) = plt.subplots(2, 1, figsize=(7, 5.5), dpi=300, sharex=True,
                                       gridspec_kw={"height_ratios": [3, 1.3]})
@@ -440,13 +450,13 @@ def plot_path_energies(table: pd.DataFrame, output_path: Path) -> Path:
         top.axhline(barrier, color=colour, linestyle=":", linewidth=0.9)
         hops = rows.iloc[1:]
         shared = hops["ADV Distance From Previous"].astype(float).to_numpy()
-        bridge = hops["Bridge"].to_numpy(dtype=bool)
+        bridge = hops["Bridge"].to_numpy(dtype=bool) if "Bridge" in hops else np.zeros(len(hops), dtype=bool)
         steps = hops["Step"].to_numpy()
         bottom.plot(steps, shared, "-", color=colour, linewidth=1.2)
         bottom.plot(steps[~bridge], shared[~bridge], "o", color=colour, markersize=3)
         bottom.plot(steps[bridge], shared[bridge], "o", markerfacecolor="white", markeredgecolor=colour, markersize=5)
     top.axhline(0, color="grey", linewidth=0.6)
-    top.set_ylabel("E - E(pure CH$_4$) (eV)")
+    top.set_ylabel(ENERGY_LABEL)
     top.yaxis.set_major_locator(MaxNLocator(ENERGY_TICKS + 1))
     top.legend(fontsize=8, frameon=False)
     top.grid(alpha=0.3)
@@ -519,7 +529,7 @@ def write_path_gif(aligned: np.ndarray, rows: pd.DataFrame, path_layer: dict, la
     molecule (``aligned[step]``) and the energy profile (matplotlib, ``dpi``), next to the landscape with the path so
     far (GLPlot). The data (points and path) turns one full circle about the energy axis over the whole path,
     starting from ``view``, with the axes fixed, in ``n_frames`` frames at ``fps`` whatever the path's length: frame
-    ``k`` of ``N`` is turned ``360 k / N`` degrees and shows path step :func:`gif_step` (steps spread evenly from pure
+    ``k`` of ``N`` is turned ``360 k / N`` degrees and shows path step :func:`gif_step` (steps spread evenly from the
     CH4 on the first frame to the end point on the last; held over several frames for short paths, some skipped
     for long ones). The path completes just as the turn comes back to the start, so the looping GIF seems to rotate
     forever; ``hold_last`` > 0 pauses on the last frame instead."""
@@ -549,7 +559,7 @@ def write_path_gif(aligned: np.ndarray, rows: pd.DataFrame, path_layer: dict, la
                 grid = fig.add_gridspec(2, 1, height_ratios=(1.25, 1))
                 mol = fig.add_subplot(grid[0], projection="3d")
                 _draw_molecule(mol, aligned[step], limit)
-                label = "pure CH$_4$" if frame_indices[step] < 0 else f"frame {frame_indices[step]}"
+                label = f"frame {frame_indices[step]}"
                 mol.set_title(f"step {step}/{len(aligned) - 1}: {label}", fontsize=9)
                 prof = fig.add_subplot(grid[1])
                 prof.plot(steps, energy, "-", color=colour, linewidth=1.2, alpha=0.4)
@@ -557,7 +567,7 @@ def write_path_gif(aligned: np.ndarray, rows: pd.DataFrame, path_layer: dict, la
                 prof.scatter(steps[step], energy[step], s=60, color=colour, edgecolor="black", zorder=5)
                 prof.axhline(0, color="grey", linewidth=0.6)
                 prof.set_xlabel("Step along path")
-                prof.set_ylabel("E - E(pure CH$_4$) (eV)")
+                prof.set_ylabel(ENERGY_LABEL)
                 prof.yaxis.set_major_locator(MaxNLocator(ENERGY_TICKS + 1))
                 prof.set_title(f"{energy[step]:+.2f} eV", fontsize=9)
                 prof.grid(alpha=0.3)
@@ -599,18 +609,22 @@ def plot_graph_outputs(output_dir: Path, label: str, vectors_npy: Path, energies
     landscape in a GLPlot window."""
     files = graph_files(output_dir, label)
     table = pd.read_csv(files["paths"], dtype={"Shared With Previous": "Int64"})
-    pure_energy = float(table.loc[table["Frame Index"] < 0, "Energy"].iloc[0])
+    reference = float(table.loc[table["Step"] == 0, "Energy"].iloc[0])  # the start (lowest energy)
     cache = Path(output_dir) / f"landscape_{Path(vectors_npy).stem}_{'x'.join(map(str, bins))}.npz"
-    landscape = energy_landscape(vectors_npy, energies, pure_energy, cache, bins, energy_quantiles, seed=seed)
-    if "cells" not in landscape or not np.isclose(float(landscape["pure_energy"]), pure_energy):
+    landscape = energy_landscape(vectors_npy, energies, reference, cache, bins, energy_quantiles, seed=seed)
+    if "cells" not in landscape:  # cache from before the density fog: rebuild
         cache.unlink()
-        landscape = energy_landscape(vectors_npy, energies, pure_energy, cache, bins, energy_quantiles, seed=seed)
+        landscape = energy_landscape(vectors_npy, energies, reference, cache, bins, energy_quantiles, seed=seed)
+    stored = float(landscape.get("reference_energy", landscape.get("pure_energy")))
+    if not np.isclose(stored, reference) or "pure_energy" in landscape:  # another reference: shift, don't re-bin
+        landscape = rereference(landscape, reference)
+        np.savez(cache, **landscape)
     coordinates = path_coordinates(table, vectors_npy, landscape)
     np.save(files["paths_3d"], coordinates)
     layers = _path_layers(table, coordinates)
     box = plane_box(landscape, [layer["coords"] for layer in layers])  # the box the plots draw in (PCA units)
     view = best_view([layer["coords"] for layer in layers], box, min_axis_angle=0.0)  # no PC ticks
-    title = "Hash-graph paths from pure CH$_4$"
+    title = "Hash-graph paths from the lowest-energy structure"
     render_landscape(landscape, layers, view, files["landscape_png"], title)
     if interactive:
         render_landscape(landscape, layers, view, None, title)
@@ -622,6 +636,6 @@ def plot_graph_outputs(output_dir: Path, label: str, vectors_npy: Path, energies
         view_one = best_view([layer["coords"]], plane_box(landscape, [layer["coords"]]), min_axis_angle=0.0)
         written[f"{name}_gif"] = write_path_gif(read_path_positions(files[f"{name}_extxyz"]), rows, layer, coarse,
                                                 view_one, files[f"{name}_gif"], gif_fps,
-                                                f"{PATH_TITLES[name]} path from pure CH$_4$",
+                                                f"{PATH_TITLES[name]} path from the lowest-energy structure",
                                                 n_frames=gif_frames, dpi=gif_dpi)
     return written

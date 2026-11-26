@@ -41,3 +41,25 @@ def test_dataset_creation_time_sums_batches():
 
     df = pd.DataFrame({"Number of Structures": [500, 1000, 1500], "Average Time per Vector": [1e-3, 2e-3, 4e-3]})
     assert dataset_creation_time(df) == pytest.approx(500 * (1e-3 + 2e-3 + 4e-3))
+
+
+def test_hybrid_flushes_only_every_n_vectors(tmp_path, monkeypatch):
+    import numpy as np
+    from deduplicate_lib.plugins.duplicate_detection_algorithms.multi_hashing import MultiHashing
+
+    from soft_hashing_benchmarking.benchmarks.timings import time_dda
+
+    flushed_at = []
+    original = MultiHashing.flush
+
+    def counting_flush(self):
+        flushed_at.append(self.vector_count)
+        original(self)
+
+    monkeypatch.setattr(MultiHashing, "flush", counting_flush)
+    template = next(iter(set_up_duplicate_detection_algorithms(["hash_index_20"]).values()))
+    vectors = np.random.default_rng(0).normal(size=(35, 8))
+    timings, memory = time_dda(template, vectors, step_size=5, index_root=tmp_path, hybrid_flush_every=15)
+    assert flushed_at == [15, 30, 35]  # every 15 vectors, then after the last batch
+    assert sorted(timings) == [5, 10, 15, 20, 25, 30, 35]
+    assert all(memory[n] > 0 for n in memory)  # pending hashes count too between flushes

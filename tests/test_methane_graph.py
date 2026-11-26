@@ -8,10 +8,10 @@ from soft_hashing_benchmarking.applications.methane_graph import (
     align_path,
     best_match,
     check_hashes,
-    connect_pure_methane,
     edge_costs,
     hash_matrix,
     lowest_barrier_path,
+    lowest_energy_start,
     minimax_barrier,
     most_connected_path,
     perturbation_array,
@@ -19,7 +19,6 @@ from soft_hashing_benchmarking.applications.methane_graph import (
     read_frame_positions,
     shared_hash_graph,
     edge_distances,
-    shared_with,
     smoothest_path,
     split_labels,
     write_hash_npy,
@@ -103,40 +102,11 @@ def test_counting_refuses_too_many_pairs(tmp_path):
         shared_hash_graph(random_hashes(), tmp_path / "shards", 4, 30, max_pair_disk_gb=1e-9, progress=False)
 
 
-def test_shared_with_matches_brute_force():
-    hashes = random_hashes()
-    query = hashes[:, 3]
-    counts = shared_with(hashes, query, max_bucket=30)
-    expected = sum((row == value) & ((row == value).sum() <= 30) for row, value in zip(hashes, query))
-    np.testing.assert_array_equal(counts, expected)
-    assert counts[3] == hashes.shape[0] - 1  # itself, in every bucket but the giant one
-
-
 def chain_graph(n=6, weight=20):
     """A path graph 0 - 1 - ... - n-1 with ``weight`` shared hashes per edge."""
     rows = np.arange(n - 1)
     edges = sparse.coo_matrix((np.full(n - 1, weight, np.uint8), (rows, rows + 1)), shape=(n, n))
     return (edges + edges.T).tocsr()
-
-
-def test_connect_pure_methane_cases(tmp_path):
-    vectors = np.arange(12, dtype=float).reshape(6, 2)
-    descriptor_npy = tmp_path / "vectors.npy"
-    np.save(descriptor_npy, vectors)
-    shared = chain_graph()
-    hashes = np.arange(6 * 30, dtype=np.uint64).reshape(30, 6)  # nobody shares anything
-    query = hashes[:, 4].copy()
-    graph, how, neighbours = connect_pure_methane(shared, hashes, query, descriptor_npy, vectors[4], 10)
-    assert how == "shared" and list(neighbours) == [4] and graph[6, 4] == 30 and graph.shape == (7, 7)
-
-    query[:25] = 10**9  # shares 5 hashes with structure 4: below min_shared, so a bridge
-    graph, how, neighbours = connect_pure_methane(shared, hashes, query, descriptor_npy, vectors[4], 10, bridge_k=2)
-    assert how == "bridge_shared" and list(neighbours) == [4] and graph[6, 4] == 5
-
-    query[:] = 10**9  # shares nothing: the nearest by descriptor distance
-    graph, how, neighbours = connect_pure_methane(shared, hashes, query, descriptor_npy, vectors[2] + 0.1, 10,
-                                                  bridge_k=2)
-    assert how == "bridge_distance" and sorted(neighbours) == [2, 3] and graph[6, 2] == 1
 
 
 def test_random_far_node_respects_quantile():
@@ -276,7 +246,7 @@ def test_smoothest_path_takes_many_short_hops(tmp_path):
     # nodes on a line: 0 -> 3 directly (one long hop, many shared hashes) or 0-1-2-3 (short hops, fewer shared)
     vectors = np.array([[0.0], [1.0], [2.0], [3.0]])
     descriptor_npy = tmp_path / "vectors.npy"
-    np.save(descriptor_npy, vectors[:3])  # node 3 is an extra vector (as pure CH4 would be)
+    np.save(descriptor_npy, vectors[:3])  # node 3 is an extra vector (outside the descriptor file)
     edges = {(0, 3): 150, (0, 1): 20, (1, 2): 20, (2, 3): 20}
     rows, cols, data = zip(*[(i, j, w) for (i, j), w in edges.items()])
     shared = sparse.coo_matrix((data, (rows, cols)), shape=(4, 4))
@@ -340,3 +310,13 @@ def test_gif_step_spreads_the_path_over_a_fixed_number_of_frames():
         assert shown[0] == 0 and shown[-1] == n_steps - 1
         assert all(b >= a for a, b in zip(shown, shown[1:]))  # never goes backwards
     assert set(short_path) == {0, 1, 2, 3, 4}
+
+
+def test_lowest_energy_start_stays_connected_to_the_end():
+    # nodes 0-1-2 connected, node 3 isolated with the lowest energy of all
+    edges = sparse.coo_matrix((np.full(2, 20, np.uint8), ([0, 1], [1, 2])), shape=(4, 4))
+    graph = (edges + edges.T).tocsr()
+    energies = np.array([-1.0, -2.0, -1.5, -5.0])
+    assert lowest_energy_start(graph, energies, end=2) == 1  # the lowest that can reach the end
+    assert lowest_energy_start(graph, energies) == 1  # largest component
+    assert lowest_energy_start(graph, energies, end=3) == 3  # the global minimum, when it is connected

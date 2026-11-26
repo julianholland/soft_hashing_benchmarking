@@ -7,7 +7,10 @@ One run per seed. For each DDA and seed, writes
 (see plot_timings.py; the paper's memory plot ignores ``MultiHashing_200_index``, whose tables are on disk).
 
 MultiHashing timings include a ``flush()`` after every batch (see ``benchmarks.timings``), so they are not
-comparable with runs made before that change.
+comparable with runs made before that change. MH-hybrid saves its index only every ``HYBRID_FLUSH_EVERY`` vectors
+(and after the last batch): saving after every 200-vector batch wrote 200 segment files each time and left every
+lookup searching many small segments (~11 ms per vector vs ~4.6 ms now, MH ~1.9 ms). Hybrid runs from before
+2026-11-26 flushed every batch.
 """
 
 from pathlib import Path
@@ -30,6 +33,8 @@ NUMBER_OF_STRUCTURES = 20000
 # MH-hybrid: fsync its index files on every flush? Off = files are written but the OS puts them on disk in the
 # background, so the timings measure the hybrid storage itself, not btrfs's fsync latency (~76 s vs ~1 s per 2000).
 INDEX_FSYNC = False
+# MH-hybrid: vectors between index saves (each save is 1M hashes at N=200); None = after every batch.
+HYBRID_FLUSH_EVERY = 5000
 
 
 def results_csv(output_dir: Path, label: str, seed: int) -> Path:
@@ -43,6 +48,7 @@ def main(
     step_size: int = STEP_SIZE,
     number_of_structures: int = NUMBER_OF_STRUCTURES,
     index_fsync: bool = INDEX_FSYNC,
+    hybrid_flush_every: int | None = HYBRID_FLUSH_EVERY,
 ) -> None:
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -61,6 +67,7 @@ def main(
             tolerance=TOLERANCE,
             index_root=output_dir / "hash_index",  # MH-hybrid's temporary indexes, on the same disk as the results
             index_fsync=index_fsync,
+            hybrid_flush_every=hybrid_flush_every,
         )
         for name, label in labels.items():
             sizes = sorted(timings[name])

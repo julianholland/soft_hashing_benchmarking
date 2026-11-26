@@ -10,6 +10,12 @@ hybrid-storage MultiHashing (``hash_index_<N>``, tables in an on-disk index) it 
 Without timing it, the hybrid would never touch the disk in the timed region (deduplicate_lib only commits an index
 on its own after ~``memory_limit / 400`` pending hashes), and the in-memory merges would go unmeasured too.
 
+``hybrid_flush_every`` (vectors) sets how often the hybrid saves its index instead: each save writes one delta
+segment file per perturbation (200 files for N=200), and every lookup then prefetches each segment, so saving after
+every small batch makes it several times slower than MH. In use, an index is saved after many additions, not after
+every few hundred, so the hybrid flushes once every ``hybrid_flush_every`` vectors (rounded up to whole batches) and
+after the last batch; that flush's cost is still inside the timed region of its batch. ``None`` = every batch.
+
 ``index_fsync`` sets deduplicate_lib's ``hash_index.FSYNC`` for the run (restored afterwards). With it off, index
 files are written but not forced to disk at each flush (the OS writes them out in the background), so the hybrid's
 timings measure its storage and file handling, not the filesystem's fsync latency (large on btrfs).
@@ -62,11 +68,13 @@ def create_random_structure_dataset(
 
 
 def data_structure_bytes(dda: DuplicateDetectionAlgorithm) -> int:
-    """Bytes of the structure the DDA grows per vector: hash tables + unique counts for MultiHashing (call after
-    ``flush()``, so no hashes are pending; for the hybrid-storage variant the tables are on disk, memory-mapped),
-    the filled n x n part of the distance matrix otherwise."""
+    """Bytes of the structure the DDA grows per vector: hash tables (base tables, the hybrid's delta segments and any
+    hashes still pending a flush, 8 bytes each) + unique counts for MultiHashing (for the hybrid-storage variant the
+    tables are on disk, memory-mapped), the filled n x n part of the distance matrix otherwise."""
     if isinstance(dda, MultiHashing):
-        return int(sum(t.nbytes for t in dda.sorted_hashes) + dda.unique_counts[: dda.vector_count].nbytes)
+        tables = sum(t.nbytes for t in dda.sorted_hashes)
+        deltas = 8 * sum(len(d) for segments in dda._delta_hashes for d in segments)
+        return int(tables + deltas + 8 * dda._pending_total + dda.unique_counts[: dda.vector_count].nbytes)
     return int(dda.get_filled_distance_matrix().nbytes)
 
 
@@ -86,6 +94,7 @@ def time_dda(
     vectors: np.ndarray,
     step_size: int = 10,
     index_root: Path | None = None,
+    hybrid_flush_every: int | None = None,
 ) -> tuple[dict[int, float], dict[int, int]]:
     """Stream ``vectors`` into a fresh copy of ``template``, timing each batch of ``step_size``.
 
@@ -93,6 +102,7 @@ def time_dda(
     append, plus the batch's ``flush()`` for MultiHashing) in that batch, and bytes held by the DDA's growing data
     structure. A hybrid-storage template gets a fresh index directory under ``index_root`` (default: a temporary
     directory), deleted afterwards. Its location matters: the timings include writing and fsyncing the index.
+    It is flushed only every ``hybrid_flush_every`` vectors (and after the last batch); ``None`` = every batch.
     """
     dda = template.tuning_copy(np.empty((0, vectors.shape[1])))  # empty, same settings
     dda.max_vector_array_size = len(vectors)  # preallocate for the whole run (set before the first append)
@@ -103,6 +113,8 @@ def time_dda(
         index_dir = Path(tempfile.mkdtemp(prefix="hash_index_", dir=index_root))
         dda.index_dir = index_dir
     flush = isinstance(dda, MultiHashing)
+    flush_every = hybrid_flush_every if (index_dir is not None and hybrid_flush_every) else step_size
+    last_flush = 0
 
     timings: dict[int, float] = {}
     memory: dict[int, int] = {}
@@ -114,8 +126,9 @@ def time_dda(
                 dda.input_vector = vector
                 dda.duplicate_check()
                 dda.add_input_vector_to_dda()
-            if flush:
-                dda.flush()  # merge (or, with an index, write) the batch's hashes: part of the timed cost
+            if flush and (end - last_flush >= flush_every or end + step_size > len(vectors)):
+                dda.flush()  # merge (or, with an index, write) the pending hashes: part of the timed cost
+                last_flush = end
             per_structure = (time.perf_counter() - start_time) / step_size
             timings[dda.vector_count] = per_structure
             memory[dda.vector_count] = data_structure_bytes(dda)
@@ -137,11 +150,13 @@ def run_timings_benchmark(
     tolerance: float = 0.01,
     index_root: Path | None = None,
     index_fsync: bool = True,
+    hybrid_flush_every: int | None = None,
 ) -> tuple[dict[str, dict[int, float]], dict[str, dict[int, int]]]:
     """Time every DDA in ``dda_dict`` (at ``tolerance``) on the same random dataset.
 
     ``index_root``: where hybrid-storage MultiHashing runs keep their (temporary) index directories.
     ``index_fsync``: whether those indexes fsync their files on every flush (see module docstring).
+    ``hybrid_flush_every``: vectors between those indexes' saves (``None`` = every batch).
     Returns ``(timings, memory)`` keyed by DDA name.
     """
     structures = create_random_structure_dataset(
@@ -158,7 +173,8 @@ def run_timings_benchmark(
         print(f"Running timings benchmark for {name}")
         with index_fsync_setting(index_fsync):
             timings_by_dda[name], memory_by_dda[name] = time_dda(template, vectors, step_size=step_size,
-                                                                 index_root=index_root)
+                                                                 index_root=index_root,
+                                                                 hybrid_flush_every=hybrid_flush_every)
     return timings_by_dda, memory_by_dda
 
 

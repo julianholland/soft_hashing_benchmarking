@@ -20,6 +20,7 @@ def test_timings_run_and_plot(tmp_path):
         step_size=5,
         number_of_structures=20,
         index_fsync=False,
+        hybrid_flush_every=10,
     )
     assert hash_index.FSYNC == fsync_before  # the setting is restored after the run
     for label in LABELS:
@@ -33,4 +34,4 @@ def test_timings_run_and_plot(tmp_path):
 
     plot = load_script("benchmarks/timings/plot_timings.py")
     plot.main(output_dir=tmp_path)
-    assert pngs(tmp_path) == ["timings_and_memory_addition.png"]
+    assert pngs(tmp_path) == ["timings_and_memory_addition.png", "timings_and_memory_addition_hybrid.png"]

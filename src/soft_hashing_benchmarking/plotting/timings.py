@@ -9,6 +9,9 @@
 The paper functions draw on the current pyplot figure and cannot share one, so panels 1 and 3 are redrawn here on
 explicit axes.
 
+``plot_timings_and_memory(..., include_hybrid=...)`` draws the figure with or without MH-hybrid:
+``timings_and_memory_addition_hybrid.png`` / ``timings_and_memory_addition.png``.
+
 Reads the paper CSV layout ``<label>_timings_and_memory_addition_<seed>.csv`` (``Number of Structures``,
 ``Average Time per Vector``) and uses the paper's SH/MH/DM palette. MH-hybrid (``MultiHashing_200_index``: MultiHashing
 with its hash tables in an on-disk storage index) is drawn in MH's colour, dashed line and striped bar.
@@ -33,10 +36,10 @@ def display_name(label: str) -> str:
     return f"{shorthand}-hybrid" if label.endswith(HYBRID_SUFFIX) else shorthand
 
 
-def load_timings(results_dir: Path) -> dict[str, list[pd.DataFrame]]:
+def load_timings(results_dir: Path, labels: tuple[str, ...] = LABELS) -> dict[str, list[pd.DataFrame]]:
     """Per DDA label, one DataFrame per seed (labels without CSVs are left out)."""
     runs = {}
-    for label in LABELS:
+    for label in labels:
         files = sorted(Path(results_dir).glob(f"{label}_timings_and_memory_addition_*.csv"))
         if files:
             runs[label] = [pd.read_csv(file) for file in files]
@@ -55,10 +58,16 @@ def _mean_std(dfs: list[pd.DataFrame], column: str) -> tuple[np.ndarray, np.ndar
     return values.mean(axis=0), values.std(axis=0)
 
 
-def plot_timings_and_memory(results_dir: Path) -> Path:
-    """Write ``timings_and_memory_addition.png``: addition timings, dataset-creation bars, memory usage."""
+def output_name(include_hybrid: bool) -> str:
+    return "timings_and_memory_addition" + ("_hybrid" if include_hybrid else "") + ".png"
+
+
+def plot_timings_and_memory(results_dir: Path, include_hybrid: bool = True) -> Path:
+    """Write ``timings_and_memory_addition[_hybrid].png``: addition timings, dataset-creation bars, memory usage.
+    Without ``include_hybrid``, MH-hybrid is left out (SH, MH, DM only)."""
     results_dir = Path(results_dir)
-    runs = load_timings(results_dir)
+    labels = LABELS if include_hybrid else tuple(label for label in LABELS if not label.endswith(HYBRID_SUFFIX))
+    runs = load_timings(results_dir, labels)
     if not runs:
         raise FileNotFoundError(f"No timings CSVs in {results_dir}.")
 
@@ -113,7 +122,7 @@ def plot_timings_and_memory(results_dir: Path) -> Path:
     ax_memory.legend()
 
     fig.tight_layout()
-    output_path = results_dir / "timings_and_memory_addition.png"
+    output_path = results_dir / output_name(include_hybrid)
     fig.savefig(output_path, dpi=300)
     plt.close(fig)
     return output_path
