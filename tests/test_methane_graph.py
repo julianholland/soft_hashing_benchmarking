@@ -29,9 +29,12 @@ from soft_hashing_benchmarking.plotting.methane_graph import (
     best_view,
     bin_centroids,
     coarsen,
+    density_fog,
+    gif_step,
     glyph_segments,
     point_cells,
     screen_axes,
+    plane_centre,
     turned_plane,
 )
 
@@ -298,9 +301,42 @@ def test_edge_distances_match_brute_force(tmp_path):
     assert distances.nnz == graph.nnz
 
 
-def test_turned_plane_rescales_and_turns_only_the_pca_plane():
-    landscape = {"limits": np.array([[0.0, 4.0], [0.0, 2.0], [-1.0, 1.0]])}
-    points = np.array([[4.0, 1.0, 0.3], [2.0, 2.0, -0.5]])  # PC1 edge, PC2 edge (centre is (2, 1))
-    np.testing.assert_allclose(turned_plane(landscape, points, 0.0), [[0.5, 0.0, 0.3], [0.0, 0.5, -0.5]])
-    np.testing.assert_allclose(turned_plane(landscape, points, 90.0), [[0.0, 0.5, 0.3], [-0.5, 0.0, -0.5]],
-                               atol=1e-12)  # energy untouched
+def test_turned_plane_turns_about_the_centre_of_mass():
+    landscape = {"limits": np.array([[0.0, 4.0], [0.0, 2.0], [-1.0, 1.0]]),
+                 "centroids": np.array([[1.0, 1.0, 0.0], [3.0, 1.0, 0.0], [3.0, 1.0, 0.5]]), "counts": np.ones(3)}
+    np.testing.assert_allclose(plane_centre(landscape), [7 / 3, 1.0])
+    centre = np.array([[7 / 3, 1.0, 0.2]])
+    for turn in (0.0, 37.0, 180.0):  # the centre of mass never moves
+        np.testing.assert_allclose(turned_plane(landscape, centre, turn), [[0.0, 0.0, 0.2]], atol=1e-12)
+
+
+def test_turned_plane_keeps_pca_units_and_turns_only_the_plane():
+    landscape = {"limits": np.array([[0.0, 4.0], [0.0, 2.0], [-1.0, 1.0]]),
+                 "centroids": np.array([[2.0, 1.0, 0.0]]), "counts": np.ones(1)}  # centre of mass (2, 1)
+    points = np.array([[4.0, 1.0, 0.3], [2.0, 2.0, -0.5]])
+    np.testing.assert_allclose(turned_plane(landscape, points, 0.0), [[2.0, 0.0, 0.3], [0.0, 1.0, -0.5]])
+    np.testing.assert_allclose(turned_plane(landscape, points, 90.0), [[0.0, 2.0, 0.3], [-1.0, 0.0, -0.5]],
+                               atol=1e-12)  # no rescaling; energy untouched
+
+
+
+def test_density_fog_is_densest_where_the_data_is_and_reproducible():
+    rng = np.random.default_rng(6)
+    centroids = np.vstack([rng.normal(0, 0.05, size=(500, 3)), rng.uniform(-1, 1, size=(50, 3))])
+    landscape = {"centroids": centroids, "counts": np.ones(len(centroids)),
+                 "limits": np.array([[-1.0, 1.0], [-1.0, 1.0], [-1.0, 1.0]])}
+    points, density = density_fog(landscape, bins=(20, 20, 20), smoothing=1.0, threshold=0.05)
+    assert density.max() == pytest.approx(1.0) and (density > 0.05).all()
+    assert np.linalg.norm(points[np.argmax(density)]) < 0.2  # the peak sits in the dense blob
+    assert np.all(np.abs(points) <= 1.0)
+    again, _ = density_fog(landscape, bins=(20, 20, 20), smoothing=1.0, threshold=0.05)
+    np.testing.assert_array_equal(points, again)  # fixed jitter: no flicker between GIF frames
+
+
+def test_gif_step_spreads_the_path_over_a_fixed_number_of_frames():
+    long_path = [gif_step(k, 180, 500) for k in range(180)]  # more steps than frames: some skipped
+    short_path = [gif_step(k, 180, 5) for k in range(180)]  # fewer: each held for several frames
+    for shown, n_steps in ((long_path, 500), (short_path, 5)):
+        assert shown[0] == 0 and shown[-1] == n_steps - 1
+        assert all(b >= a for a, b in zip(shown, shown[1:]))  # never goes backwards
+    assert set(short_path) == {0, 1, 2, 3, 4}

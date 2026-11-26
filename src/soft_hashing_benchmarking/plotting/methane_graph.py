@@ -2,7 +2,8 @@
 
 The landscape has x = PC1, y = PC2 (a 2D PCA of the dataset's descriptors, ``plotting.methane.dataset_pca``; drawn
 as one "PCA" plane without ticks) and z = energy relative to pure CH4. The dataset is binned on a fine 3D grid over those three axes and each occupied bin
-is drawn as one translucent point at the centroid of its structures (one colour), with GLPlot
+is drawn as a see-through density fog (:func:`density_fog`: a smoothed density grid whose cells get more opaque the
+denser they are), with GLPlot
 (``glplot``, GPU accelerated; headless exports use its matplotlib-based renderer).
 
 - :func:`energy_landscape`: the PCA and the binned centroids, cached as ``.npz`` (one pass over 7.7M descriptors).
@@ -30,7 +31,10 @@ import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import ListedColormap
+from matplotlib.ticker import MaxNLocator
 from PIL import Image
+from scipy.ndimage import gaussian_filter
 from tqdm import tqdm
 
 from soft_hashing_benchmarking.applications.methane import descriptor_vectors, methane_descriptor, pure_methane
@@ -55,10 +59,17 @@ MIN_ELEVATION = 2.0  # and always looks slightly down, so the PC1-PC2 plane stay
 CAMERA_AZIM = 45.0  # the landscape camera never turns (energy axis on the left, "PCA" along the bottom); the data
 #                      is turned about the energy axis instead to show it from any azimuth
 MIN_AXIS_ANGLE = 20.0  # degrees: and at least this far from looking straight down PC1 or PC2 (keeps both readable)
-LANDSCAPE_COLOUR = "#7f8c9a"  # dataset centroids: one muted grey-blue, clear of the path colours
-LANDSCAPE_ALPHA = 0.25  # translucent, so the paths show through the dataset
+LANDSCAPE_COLOUR = (0.30, 0.40, 0.55)  # the dataset's density fog: one muted blue, clear of the path colours
+FOG_BINS = (56, 56, 42)  # PC1 x PC2 x energy grid of the density fog
+FOG_SMOOTHING = 1.5  # Gaussian smoothing of the fog grid, in cells
+FOG_THRESHOLD = 0.03  # cells below this fraction of the (log) peak density are left out
+FOG_ALPHA = 0.35  # opacity of the densest cells; thinner ones fade to clear (see-through)
+FOG_POINT_SIZE = 28.0  # size of each fog sample (the GIF panel uses 2/3 of it)
 LANDSCAPE_POINT_SIZE = 9.0  # centroid marker size in the landscape PNG (the GIF panel uses 2/3 of it)
-EXPORT_FONTS = {"TITLE_FONTSIZE": 34, "AXIS_LABEL_FONTSIZE": 28, "TICK_LABEL_FONTSIZE": 21, "LEGEND_FONTSIZE": 20}
+EXPORT_TEXT_SIZE = 22  # one size for all the landscape's text: title, axis labels, ticks, legend
+EXPORT_FONTS = {name: EXPORT_TEXT_SIZE for name in
+                ("TITLE_FONTSIZE", "AXIS_LABEL_FONTSIZE", "TICK_LABEL_FONTSIZE", "LEGEND_FONTSIZE")}
+ENERGY_TICKS = 4  # at most this many energy ticks
 EXPORT_LABEL_PAD = 36  # points between an axis label and its tick labels
 GLYPH_SIZE = 0.035  # pure CH4 diamond / end point star, as a fraction of the plot box
 
@@ -67,9 +78,10 @@ GLYPH_SIZE = 0.035  # pure CH4 diamond / end point star, as a fraction of the pl
 def _export_style():
     """GLPlot's headless export (``glplot.utils.preview``) draws 3D axes with matplotlib, with fixed fonts, no label
     padding, at most 5 legend entries and no way to drop a 3D axis's ticks. While saving: our fonts and a label pad,
-    up to 10 legend entries, and the PC1 / PC2 ticks and the grid cleared once the axes are finished (one "PCA" label
-    stands for the plane; the energy ticks stay)."""
-    settings = {**EXPORT_FONTS, "MAX_LEGEND_ITEMS": 10}
+    up to 10 legend entries, and once the axes are finished: the PC1 / PC2 ticks and the grid cleared (one "PCA"
+    label stands for the plane; the energy ticks stay) and the energy label turned to read bottom to top."""
+    # the title is shrunk until it fits (down to TITLE_MIN_FONTSIZE): a floor at our size keeps every text one size
+    settings = {**EXPORT_FONTS, "MAX_LEGEND_ITEMS": 10, "TITLE_MIN_FONTSIZE": EXPORT_TEXT_SIZE}
     saved = {name: getattr(glplot_preview, name) for name in settings}
     finish_axes = glplot_preview._finish_axes
 
@@ -79,6 +91,15 @@ def _export_style():
             ax.set_xticks([])
             ax.set_yticks([])
             ax.grid(False)
+            ax.zaxis.set_rotate_label(False)  # the energy label reads bottom to top, like a 2D y label
+            ax.zaxis.label.set_rotation(90)
+            ax.zaxis.set_major_locator(MaxNLocator(ENERGY_TICKS))
+            for text in (ax.xaxis.label, ax.yaxis.label, ax.zaxis.label, ax.title):
+                text.set_fontsize(EXPORT_TEXT_SIZE)
+            ax.tick_params(labelsize=EXPORT_TEXT_SIZE)
+            if ax.get_legend() is not None:
+                for text in ax.get_legend().get_texts():
+                    text.set_fontsize(EXPORT_TEXT_SIZE)
 
     for name, value in settings.items():
         setattr(glplot_preview, name, value)
@@ -268,21 +289,62 @@ def glyph_segments(centre: np.ndarray, shape: str, view: tuple[float, float], li
     return to_3d(np.vstack([polygon, polygon[:1]])), fill
 
 
+def plane_centre(landscape: dict) -> np.ndarray:
+    """The dataset's centre of mass in the PCA plane (centroids weighted by their counts; the middle of the plane's
+    limits if there are no centroids)."""
+    if "centroids" in landscape and len(landscape["centroids"]):
+        return np.average(landscape["centroids"][:, :2], axis=0, weights=landscape["counts"])
+    return landscape["limits"][:2].mean(axis=1)
+
+
 def turned_plane(landscape: dict, points: np.ndarray, turn: float) -> np.ndarray:
-    """``points`` (PC1, PC2, energy) with the PCA plane rescaled to a unit square about the dataset's centre (PC1 and
-    PC2 to the same range; they carry no ticks) and turned by ``turn`` degrees about the energy axis."""
-    limits = landscape["limits"][:2]
-    span = limits[:, 1] - limits[:, 0]
-    plane = (points[:, :2] - limits.mean(axis=1)) / np.where(span > 0, span, 1)
+    """``points`` (PC1, PC2, energy) centred on the dataset's centre of mass in the PCA plane (:func:`plane_centre`)
+    and turned by ``turn`` degrees about the energy axis through it, so the cloud spins in place. PC1 and PC2 keep
+    their own units (no rescaling)."""
+    plane = points[:, :2] - plane_centre(landscape)
     angle = np.radians(turn)
     rotation = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
     return np.column_stack([plane @ rotation.T, points[:, 2]])
 
 
+def plane_box(landscape: dict, paths: list[np.ndarray]) -> np.ndarray:
+    """``(3, 2)`` plot limits that hold the whole dataset (its density fog) and ``paths`` at every turn: PC1 and PC2
+    span the same width, the largest distance of any of them from the centre of mass in the PCA plane, either
+    side of it (in PCA units, no rescaling); energy spans the landscape's and the paths' range."""
+    centre = plane_centre(landscape)
+    fog_points, _ = density_fog(landscape)
+    every = np.vstack([landscape["centroids"], fog_points, *paths])
+    radius = float(np.hypot(*(every[:, :2] - centre).T).max()) * 1.02
+    return np.array([[centre[0] - radius, centre[0] + radius], [centre[1] - radius, centre[1] + radius],
+                     [min(landscape["limits"][2, 0], every[:, 2].min()), max(landscape["limits"][2, 1],
+                                                                             every[:, 2].max())]])
+
+
+def density_fog(landscape: dict, bins: tuple[int, int, int] = FOG_BINS, smoothing: float = FOG_SMOOTHING,
+                threshold: float = FOG_THRESHOLD, seed: int = 803) -> tuple[np.ndarray, np.ndarray]:
+    """``(points, density)``: the dataset's density (its centroids weighted by counts) on a ``bins`` grid over the
+    landscape's limits, Gaussian-smoothed and on a log scale in [0, 1], one sample per cell above ``threshold``,
+    placed at a fixed random offset (``seed``) inside its cell so the regular grid does not show as stripes."""
+    limits = landscape["limits"]
+    edges = [np.linspace(lo, hi, n + 1) for (lo, hi), n in zip(limits, bins)]
+    histogram, _ = np.histogramdd(landscape["centroids"], bins=edges, weights=landscape["counts"])
+    smoothed = gaussian_filter(histogram, smoothing) if smoothing > 0 else histogram
+    density = np.log1p(smoothed) / max(np.log1p(smoothed.max()), 1e-12)
+    cells = np.argwhere(density > threshold)
+    width = (limits[:, 1] - limits[:, 0]) / np.asarray(bins)
+    jitter = np.random.default_rng(seed).random((len(cells), 3))
+    points = limits[:, 0] + (cells + jitter) * width
+    return points, density[tuple(cells.T)]
+
+
+FOG_CMAP = ListedColormap(np.column_stack([np.tile(LANDSCAPE_COLOUR, (256, 1)), np.linspace(0, 1, 256) ** 1.5]),
+                          name="density_fog")  # one colour, opacity rising with density
+
+
 def render_landscape(landscape: dict, paths: list[dict], view: tuple[float, float], output_path: Path | None,
-                     title: str = "", figsize=(13, 9.75), point_size: float = LANDSCAPE_POINT_SIZE,
+                     title: str = "", figsize=(13, 9.75), point_size: float = FOG_POINT_SIZE,
                      current: dict | None = None, legend: bool = True) -> None:
-    """Draw the landscape centroids and ``paths`` (dicts with ``coords`` ``(k, 3)``, ``bridge`` ``(k,)``,
+    """Draw the dataset as a see-through density fog (:func:`density_fog`) and ``paths`` (dicts with ``coords`` ``(k, 3)``, ``bridge`` ``(k,)``,
     ``colour``, ``width``, ``label``; drawn up to ``upto`` if given) as seen from ``view`` (elev, azim), with GLPlot;
     pure CH4 as a white diamond, the end point as a gold star. The camera stays at ``CAMERA_AZIM`` (axes fixed: the
     energy axis on the left, "PCA" along the bottom) and the data is turned to give the view (:func:`turned_plane`).
@@ -300,16 +362,10 @@ def render_landscape(landscape: dict, paths: list[dict], view: tuple[float, floa
     def label(text):  # GLPlot draws a legend whenever anything is labelled
         return text if legend else None
 
-    centroids, counts = place(landscape["centroids"]), landscape["counts"]
-    glplt.scatter3d(*centroids.T, c=LANDSCAPE_COLOUR, s=point_size, alpha=LANDSCAPE_ALPHA, elev=camera[0],
-                    azim=camera[1], label=label(f"dataset: {int(landscape['n_shown']):,} structures in "
-                                                f"{len(counts):,} bins"))
-    # fixed limits for every turn: a square holding the dataset's square plane (radius sqrt(1/2)) and the whole paths
-    every = np.vstack([turned_plane(landscape, p["coords"], 0.0) for p in paths])
-    radius = max(np.sqrt(0.5), float(np.hypot(every[:, 0], every[:, 1]).max())) * 1.02
-    limits = np.array([[-radius, radius], [-radius, radius],
-                       [min(landscape["limits"][2, 0], every[:, 2].min()),
-                        max(landscape["limits"][2, 1], every[:, 2].max())]])
+    fog_points, fog_density = density_fog(landscape)
+    glplt.volume3d(*place(fog_points).T, fog_density, cmap=FOG_CMAP, alpha=FOG_ALPHA, s=point_size, elev=camera[0],
+                   azim=camera[1], label=label(f"dataset density ({int(landscape['n_shown']):,} structures)"))
+    limits = plane_box(landscape, [p["coords"] for p in paths]) - np.r_[plane_centre(landscape), 0.0][:, None]
     for path in paths:
         coords = place(path["coords"][: path.get("upto", len(path["coords"]) - 1) + 1])
         bridge = path["bridge"]
@@ -391,6 +447,7 @@ def plot_path_energies(table: pd.DataFrame, output_path: Path) -> Path:
         bottom.plot(steps[bridge], shared[bridge], "o", markerfacecolor="white", markeredgecolor=colour, markersize=5)
     top.axhline(0, color="grey", linewidth=0.6)
     top.set_ylabel("E - E(pure CH$_4$) (eV)")
+    top.yaxis.set_major_locator(MaxNLocator(ENERGY_TICKS + 1))
     top.legend(fontsize=8, frameon=False)
     top.grid(alpha=0.3)
     bottom.set_ylabel("ADV hop\nlength")
@@ -447,23 +504,34 @@ def _side_by_side(left: Image.Image, right: Image.Image, box: tuple[int, int, in
     return frame
 
 
+def gif_step(frame: int, n_frames: int, n_steps: int) -> int:
+    """The path step shown on GIF frame ``frame`` of ``n_frames``: steps spread evenly, the first frame on step 0 and
+    the last on step ``n_steps - 1``."""
+    if n_frames <= 1:
+        return n_steps - 1
+    return int(round(frame * (n_steps - 1) / (n_frames - 1)))
+
+
 def write_path_gif(aligned: np.ndarray, rows: pd.DataFrame, path_layer: dict, landscape: dict,
                    view: tuple[float, float], output_path: Path, fps: float = 15, title: str = "",
-                   frames_per_step: int = 6, dpi: int = 150, hold_last: float = 1.5, progress: bool = True) -> Path:
+                   n_frames: int = 180, dpi: int = 150, hold_last: float = 0.0, progress: bool = True) -> Path:
     """GIF of one path (``rows`` of a path table, ``path_layer`` from :func:`_path_layers`): per step the aligned
     molecule (``aligned[step]``) and the energy profile (matplotlib, ``dpi``), next to the landscape with the path so
     far (GLPlot). The data (points and path) turns one full circle about the energy axis over the whole path,
-    starting from ``view``, with the axes fixed, in ``frames_per_step`` frames per step at ``fps``; the last frame is
-    held ``hold_last`` seconds."""
+    starting from ``view``, with the axes fixed, in ``n_frames`` frames at ``fps`` whatever the path's length: frame
+    ``k`` of ``N`` is turned ``360 k / N`` degrees and shows path step :func:`gif_step` (steps spread evenly from pure
+    CH4 on the first frame to the end point on the last; held over several frames for short paths, some skipped
+    for long ones). The path completes just as the turn comes back to the start, so the looping GIF seems to rotate
+    forever; ``hold_last`` > 0 pauses on the last frame instead."""
     name = rows["Path"].iloc[0]
     colour = PATH_COLOURS.get(name, "black")
     energy = _relative(rows)
     steps = rows["Step"].to_numpy()
     frame_indices = rows["Frame Index"].to_numpy()
     limit = max(1.0, float(np.abs(aligned).max()) + 0.3)
-    total = len(aligned) * frames_per_step
+    total = max(int(n_frames), 1)
     frames = []
-    render_kwargs = dict(figsize=(10, 7.5), point_size=LANDSCAPE_POINT_SIZE * 2 / 3, legend=False)
+    render_kwargs = dict(figsize=(10, 7.5), point_size=FOG_POINT_SIZE * 2 / 3, legend=False)
     bar = tqdm(total=1 + total, desc=f"GIF {Path(output_path).name}", unit="frame", disable=not progress)
     with tempfile.TemporaryDirectory() as scratch:
         # one crop for every frame: the camera and axes never move (only the data turns), so one render of the
@@ -473,39 +541,46 @@ def write_path_gif(aligned: np.ndarray, rows: pd.DataFrame, path_layer: dict, la
         image = Image.open(probe)
         box = _ink_box(image, pad=max(image.width, image.height) // 30)
         bar.update()
-        for step in range(len(aligned)):
-            fig = plt.figure(figsize=(4.8, 7.2), dpi=dpi)
-            grid = fig.add_gridspec(2, 1, height_ratios=(1.25, 1))
-            mol = fig.add_subplot(grid[0], projection="3d")
-            _draw_molecule(mol, aligned[step], limit)
-            label = "pure CH$_4$" if frame_indices[step] < 0 else f"frame {frame_indices[step]}"
-            mol.set_title(f"step {step}/{len(aligned) - 1}: {label}", fontsize=9)
-            prof = fig.add_subplot(grid[1])
-            prof.plot(steps, energy, "-", color=colour, linewidth=1.2, alpha=0.4)
-            prof.plot(steps[: step + 1], energy[: step + 1], "-o", color=colour, markersize=3, linewidth=1.6)
-            prof.scatter(steps[step], energy[step], s=60, color=colour, edgecolor="black", zorder=5)
-            prof.axhline(0, color="grey", linewidth=0.6)
-            prof.set_xlabel("Step along path")
-            prof.set_ylabel("E - E(pure CH$_4$) (eV)")
-            prof.set_title(f"{energy[step]:+.2f} eV", fontsize=9)
-            prof.grid(alpha=0.3)
-            fig.suptitle(title or PATH_TITLES.get(name, name), fontsize=10)
-            fig.tight_layout()
-            left = _figure_image(fig)
-            plt.close(fig)
-            for sub in range(frames_per_step):
-                turn = 360.0 * (step * frames_per_step + sub) / total
-                azim = (view[1] + turn + 180.0) % 360.0 - 180.0
-                render_path = Path(scratch) / f"landscape_{step:04d}_{sub:02d}.png"
-                render_landscape(landscape, [{**path_layer, "upto": step}], (view[0], azim), render_path,
-                                 current={"coords": path_layer["coords"][step], "colour": colour}, **render_kwargs)
-                frames.append(_side_by_side(left, Image.open(render_path), box))
-                bar.update()
+        panels = {}  # molecule + energy panel per path step, drawn once
+
+        def step_panel(step):
+            if step not in panels:
+                fig = plt.figure(figsize=(4.8, 7.2), dpi=dpi)
+                grid = fig.add_gridspec(2, 1, height_ratios=(1.25, 1))
+                mol = fig.add_subplot(grid[0], projection="3d")
+                _draw_molecule(mol, aligned[step], limit)
+                label = "pure CH$_4$" if frame_indices[step] < 0 else f"frame {frame_indices[step]}"
+                mol.set_title(f"step {step}/{len(aligned) - 1}: {label}", fontsize=9)
+                prof = fig.add_subplot(grid[1])
+                prof.plot(steps, energy, "-", color=colour, linewidth=1.2, alpha=0.4)
+                prof.plot(steps[: step + 1], energy[: step + 1], "-o", color=colour, markersize=3, linewidth=1.6)
+                prof.scatter(steps[step], energy[step], s=60, color=colour, edgecolor="black", zorder=5)
+                prof.axhline(0, color="grey", linewidth=0.6)
+                prof.set_xlabel("Step along path")
+                prof.set_ylabel("E - E(pure CH$_4$) (eV)")
+                prof.yaxis.set_major_locator(MaxNLocator(ENERGY_TICKS + 1))
+                prof.set_title(f"{energy[step]:+.2f} eV", fontsize=9)
+                prof.grid(alpha=0.3)
+                fig.suptitle(title or PATH_TITLES.get(name, name), fontsize=10)
+                fig.tight_layout()
+                panels[step] = _figure_image(fig)
+                plt.close(fig)
+            return panels[step]
+
+        for k in range(total):
+            step = gif_step(k, total, len(aligned))
+            azim = (view[1] + 360.0 * k / total + 180.0) % 360.0 - 180.0
+            render_path = Path(scratch) / f"landscape_{k:04d}.png"
+            render_landscape(landscape, [{**path_layer, "upto": step}], (view[0], azim), render_path,
+                             current={"coords": path_layer["coords"][step], "colour": colour}, **render_kwargs)
+            frame = _side_by_side(step_panel(step), Image.open(render_path), box)
+            # adaptive palette per frame, no dithering: the default conversion merges the gold star into the orange
+            frames.append(frame.quantize(colors=255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE))
+            bar.update()
     bar.close()
-    # adaptive palette per frame, no dithering: the default conversion merges the gold star into the path orange
-    frames = [frame.quantize(colors=255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE) for frame in frames]
     durations = [int(1000 / fps)] * len(frames)
-    durations[-1] = int(1000 * hold_last)
+    if hold_last > 0:
+        durations[-1] = int(1000 * hold_last)
     frames[0].save(output_path, save_all=True, append_images=frames[1:], duration=durations, loop=0,
                    optimize=False)
     return Path(output_path)
@@ -516,7 +591,7 @@ def write_path_gif(aligned: np.ndarray, rows: pd.DataFrame, path_layer: dict, la
 def plot_graph_outputs(output_dir: Path, label: str, vectors_npy: Path, energies: np.ndarray,
                        bins: tuple[int, int, int] = (160, 160, 120), gif_coarsen: int = 1,
                        energy_quantiles: tuple[float, float] = (0.0, 0.99), seed: int = 803, gif_fps: float = 4,
-                       interactive: bool = False, gif_frames_per_step: int = 6,
+                       interactive: bool = False, gif_frames: int = 180,
                        gif_dpi: int = 150) -> dict[str, Path]:
     """All plots of a run (``graph_files(output_dir, label)``) from its paths CSV and aligned path extxyz files.
     ``energies`` are the dataset's, in descriptor order. The landscape is cached as ``landscape_<descriptor stem>_
@@ -533,7 +608,8 @@ def plot_graph_outputs(output_dir: Path, label: str, vectors_npy: Path, energies
     coordinates = path_coordinates(table, vectors_npy, landscape)
     np.save(files["paths_3d"], coordinates)
     layers = _path_layers(table, coordinates)
-    view = best_view([layer["coords"] for layer in layers], landscape["limits"], min_axis_angle=0.0)  # no PC ticks
+    box = plane_box(landscape, [layer["coords"] for layer in layers])  # the box the plots draw in (PCA units)
+    view = best_view([layer["coords"] for layer in layers], box, min_axis_angle=0.0)  # no PC ticks
     title = "Hash-graph paths from pure CH$_4$"
     render_landscape(landscape, layers, view, files["landscape_png"], title)
     if interactive:
@@ -543,9 +619,9 @@ def plot_graph_outputs(output_dir: Path, label: str, vectors_npy: Path, energies
     for layer in layers:
         name = layer["name"]
         rows = _rows(table, name).reset_index(drop=True)
-        view_one = best_view([layer["coords"]], landscape["limits"], min_axis_angle=0.0)
+        view_one = best_view([layer["coords"]], plane_box(landscape, [layer["coords"]]), min_axis_angle=0.0)
         written[f"{name}_gif"] = write_path_gif(read_path_positions(files[f"{name}_extxyz"]), rows, layer, coarse,
                                                 view_one, files[f"{name}_gif"], gif_fps,
                                                 f"{PATH_TITLES[name]} path from pure CH$_4$",
-                                                frames_per_step=gif_frames_per_step, dpi=gif_dpi)
+                                                n_frames=gif_frames, dpi=gif_dpi)
     return written

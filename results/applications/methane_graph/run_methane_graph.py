@@ -10,7 +10,7 @@
 2. Pure (ideal tetrahedral) CH4, energy ``PURE_CH4_ENERGY`` (required), joins the structures sharing at least
    ``MIN_SHARED`` hashes with it, else (bridging) the ``BRIDGE_K`` sharing the most, else the ``BRIDGE_K`` nearest.
 3. End point: a random structure (``SEED``) at or beyond the ``FAR_QUANTILE`` of hop distance from pure CH4, or
-   ``END_FRAME``. Three paths over the hash-graph edges: most connected (edge cost log((N + 1) / shared)), smoothest
+   ``END_DATASET_FRAME``. Three paths over the hash-graph edges: most connected (edge cost log((N + 1) / shared)), smoothest
    (edge cost the squared ADV distance, so many short hops) and lowest barrier (the lowest possible highest energy,
    then the most connected path below it). Frames rotated / H relabelled to match the previous one.
 
@@ -54,26 +54,27 @@ METHANE_DIR = DATA_DIR / "methane"
 METHANE_OUTPUT_DIR = RESULTS_DIR / "applications" / "methane" / "output" / "ADV"  # cached descriptors are reused
 
 LOWEST_DATASET_ENERGY = -40.3788733410252  # eV, frame 230639 (applications.methane.lowest_energy_frame); not tetrahedral
-PURE_CH4_ENERGY: float | None = LOWEST_DATASET_ENERGY - 0.1  # eV, placeholder for ideal CH4 until its DFT energy is in
+PURE_CH4_ENERGY: float | None = -42.08  # eV, placeholder for ideal CH4 until its DFT energy is in
 HASHES_NPY: Path | None = None  # None = output/hashes_N<N>_tol<tol>_s<seed>.npy, written if missing
 HASH_TOLERANCE = 1.0  # starting cell size; crowded buckets are split finer (MAX_BUCKET). 1M test: median 38
 #                      neighbours at MIN_SHARED 10, none isolated, ~26 GB of pair keys (~200 GB at 7.7M)
 PERTURBATIONS = 200  # MultiHashing N: hashes per structure
 SEED = 803  # MultiHashing perturbations, the subset and the random end point
-SUBSET_SIZE = 100_000  # random subset of this many structures (a trial run); -1 = the whole dataset
+SUBSET_SIZE = -1  # random subset of this many structures (a trial run); -1 = the whole dataset
 GD_DIMENSIONS = 64
 MIN_SHARED = 10  # shared hashes for an edge
 MAX_BUCKET = 200  # buckets with more structures are re-hashed at half the tolerance until none are bigger
 MAX_SHARD_PAIRS = 250_000_000  # pair keys per shard (~2 GB; counting needs ~3x that in RAM)
-MAX_PAIR_DISK_GB = 200.0  # stop before counting if the pair keys would need more disk than this
+MAX_PAIR_DISK_GB = 350.0  # stop before counting if the pair keys would need more disk than this
 BRIDGE_K = 5  # neighbours of pure CH4 if it shares fewer than MIN_SHARED hashes with every structure
 FAR_QUANTILE = 0.75  # the end point is at or beyond this quantile of hop distance from pure CH4
-END_FRAME: int | None = None  # or a fixed end point (frame index)
+END_DATASET_FRAME: int | None = 6616983  # fixed end point (dataset frame index; None = random far node). 6616983 is
+#                                          the 100K trial's end point (its subset row 85655), kept for the full run
 LANDSCAPE_BINS = (160, 160, 120)  # PC1 x PC2 x energy bins; one density-coloured centroid per occupied bin
 ENERGY_QUANTILES = (0.0, 0.99)  # energies outside these dataset quantiles are left out of the landscape
-GIF_COARSEN = 1  # the GIFs' landscape uses bins this many times coarser per axis (1 = the full landscape)
+GIF_COARSEN = 2  # the GIFs' landscape uses bins this many times coarser per axis (1 = the full landscape)
 GIF_FPS = 15  # frames a second
-GIF_FRAMES_PER_STEP = 6  # frames per path step; the landscape turns 360° over the whole path
+GIF_FRAMES = 180  # frames per GIF whatever the path length (steps spread over them); the data turns 360° over them
 GIF_DPI = 150  # molecule and energy panels (the landscape is scaled to match)
 
 
@@ -104,6 +105,16 @@ def subset_files(extxyz: Path, descriptor_npy: Path, size: int, seed: int, outpu
     return out_extxyz, out_npy
 
 
+def subset_row(dataset_frame: int, subset_extxyz: Path) -> int:
+    """The row of a subset (``subset_files``) holding dataset frame ``dataset_frame``."""
+    indices = np.loadtxt(subset_extxyz.with_name(f"{subset_extxyz.stem}_frames.csv"), dtype=np.int64, skiprows=1)
+    row = int(np.searchsorted(indices, dataset_frame))
+    if row >= len(indices) or indices[row] != dataset_frame:
+        raise ValueError(f"Dataset frame {dataset_frame} is not in the subset {subset_extxyz.name}; set "
+                         "END_DATASET_FRAME = None for a random end point.")
+    return row
+
+
 def main(
     pure_energy: float | None = PURE_CH4_ENERGY,
     output_dir: Path = OUTPUT_DIR,
@@ -119,12 +130,12 @@ def main(
     max_pair_disk_gb: float = MAX_PAIR_DISK_GB,
     bridge_k: int = BRIDGE_K,
     far_quantile: float = FAR_QUANTILE,
-    end_frame: int | None = END_FRAME,
+    end_frame: int | None = END_DATASET_FRAME,
     landscape_bins: tuple[int, int, int] = LANDSCAPE_BINS,
     energy_quantiles: tuple[float, float] = ENERGY_QUANTILES,
     gif_coarsen: int = GIF_COARSEN,
     gif_fps: float = GIF_FPS,
-    gif_frames_per_step: int = GIF_FRAMES_PER_STEP,
+    gif_frames: int = GIF_FRAMES,
     gif_dpi: int = GIF_DPI,
     hashes_only: bool = False,
     subset_size: int = SUBSET_SIZE,
@@ -139,6 +150,8 @@ def main(
     descriptor_npy = descriptor_npy_for(extxyz, gd_dimensions, output_dir)
     if subset_size > 0:
         extxyz, descriptor_npy = subset_files(extxyz, descriptor_npy, subset_size, seed, output_dir, logger)
+        if end_frame is not None:
+            end_frame = subset_row(end_frame, extxyz)
 
     hashes_npy = Path(hashes_npy) if hashes_npy else output_dir / hash_file_name(perturbations, hash_tolerance, seed,
                                                                                  max_bucket)
@@ -160,7 +173,7 @@ def main(
     energies = scan_frames(extxyz, output_dir / f"{extxyz.stem}_frames.npz")["energies"]  # (of the subset, if any)
     files.update(plot_graph_outputs(output_dir, label, descriptor_npy, energies, landscape_bins, gif_coarsen,
                                     energy_quantiles, seed, gif_fps,
-                                    gif_frames_per_step=gif_frames_per_step, gif_dpi=gif_dpi))
+                                    gif_frames=gif_frames, gif_dpi=gif_dpi))
     files["hashes"] = hashes_npy
     logger.info("Wrote %s", ", ".join(p.name for p in files.values() if p.exists()))
     return files
@@ -174,7 +187,7 @@ if __name__ == "__main__":
     parser.add_argument("--tolerance", type=float, default=HASH_TOLERANCE)
     parser.add_argument("--min-shared", type=int, default=MIN_SHARED)
     parser.add_argument("--max-bucket", type=int, default=MAX_BUCKET)
-    parser.add_argument("--end-frame", type=int, default=END_FRAME)
+    parser.add_argument("--end-frame", type=int, default=END_DATASET_FRAME, help="end point (dataset frame index)")
     parser.add_argument("--hashes-only", action="store_true", help="only write the hash file")
     parser.add_argument("--subset", type=int, default=SUBSET_SIZE, help="random subset size for a trial run")
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)

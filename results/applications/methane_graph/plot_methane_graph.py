@@ -11,7 +11,7 @@ from run_methane_graph import (
     GIF_COARSEN,
     GIF_DPI,
     GIF_FPS,
-    GIF_FRAMES_PER_STEP,
+    GIF_FRAMES,
     LANDSCAPE_BINS,
     METHANE_DIR,
     OUTPUT_DIR,
@@ -28,7 +28,7 @@ from soft_hashing_benchmarking.plotting.methane_graph import plot_graph_outputs
 def main(output_dir: Path = OUTPUT_DIR, dummy: bool = False, landscape_bins: tuple[int, int, int] = LANDSCAPE_BINS,
          energy_quantiles: tuple[float, float] = ENERGY_QUANTILES, gif_coarsen: int = GIF_COARSEN,
          gif_fps: float = GIF_FPS, interactive: bool = False, subset_size: int = SUBSET_SIZE,
-         gif_frames_per_step: int = GIF_FRAMES_PER_STEP, gif_dpi: int = GIF_DPI) -> list[str]:
+         gif_frames: int = GIF_FRAMES, gif_dpi: int = GIF_DPI) -> list[str]:
     labels = sorted(p.stem.removeprefix("paths_") for p in Path(output_dir).glob("paths_*.csv"))
     if not labels:
         raise FileNotFoundError(f"No paths_*.csv in {output_dir}; run run_methane_graph.py first.")
@@ -43,7 +43,7 @@ def main(output_dir: Path = OUTPUT_DIR, dummy: bool = False, landscape_bins: tup
     for label in labels:
         plot_graph_outputs(output_dir, label, descriptor_npy, energies, landscape_bins, gif_coarsen, energy_quantiles,
                            SEED, gif_fps, interactive,
-                           gif_frames_per_step=gif_frames_per_step, gif_dpi=gif_dpi)
+                           gif_frames=gif_frames, gif_dpi=gif_dpi)
     return labels
 
 

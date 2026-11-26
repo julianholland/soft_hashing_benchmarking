@@ -705,6 +705,9 @@ def run_graph(
     if files["edges"].exists():
         logger.info("Using cached graph %s", files["edges"])
         shared = sparse.load_npz(files["edges"]).tocsr()
+        if shared.shape != (n, n):  # the label does not include the dataset size
+            raise ValueError(f"{files['edges']} is a graph of {shared.shape[0]:,} structures, not {n:,}: it belongs "
+                             "to another dataset or subset. Use another output directory (--output-dir).")
     else:
         shared = shared_hash_graph(hashes, files["shards"], min_shared, max_bucket, max_shard_pairs,
                                    max_pair_disk_gb, progress)
