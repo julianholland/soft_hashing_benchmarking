@@ -145,10 +145,10 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
 - Methane Boltzmann walk (same folder, `run_boltzmann_walk.py`, `<wlabel>` = `<graph label>_k<min degree>_kT<kT>_a<alpha>`):
   `walk_paths_<wlabel>.csv` (`Path, Step, Node, Frame Index, Energy, Shared With Previous, Move Probability`; Node =
   core row; paths `dijkstra_lowest_barrier` / `boltzmann_most_probable`), `walks_<wlabel>.csv` (`Walker, Arrived, Steps,
-  Loop Erased Length, Barrier`), `walk_visits_<wlabel>.npy` (expected visits per core row), `walk_core_<wlabel>.npy`
+  Loop Erased Length, Barrier, Uphill Steps, Uphill Total`), `walk_visits_<wlabel>.npy` (expected visits per core row), `walk_core_<wlabel>.npy`
   (core rows -> frame indices), `walk_flux_<wlabel>.npz` (strongest edges' expected traffic), `walk_profiles_<wlabel>.npy`
   (arrived walks' energies on 101 path fractions), `path_<path>_<wlabel>.extxyz` and `boltzmann_walk_<wlabel>.png`
-  (PCA hexes of the core + traffic + both paths; energy profiles rescaled to the same length).
+  (PCA hexes of the core + sampled walks + both paths; energy profiles rescaled to the same length, legend: uphill steps and their summed rise).
 
 ## Testing
 

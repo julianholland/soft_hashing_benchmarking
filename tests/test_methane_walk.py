@@ -16,6 +16,7 @@ from soft_hashing_benchmarking.applications.methane_walk import (
     most_probable_path,
     move_probabilities,
     profile,
+    uphill,
 )
 
 
@@ -98,3 +99,8 @@ def test_best_walk_and_profile():
     assert list(best_walk([np.array([0, 1, 3]), np.array([0, 2, 3]), np.array([], dtype=int)], energies)) == [0, 2, 3]
     assert best_walk([np.array([], dtype=int)], energies) is None
     np.testing.assert_allclose(profile(np.array([0, 2, 3]), energies, points=5), [0.0, 0.1, 0.2, 0.05, -0.1])
+
+
+def test_uphill_counts_and_sums_only_the_rises():
+    assert uphill(np.array([0.3, 0.1, 0.25, 0.2, 0.4, 0.0])) == (2, pytest.approx(0.35))
+    assert uphill(np.array([0.5, 0.4, 0.1])) == (0, 0.0)

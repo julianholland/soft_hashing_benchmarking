@@ -6,7 +6,8 @@
    path and the most probable Boltzmann path in bold, the start point (gold star) and the target, the core's
    lowest-energy structure (white diamond).
 2. Energy profiles relative to the target against the path fraction (every path rescaled to the same length): the
-   two paths in bold, every arrived sampled walk traced thinly, and their median.
+   two paths in bold, every arrived sampled walk traced thinly, and their median; the legend gives each path's uphill
+   steps (how many, and their summed rise).
 """
 
 from pathlib import Path
@@ -18,7 +19,7 @@ from matplotlib.collections import LineCollection
 from matplotlib.colors import LogNorm
 from matplotlib.ticker import NullFormatter
 
-from soft_hashing_benchmarking.applications.methane_walk import PROFILE_POINTS, WALK_PATH_NAMES, walk_files
+from soft_hashing_benchmarking.applications.methane_walk import PROFILE_POINTS, WALK_PATH_NAMES, uphill, walk_files
 from soft_hashing_benchmarking.plotting.methane import dataset_pca, hex_counts, visible_cmap
 from soft_hashing_benchmarking.plotting.plot_benchmark_results import get_hex_color_from_shorthand
 
@@ -117,14 +118,21 @@ def plot_boltzmann_walk(output_dir: Path, wlabel: str, vectors_npy: Path, gridsi
                                                 colors=FLUX_COLOUR, linewidths=0.35, alpha=0.15, rasterized=True))
         energy_ax.plot([], [], color=FLUX_COLOUR, linewidth=0.8, alpha=0.5,
                        label=f"sampled walks ({len(profiles)} arrived)")
+        walks = pd.read_csv(files["walks"])
+        climbs = ""
+        if "Uphill Steps" in walks:  # walks saved before these columns: no summary
+            arrived = walks[walks["Arrived"]]
+            climbs = (f" ({arrived['Uphill Steps'].median():.0f} uphill, "
+                      f"+{arrived['Uphill Total'].median():.2f} eV)")
         energy_ax.plot(fraction, np.median(relative, axis=0), color=FLUX_COLOUR, linewidth=1.4,
-                       label="sampled walks, median")
+                       label=f"sampled walks, median{climbs}")
     for name in WALK_PATH_NAMES:
         rows = table[table["Path"] == name].sort_values("Step")
         energy = rows["Energy"].to_numpy() - target_energy
         along = np.linspace(0, 1, len(energy))
+        steps, total = uphill(energy)
         energy_ax.plot(along, energy, "-o", color=WALK_COLOURS[name], markersize=3, linewidth=1.8,
-                       label=f"{WALK_TITLES[name]}: barrier {energy.max():.2f} eV")
+                       label=f"{WALK_TITLES[name]}: {steps} uphill, +{total:.2f} eV")
     energy_ax.axhline(0, color="grey", linewidth=0.6)
     energy_ax.set_xlabel("Fraction of the path (start point -> target)")
     energy_ax.set_ylabel("E - E(target) (eV)")

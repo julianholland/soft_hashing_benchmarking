@@ -241,6 +241,13 @@ def barrier(path: np.ndarray, energies: np.ndarray) -> float:
     return float(energies[np.asarray(path)].max())
 
 
+def uphill(path_energies: np.ndarray) -> tuple[int, float]:
+    """``(steps, total)``: how many steps along a path go uphill, and their summed energy rise (eV)."""
+    rises = np.diff(np.asarray(path_energies, dtype=np.float64))
+    rises = rises[rises > 0]
+    return int(len(rises)), float(rises.sum())
+
+
 def best_walk(paths: list[np.ndarray], energies: np.ndarray) -> np.ndarray | None:
     """The non-empty path with the lowest barrier (ties: the shorter); None if there is none."""
     candidates = [p for p in paths if len(p)]
@@ -331,9 +338,15 @@ def run_walk(
                 nodes[target], energies[target], frames["energies"].min())
 
     probabilities = move_probabilities(core, energies, kT, alpha, n_perturbations)
-    visits, arrived = expected_visits(probabilities, start, target, visit_tol, visit_max_iter, progress)
-    logger.info("Expected visits: %.6f of the walkers' probability arrived, %.4g expected moves", arrived,
-                visits.sum() - visits[target])
+    wlabel = walk_label(graph_label, min_degree, kT, alpha)
+    files = walk_files(output_dir, wlabel)
+    if files["visits"].exists() and files["core"].exists() and np.array_equal(np.load(files["core"]), nodes):
+        visits = np.load(files["visits"])  # the expensive part: reused while the core and settings are the same
+        logger.info("Using cached expected visits %s", files["visits"].name)
+    else:
+        visits, arrived = expected_visits(probabilities, start, target, visit_tol, visit_max_iter, progress)
+        logger.info("Expected visits: %.6f of the walkers' probability arrived, %.4g expected moves", arrived,
+                    visits.sum() - visits[target])
     probable = most_probable_path(probabilities, start, target)
     barrier_path, _ = lowest_barrier_path(core, edge_costs(core, n_perturbations), energies, start, target)
     walks = boltzmann_walks(probabilities, start, target, n_walkers, max_steps, seed)
@@ -343,16 +356,17 @@ def run_walk(
                 "-" if best is None else f"{barrier(best, energies) - energies[target]:.3f}")
     paths = {"dijkstra_lowest_barrier": barrier_path, "boltzmann_most_probable": probable}
     for name, path in paths.items():
-        logger.info("%s: %d hops, barrier %.3f eV above the target", name, len(path) - 1,
-                    barrier(path, energies) - energies[target])
+        steps, total = uphill(energies[np.asarray(path)])
+        logger.info("%s: %d hops, %d uphill (+%.3f eV in total), barrier %.3f eV above the target", name,
+                    len(path) - 1, steps, total, barrier(path, energies) - energies[target])
 
-    wlabel = walk_label(graph_label, min_degree, kT, alpha)
-    files = walk_files(output_dir, wlabel)
     table = walk_path_table(paths, core, probabilities, nodes, energies)
     table.to_csv(files["paths"], index=False)
     pd.DataFrame({"Walker": np.arange(n_walkers), "Arrived": walks["arrived"], "Steps": walks["steps"],
                   "Loop Erased Length": [len(p) for p in walks["paths"]],
-                  "Barrier": [barrier(p, energies) if len(p) else np.nan for p in walks["paths"]]}
+                  "Barrier": [barrier(p, energies) if len(p) else np.nan for p in walks["paths"]],
+                  "Uphill Steps": [uphill(energies[p])[0] if len(p) else pd.NA for p in walks["paths"]],
+                  "Uphill Total": [uphill(energies[p])[1] if len(p) else np.nan for p in walks["paths"]]}
                  ).to_csv(files["walks"], index=False)
     np.save(files["visits"], visits)
     np.save(files["core"], nodes)
