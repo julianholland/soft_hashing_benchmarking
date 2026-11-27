@@ -5,48 +5,48 @@ The style file: achemso.bst
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: acs-SI.bib
 Database file #2: references.bib
-Warning--I didn't find a database entry for "readysetgo"
-Warning--I didn't find a database entry for "juanGA"
+Warning--I didn't find a database entry for "cedrics_paper"
+Warning--I didn't find a database entry for "TODO"
 achemso 2024-01-30 v3.13g
-You've used 23 entries,
+You've used 24 entries,
             2538 wiz_defined-function locations,
-            900 strings with 13124 characters,
-and the built_in function-call counts, 8123 in all, are:
-= -- 543
-> -- 626
+            908 strings with 14029 characters,
+and the built_in function-call counts, 8823 in all, are:
+= -- 564
+> -- 733
 < -- 10
-+ -- 248
-- -- 225
-* -- 813
-:= -- 1176
-add.period$ -- 25
-call.type$ -- 23
++ -- 284
+- -- 260
+* -- 903
+:= -- 1274
+add.period$ -- 26
+call.type$ -- 24
 change.case$ -- 4
 chr.to.int$ -- 2
-cite$ -- 23
-duplicate$ -- 446
-empty$ -- 444
-format.name$ -- 252
-if$ -- 1479
+cite$ -- 24
+duplicate$ -- 458
+empty$ -- 464
+format.name$ -- 288
+if$ -- 1594
 int.to.chr$ -- 0
 int.to.str$ -- 1
 missing$ -- 0
-newline$ -- 160
-num.names$ -- 66
-pop$ -- 81
+newline$ -- 166
+num.names$ -- 69
+pop$ -- 85
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 0
-skip$ -- 20
+skip$ -- 21
 stack$ -- 0
-substring$ -- 420
-swap$ -- 510
-text.length$ -- 44
+substring$ -- 438
+swap$ -- 583
+text.length$ -- 46
 text.prefix$ -- 0
 top$ -- 1
-type$ -- 158
+type$ -- 165
 warning$ -- 0
-while$ -- 75
+while$ -- 78
 width$ -- 0
-write$ -- 247
+write$ -- 257
 (There were 2 warnings)

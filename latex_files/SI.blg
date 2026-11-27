@@ -1,0 +1,52 @@
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: SI.aux
+The style file: achemso.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Database file #1: acs-SI.bib
+Database file #2: references.bib
+Warning--I didn't find a database entry for "cedrics_paper"
+Warning--I didn't find a database entry for "TODO"
+achemso 2024-01-30 v3.13g
+You've used 24 entries,
+            2538 wiz_defined-function locations,
+            908 strings with 14029 characters,
+and the built_in function-call counts, 8823 in all, are:
+= -- 564
+> -- 733
+< -- 10
++ -- 284
+- -- 260
+* -- 903
+:= -- 1274
+add.period$ -- 26
+call.type$ -- 24
+change.case$ -- 4
+chr.to.int$ -- 2
+cite$ -- 24
+duplicate$ -- 458
+empty$ -- 464
+format.name$ -- 288
+if$ -- 1594
+int.to.chr$ -- 0
+int.to.str$ -- 1
+missing$ -- 0
+newline$ -- 166
+num.names$ -- 69
+pop$ -- 85
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 0
+skip$ -- 21
+stack$ -- 0
+substring$ -- 438
+swap$ -- 583
+text.length$ -- 46
+text.prefix$ -- 0
+top$ -- 1
+type$ -- 165
+warning$ -- 0
+while$ -- 78
+width$ -- 0
+write$ -- 257
+(There were 2 warnings)

@@ -1,0 +1,53 @@
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: achemso.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Database file #1: acs-main.bib
+Database file #2: references.bib
+Warning--I didn't find a database entry for "bauer_systematic_2022c"
+Warning--I didn't find a database entry for "ape_paper_if_done"
+Warning--I didn't find a database entry for "original_finder_of_the_dupes"
+achemso 2024-01-30 v3.13g
+You've used 44 entries,
+            2538 wiz_defined-function locations,
+            1044 strings with 18845 characters,
+and the built_in function-call counts, 15779 in all, are:
+= -- 1198
+> -- 1146
+< -- 15
++ -- 451
+- -- 407
+* -- 1540
+:= -- 2251
+add.period$ -- 88
+call.type$ -- 44
+change.case$ -- 4
+chr.to.int$ -- 1
+cite$ -- 44
+duplicate$ -- 866
+empty$ -- 902
+format.name$ -- 461
+if$ -- 3007
+int.to.chr$ -- 0
+int.to.str$ -- 1
+missing$ -- 0
+newline$ -- 286
+num.names$ -- 129
+pop$ -- 147
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 0
+skip$ -- 35
+stack$ -- 0
+substring$ -- 747
+swap$ -- 976
+text.length$ -- 88
+text.prefix$ -- 0
+top$ -- 1
+type$ -- 305
+warning$ -- 0
+while$ -- 142
+width$ -- 0
+write$ -- 496
+(There were 3 warnings)

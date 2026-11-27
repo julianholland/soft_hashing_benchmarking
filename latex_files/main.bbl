@@ -229,6 +229,12 @@ Charikar,~M.~S. Similarity estimation techniques from rounding algorithms. Proce
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
+\bibitem[Broder \latin{et~al.}(1998)Broder, Charikar, Frieze, and Mitzenmacher]{broder_min-wise_1998}
+Broder,~A.~Z.; Charikar,~M.; Frieze,~A.~M.; Mitzenmacher,~M. Min-wise independent permutations (extended abstract). Proceedings of the thirtieth annual {ACM} symposium on {Theory} of computing - {STOC} '98. Dallas, Texas, United States, 1998; pp 327--336\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
 \bibitem[Meyer \latin{et~al.}()Meyer, Duigou, Gricourt, and Faulon]{meyer_reverse_2025}
 Meyer,~P.; Duigou,~T.; Gricourt,~G.; Faulon,~J.-L. Reverse engineering molecules from fingerprints through deterministic enumeration and generative models. \emph{17}, 157\relax
 \mciteBstWouldAddEndPuncttrue
@@ -271,14 +277,8 @@ Gordon,~A.~D. Constructing dissimilarity measures. \emph{7}, 257--269\relax
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Datar \latin{et~al.}()Datar, Immorlica, Indyk, and Mirrokni]{datar_locality-sensitive_2004}
-Datar,~M.; Immorlica,~N.; Indyk,~P.; Mirrokni,~V.~S. Locality-sensitive hashing scheme based on p-stable distributions. Proceedings of the twentieth annual symposium on Computational geometry. pp 253--262\relax
-\mciteBstWouldAddEndPuncttrue
-\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
-{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
-\EndOfBibitem
-\bibitem[Hjorth~Larsen \latin{et~al.}()Hjorth~Larsen, Jørgen~Mortensen, Blomqvist, Castelli, Christensen, Dułak, Friis, Groves, Hammer, Hargus, Hermes, Jennings, Bjerre~Jensen, Kermode, Kitchin, Leonhard~Kolsbjerg, Kubal, Kaasbjerg, Lysgaard, Bergmann~Maronsson, Maxson, Olsen, Pastewka, Peterson, Rostgaard, Schiøtz, Schütt, Strange, Thygesen, Vegge, Vilhelmsen, Walter, Zeng, and Jacobsen]{hjorth_larsen_atomic_2017}
-Hjorth~Larsen,~A.; Jørgen~Mortensen,~J.; Blomqvist,~J.; Castelli,~I.~E.; Christensen,~R.; Dułak,~M.; Friis,~J.; Groves,~M.~N.; Hammer,~B.; Hargus,~C.; Hermes,~E.~D.; Jennings,~P.~C.; Bjerre~Jensen,~P.; Kermode,~J.; Kitchin,~J.~R.; Leonhard~Kolsbjerg,~E.; Kubal,~J.; Kaasbjerg,~K.; Lysgaard,~S.; Bergmann~Maronsson,~J.; Maxson,~T.; Olsen,~T.; Pastewka,~L.; Peterson,~A.; Rostgaard,~C.; Schiøtz,~J.; Schütt,~O.; Strange,~M.; Thygesen,~K.~S.; Vegge,~T.; Vilhelmsen,~L.; Walter,~M.; Zeng,~Z.; Jacobsen,~K.~W. The atomic simulation environment—a Python library for working with atoms. \emph{29}, 273002\relax
+\bibitem[Pozdnyakov \latin{et~al.}(2020)Pozdnyakov, Willatt, and Ceriotti]{pozdnyakov_randomly-displaced_2020}
+Pozdnyakov,~S.; Willatt,~M.; Ceriotti,~M. Randomly-displaced methane configurations. 2020; \url{https://archive.materialscloud.org/doi/10.24435/materialscloud:qy-dp}, Artwork Size: 1218141351 Pages: 1218141351\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
