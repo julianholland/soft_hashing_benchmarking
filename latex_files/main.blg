@@ -7,11 +7,10 @@ Database file #1: acs-main.bib
 Database file #2: references.bib
 Warning--I didn't find a database entry for "bauer_systematic_2022c"
 Warning--I didn't find a database entry for "ape_paper_if_done"
-Warning--I didn't find a database entry for "original_finder_of_the_dupes"
 achemso 2024-01-30 v3.13g
 You've used 44 entries,
             2538 wiz_defined-function locations,
-            1044 strings with 18845 characters,
+            1043 strings with 18817 characters,
 and the built_in function-call counts, 15779 in all, are:
 = -- 1198
 > -- 1146
@@ -50,4 +49,4 @@ warning$ -- 0
 while$ -- 142
 width$ -- 0
 write$ -- 496
-(There were 3 warnings)
+(There were 2 warnings)
