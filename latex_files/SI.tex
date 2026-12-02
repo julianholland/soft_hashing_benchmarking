@@ -188,73 +188,73 @@ Author(s) & Global Descriptor & Type of DDA & Use of DDA \\
 % \citeauthor{meyer_reverse_2025}&&&\\
 % \citeauthor{xiao_invertible_2023} (2023)\cite{xiao_invertible_2023}& Invertable Graph-based fingerprint & Single hash & Structure discovery\\
 % \citeauthor{TODO}\cite{TODO} &  & Distance matrix & Active learning \\
-\section{The Locality-Sensitive Algorithm}
-We outline how a random projection locality-sensitive algorithm could work for a database of \(d\)-dimensional global descriptors for comparison against our Gaussian consensus hashing (GCH) algorithm.
+% \section{The Locality-Sensitive Algorithm}
+% We outline how a random projection locality-sensitive algorithm could work for a database of \(d\)-dimensional global descriptors for comparison against our Gaussian consensus hashing (GCH) algorithm.
 
-\begin{algorithm}
-\caption{Standard Locality-Sensitive Hashing (LSH) for Structure Similarity}
-\label{alg:standard_lsh}
-\begin{algorithmic}[1]
-    \Require Global descriptor $\vec{g} \in \mathbb{R}^d$, number of hash tables $L$, bucket width parameter $w$, number of hash functions per band $k$
-    \Ensure Hash bucket identifiers for structure $x_i$
+% \begin{algorithm}
+% \caption{Standard Locality-Sensitive Hashing (LSH) for Structure Similarity}
+% \label{alg:standard_lsh}
+% \begin{algorithmic}[1]
+%     \Require Global descriptor $\vec{g} \in \mathbb{R}^d$, number of hash tables $L$, bucket width parameter $w$, number of hash functions per band $k$
+%     \Ensure Hash bucket identifiers for structure $x_i$
     
-    \State \textbf{Indexing Phase (One-time for all structures)}
-    \For{each structure $x_i$ in database}
-        \State Normalize global descriptor: $\vec{g}_i = \frac{\vec{g}_i}{\|\vec{g}_i\|_2}$ \label{line:normalize}
-        \State Create $L$ hash tables: $H_1, H_2, \ldots, H_L$ (initially empty)
+%     \State \textbf{Indexing Phase (One-time for all structures)}
+%     \For{each structure $x_i$ in database}
+%         \State Normalize global descriptor: $\vec{g}_i = \frac{\vec{g}_i}{\|\vec{g}_i\|_2}$ \label{line:normalize}
+%         \State Create $L$ hash tables: $H_1, H_2, \ldots, H_L$ (initially empty)
         
-        \For{each band $\ell = 1$ to $L$}
-            \State Create $k$ random projection vectors: $\vec{r}_{\ell,1}, \vec{r}_{\ell,2}, \ldots, \vec{r}_{\ell,k}$ where each $r_{\ell,j,d} \sim \mathcal{N}(0, \sigma)$ \label{line:sample_projections}
+%         \For{each band $\ell = 1$ to $L$}
+%             \State Create $k$ random projection vectors: $\vec{r}_{\ell,1}, \vec{r}_{\ell,2}, \ldots, \vec{r}_{\ell,k}$ where each $r_{\ell,j,d} \sim \mathcal{N}(0, \sigma)$ \label{line:sample_projections}
             
-            \For{each projection $j = 1$ to $k$}
-                \State Compute projection: $p_{\ell,j} = \vec{r}_{\ell,j} \cdot \vec{g}_i$
-                \State Compute bucket index: $b_{\ell,j} = \left\lfloor \frac{p_{\ell,j}}{w} \right\rfloor$ \label{line:bucket}
-            \EndFor
+%             \For{each projection $j = 1$ to $k$}
+%                 \State Compute projection: $p_{\ell,j} = \vec{r}_{\ell,j} \cdot \vec{g}_i$
+%                 \State Compute bucket index: $b_{\ell,j} = \left\lfloor \frac{p_{\ell,j}}{w} \right\rfloor$ \label{line:bucket}
+%             \EndFor
             
-            \State Create band signature: $\vec{s}_\ell = (b_{\ell,1}, b_{\ell,2}, \ldots, b_{\ell,k})$
-            \State Hash band signature: $h_\ell = \text{Hash}(\vec{s}_\ell)$ \label{line:band_hash}
-            \State Insert structure identifier into hash table: $H_\ell[h_\ell] \leftarrow H_\ell[h_\ell] \cup \{i\}$
-        \EndFor
-    \EndFor
+%             \State Create band signature: $\vec{s}_\ell = (b_{\ell,1}, b_{\ell,2}, \ldots, b_{\ell,k})$
+%             \State Hash band signature: $h_\ell = \text{Hash}(\vec{s}_\ell)$ \label{line:band_hash}
+%             \State Insert structure identifier into hash table: $H_\ell[h_\ell] \leftarrow H_\ell[h_\ell] \cup \{i\}$
+%         \EndFor
+%     \EndFor
     
-    \State \textbf{Query Phase}
-    \Function{FindNearbyCandidates}{$\vec{q}$, $H_1, \ldots, H_L$}
-        \State Normalize query descriptor: $\vec{q} = \frac{\vec{q}}{\|\vec{q}\|_2}$
-        \State Initialize candidates set: $\text{Candidates} \leftarrow \emptyset$
+%     \State \textbf{Query Phase}
+%     \Function{FindNearbyCandidates}{$\vec{q}$, $H_1, \ldots, H_L$}
+%         \State Normalize query descriptor: $\vec{q} = \frac{\vec{q}}{\|\vec{q}\|_2}$
+%         \State Initialize candidates set: $\text{Candidates} \leftarrow \emptyset$
         
-        \For{each band $\ell = 1$ to $L$}
-            \For{each projection $j = 1$ to $k$}
-                \State Compute projection: $p_{\ell,j} = \vec{r}_{\ell,j} \cdot \vec{q}$ \label{line:query_projection}
-                \State Compute bucket index: $b_{\ell,j} = \left\lfloor \frac{p_{\ell,j}}{w} \right\rfloor$
-            \EndFor
+%         \For{each band $\ell = 1$ to $L$}
+%             \For{each projection $j = 1$ to $k$}
+%                 \State Compute projection: $p_{\ell,j} = \vec{r}_{\ell,j} \cdot \vec{q}$ \label{line:query_projection}
+%                 \State Compute bucket index: $b_{\ell,j} = \left\lfloor \frac{p_{\ell,j}}{w} \right\rfloor$
+%             \EndFor
             
-            \State Create band signature: $\vec{s}_\ell = (b_{\ell,1}, b_{\ell,2}, \ldots, b_{\ell,k})$
-            \State Hash band signature: $h_\ell = \text{Hash}(\vec{s}_\ell)$
-            \State Retrieve candidates from hash table: $\text{Candidates} \leftarrow \text{Candidates} \cup H_\ell[h_\ell]$
-        \EndFor
+%             \State Create band signature: $\vec{s}_\ell = (b_{\ell,1}, b_{\ell,2}, \ldots, b_{\ell,k})$
+%             \State Hash band signature: $h_\ell = \text{Hash}(\vec{s}_\ell)$
+%             \State Retrieve candidates from hash table: $\text{Candidates} \leftarrow \text{Candidates} \cup H_\ell[h_\ell]$
+%         \EndFor
         
-        \State \textbf{return} $\text{Candidates}$
-    \EndFunction
+%         \State \textbf{return} $\text{Candidates}$
+%     \EndFunction
     
-    \State \textbf{Verification Phase}
-    \For{each candidate structure $x_c$ in Candidates}
-        \State Compute exact distance: $d(\vec{g}_q, \vec{g}_c) = \|\vec{g}_q - \vec{g}_c\|_2$ \label{line:exact_distance}
-        \If{$d(\vec{g}_q, \vec{g}_c) < \tau$} \quad \textit{(where $\tau$ is similarity threshold)}
-            \State Mark $x_c$ as \textbf{similar to query}
-        \EndIf
-    \EndFor
+%     \State \textbf{Verification Phase}
+%     \For{each candidate structure $x_c$ in Candidates}
+%         \State Compute exact distance: $d(\vec{g}_q, \vec{g}_c) = \|\vec{g}_q - \vec{g}_c\|_2$ \label{line:exact_distance}
+%         \If{$d(\vec{g}_q, \vec{g}_c) < \tau$} \quad \textit{(where $\tau$ is similarity threshold)}
+%             \State Mark $x_c$ as \textbf{similar to query}
+%         \EndIf
+%     \EndFor
     
-    \State \textbf{Parameters:}
-    \begin{itemize}
-        \item $w$: Bucket width (larger $w$ $\Rightarrow$ fewer buckets, more collisions, more recall, slower verification)
-        \item $k$: Hash functions per band (larger $k$ $\Rightarrow$ fewer collisions, lower recall, faster verification)
-        \item $L$: Number of bands (larger $L$ $\Rightarrow$ higher recall, larger index)
-        \item $\sigma$: Standard deviation of Gaussian projections (tuned via Slaney 2012 or Dong et al. 2008)
-        \item $\tau$: Similarity threshold for final verification
-    \end{itemize}
+%     \State \textbf{Parameters:}
+%     \begin{itemize}
+%         \item $w$: Bucket width (larger $w$ $\Rightarrow$ fewer buckets, more collisions, more recall, slower verification)
+%         \item $k$: Hash functions per band (larger $k$ $\Rightarrow$ fewer collisions, lower recall, faster verification)
+%         \item $L$: Number of bands (larger $L$ $\Rightarrow$ higher recall, larger index)
+%         \item $\sigma$: Standard deviation of Gaussian projections (tuned via Slaney 2012 or Dong et al. 2008)
+%         \item $\tau$: Similarity threshold for final verification
+%     \end{itemize}
     
-\end{algorithmic}
-\end{algorithm}
+% \end{algorithmic}
+% \end{algorithm}
 % \begin{algorithm}
 % \begin{algorithmic}[1]
 %     \State Assign a normalised, fixed-length global descriptor \(\vec{g}\) of length \(d\) to the candidate structure \(x_i\)
@@ -274,23 +274,29 @@ We outline how a random projection locality-sensitive algorithm could work for a
 
 \begin{algorithm}
 \caption{Atomic distance vector global descriptor construction}\label{alg:adv_creation}
+The atomic distance vector (ADV) is our own simple global descriptor which we had used previously\cite{holland_workflow_2023}. This descriptor is very similar to \citeauthor{valle_crystal_2010}'s\cite{valle_crystal_2010} where we compute, flatten, and sort the atomic distance array. We outline its full construction in 
+algorithm~\ref{alg:adv_creation}. This GD is very quick to calculate but contains no information about the cell, is element agnostic, and is not rotationally equivariant. This means that different structures can sometimes return the same GD. We use it here because of its human interpretability and relative simplicity, which allows us to more easily observe the effects of the DDAs, the subject of this paper. We would recommend using a more advanced descriptor in most cases but for the purposes of evaluating the speed of our DDAs it serves as a simple baseline from which we can improve.
+
 \begin{algorithmic}[1]
 \State Calculate the atomic distance matrix \(M_{ij}\) (i.e., the distance between every pair of atoms within a given structure)
 \State Take the strict upper triangle matrix: \(\text{triu}_{+}(M_{ij})\)
 \State Vectorize the non-zero upper triangle elements: \(\vec{m_k}, k\neq 0\)
 \State Sort \(\vec{m_k}\) by distance magnitude: \(d_{\text{ADV}}\)
-\State Return \(d_{\text{ADV}}\)
+\If{the number of elements in \(\vec{m_k}\) is not the same as the desired length \(L\)}
+    \State Normalize \(\vec{m_k}\) to a fixed length \(L\) by either truncating or interpolating the vector to length \(L\)
+\EndIf
+\State Return 
+
 \end{algorithmic}
 \end{algorithm}
-\subsubsection{Schematic}
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\linewidth]{images/adv_schematic.png}
     \caption{The construction of the atomic distance vector global descriptor. Each color shade represents a different atomic distance.}
     \label{fig:adv_schematic}
 \end{figure}
-vector (ADV) as our global descriptor\cite{holland_workflow_2023}. This descriptor is very similar to \citeauthor{valle_crystal_2010}'s\cite{valle_crystal_2010} where we compute, flatten, and sort the atomic distance array. We outline its full construction in 
-algorithm~\ref{alg:adv_creation}. This GD is very quick to calculate but contains no information about the cell, is element agnostic, and is not rotationally equivariant. This means that different structures can sometimes return the same GD. We use it here because of its human interpretability and relative simplicity, which allows us to more easily observe the effects of the DDAs, the subject of this paper. We would recommend using a more advanced descriptor in most cases but for the purposes of evaluating the speed of our DDAs it serves as a simple baseline from which we can improve.
+
 \subsubsection{Example Atomic Distance Vectors}
 \begin{figure}[H]
     \centering
@@ -298,9 +304,14 @@ algorithm~\ref{alg:adv_creation}. This GD is very quick to calculate but contain
     \caption{The atomic distance vector global descriptor for 1000 structures of a given target standard deviation (\(\sigma\)) of low x isomers and equidistant x isomers constructed from 10-atom Lennard-Jones global minimum structures.}
     \label{fig:adv_sigma}
 \end{figure}
-\subsection{Global Descriptor Settings}\label{sec:gd_settings}
+
+Figure~\ref{fig:adv_sigma} shows a visualization of the ADV vectors for structures of varying standard deviation in xyz coordinates. We see that a larger displacement distirbution of atoms results in a broader distribution of ADV lines. This seperation enables us to seperate out the different structures for a given tolerance.
+% \subsection{Global Descriptor Settings}\label{sec:gd_settings}
+
+
 
 \section{Duplicate Detection Algorithms Step by Step}\label{sec:ddas_sbs}
+In algorithm~\ref{alg:dmb_dda} we show how we perform a uniqueness check for a trial structure \(x_j\)
 \begin{algorithm}
 \caption{Distance matrix duplicate detection algorithm}\label{alg:dmb_dda}
 \begin{algorithmic}[1]
@@ -318,44 +329,74 @@ algorithm~\ref{alg:adv_creation}. This GD is very quick to calculate but contain
 
 Step 2 in algorithm~\ref{alg:dmb_dda} is the computational bottleneck in DMB DDAs as the number of operations scales with database size.\footnote{We note that instead of Euclidean distances, one could select the mean average distance or the cosine distance to construct the matrix, Neither of which would improve speed drastically, but could improve quality.}
 
-Implementations we find in the literature typically use Python as the coding language.\cite{holland_asynchronous_2024} To make the comparison of these conventional DDAs against other algorithms as fair as possible, we have enhanced them with low-level code blocks implemented using the Python-C interface Numba.
+Implementations we find in the literature typically use Python as the coding language. To make the comparison of these conventional DDAs against other algorithms as fair as possible, we have enhanced them with low-level code blocks implemented using the Python-C interface Numba.
 
 We are aware that there are other state-of-the-art methods that construct ‘internal’ distance matrices where each value inside the GD is represented by a vector. For example, a GD has been constructed where each element is a local SOAP descriptor\cite{de_comparing_2016}. Such implementations improve the accuracy of structural representations but also increase computational time and memory required, which we avoid in this work. 
 
-
+In algorithm~\ref{alg:eh_dda} we show how we perform a uniqueness check for an incoming strucutre using the MH 
 \begin{algorithm}
-\caption{Ensemble hashing duplicate detection algorithm}\label{alg:eh_dda}
+\caption{Multi hashing duplicate detection algorithm}\label{alg:eh_dda}
 \begin{algorithmic}[1]
 \State Assign a normalised, fixed-length global descriptor \(\vec{g_i}\) to the candidate structure \(x_j\)
 \For{Each noise value \(n_v\) in the noise value vector \(\vec{n}\)}
     \State multiply \(\vec{g_i}\) by \(n_v\)
     \State round \(\vec{g_i} \cdot \vec{n_v}\) to the nearest tolerance unit \(t\): \(\vec{r^t_{iv}}\)
     \State Hash \(\vec{r^t_{iv}}\): \(h_{iv}\)
-    \State Perform a dictionary look up for \(h_{iv}\) 
 \EndFor
-\If{the majority of \(h\) look-ups result in no clash}
+\For{each \(h\) in the full hash table of length \(v\)}
+    \State perform a hash table look up
+\EndFor
+\If{one standard deviation of \(h\) look-ups result in no clash}
     \State \(x_j\) is sufficiently unique
 \Else
     \State \(x_j\) is similar enough to a structure in the structure database \(X\) to be considered a duplicate
 \EndIf
 \end{algorithmic}
 \end{algorithm}
-\section{Multi Hashing Converging Key Length}\label{sec:mh_convergence}
+\section{Multi Hashing Converging N}\label{sec:mh_convergence}
 
-\section{Alternative Ensemble Hashing Algorithms}
-\subsection{Noise Arrays}\label{sec:noise_arrays}
-\subsection{Piecemeal Hashing}\label{sec:piecemeal}
+Multi hashing approximates the ham ing distance between two global descriptors by creating \(N\) smeared versions of each descriptor and hashing them. The larger \(N\) is, the more accurate our approximation of the hamming distance becomes. In figure~\ref{fig:mh_convergence} we show how the number of hash look-ups affects the accuracy of the hamming distance approximation. 
+
+We converge \(N\) for randomized vectors of lenghts 64, 128, 256, and 512. We compute the approximated Hamming distance matrix for each of these vectors and compare it to the true Hamming distance matrix.
 \begin{figure}
     \centering
-    \fbox{\parbox{0.5\linewidth}{TODO: a pareto plot of how to best preserve information with a constant number of hashes distributed between dividing up the global descriptor and increasing the number of total projections}}
-    \caption{Caption}
-    \label{fig:enter-label}
+    \includegraphics[width=0.5\linewidth]{example-image-a}
+    \caption{The effect of the number of hash look-ups on the accuracy of the hamming distance approximation. The true hamming distance is calculated by performing a full comparison of the two global descriptors.}
+    \label{fig:mh_convergence}
 \end{figure}
-\subsection{Tuning the Tolerances}\label{sec:tolerance}
-To ensure that the clustering comparisons in this work are fair we need a standardised way of ensuring the value at which a DMB-class DCA distance matrix entry is small enough  or an EH-class DCA rounding value to be sufficiently precise to be able to cluster a given dataset consistently. 
+\section{Tuning the Tolerances}\label{sec:tolerance}
+To ensure that the clustering comparisons in this work are fair we need a standardised way of finding tolerance values based on the data and the algorithm used. In the main text we describe two methods to do this:  perturbed dataset reclustering (PDR) and natural tolerance plateau probe (NTPP). We show the precise steps of these methods in algorithms~\ref{alg:pdr} and \ref{alg:ntpp} respectively. 
 
-In practice, this can be achieved by using a dataset with an a-priori determined number of desired `unique' structures. We then `tune' our tolerance (\(t\)) values for so that they return the correct number of structures. To tune them we use a binary search strategy 
 
+\subsection{Perturbed Dataset Reclustering}\label{sec:pdr}
+PDR was inspired by \citeauthor{cedrics_paper}'s approach to determining reasonable tolerance values.\cite{TODO} \citeauthor{TODO} perform small molecular dynamics calculations on a given structure, with differing seeds, then perform a local optimisation on the generated structures such that the geometries fall back to being very similar, but not exactly the same structures, the spread of these values can then be mapped such that a tolerance value will ensure these structures are classified as the same.
+\begin{algorithm}
+    \caption{PDR}
+    \label{alg:pdr}
+    \begin{algorithmic}[1]
+        \State Initialize the tolerance values
+        \State Perform PDR
+        \State Return the tuned tolerance values
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{Natural Tolerane Plateau Probe}\label{sec:ntpp}
+We have made a way of determining this called natural tolerance plateau probe (NTPP). NTPP is performed for a given dataset by determining the loosest value at which all structures are considered unique and the tightest value at which all structures are considered duplicates. We then interpolate between those tolerance values for a given number of steps\footnote{We can normalize this process by making the number of steps equal to the number of structures in the dataset we are tuning} and determine the number of predicted unique structures using our DDA. When the gradient of this probe over tolerance values is close to 0 we have reached a point at which changing the tolerance does not affect the number of structures predicted to be unique. The existence of a tolerance stability plateau implies the existence of structures in our dataset that are mutually unique/similar enough that small changes in tolerance do not affect their classification. We show some examples plots of the NTPP plateaus in section~\ref{sec:ntpp}. 
+This results in several candidate values via the center of each plateau. Depending on a user's case different values will be more appropriate. For structure matching we typically go with the plateau with the smallest tolerance value.
+
+For the case where every structure is equally different/similar then the relationship is linear. For cases similar to this fictional scenario i.e. multiple small plateaus, it is difficult to determine a natural grouping. This can be because there is no natural way to group the descriptors. Also prior to needing a DDA one might not have a large dataset of structures to use. In these cases one may need to turn to our second method of tolerance selection: perturbed dataset reclustering (PDR). 
+\begin{algorithm}
+    \caption{NTPP}
+    \label{alg:ntpp}
+    \begin{algorithmic}[1]
+        \State Initialize the tolerance values
+        \State Perform NTPP
+        \State Return the tuned tolerance values
+    \end{algorithmic}
+\end{algorithm}
+
+
+both of these algorithms need to find a tolerance value that results in a specific number of unique structures. We can do this by performing a binary search over the tolerance values. The steps of this binary search are outlined in algorithm~\ref{alg:binary_search}.
 \begin{algorithm}
 \caption{Binary Search Tuning}\label{alg:binary_search}
 \begin{algorithmic}[1]
@@ -374,7 +415,7 @@ In practice, this can be achieved by using a dataset with an a-priori determined
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm \ref{alg:binary_search} return a value which we can use for all future clustering within that data regime. In practice for our EH-class we do not tune to the number of structures predicted by our membership score (\(\mu_C\)) we instead tune to the number of structures predicted by the raw votes from the ensemble of hashes. i.e. the proportion of the number of hash clashes for the total number of hashes in the ensemble. This is because \(\mu_C\) is not normalized to the number of structures. 
+% Algorithm \ref{alg:binary_search} return a value which we can use for all future clustering within that data regime. In practice for our EH-class we do not tune to the number of structures predicted by our membership score (\(\mu_C\)) we instead tune to the number of structures predicted by the raw votes from the ensemble of hashes. i.e. the proportion of the number of hash clashes for the total number of hashes in the ensemble. This is because \(\mu_C\) is not normalized to the number of structures. 
 \section{Standard Deviations of Tuning data}
 \subsection{Temperature of datasets based on standard deviation of energy}\label{sec:temp_e_dataset}
 
@@ -389,31 +430,31 @@ Where \(k_B\) is the Boltzmann constant. This is helpful as it is often unintuit
 
 We would like to highlight that this is an optional step and practically all steps of the algorithms presented in this work require no energetic evaluation. 
 \newpage
-\subsection{Use of ASE's Rattle Function}
-In practice, the function takes in an argument for the standard deviation. The rattle function will then generate structures whereby the atoms are perturbed around a gaussian with the given standard deviation. This is only a target and we only care about the standard deviation along the x-axis. For this reason we will often quote a target standard deviation, the one given to the rattle function, and an `actual' standard deviation which is the standard deviation along the x-axis of the structures generated.
-\subsection{Reformulating into energy bands}
-We can think of the data we produce through slightly perturbing the positions as the result of multiple local minimimizations that have been minimized to a force threshold of the maximum eV/\AA value present in this structure. If our standard deviation of atomic positions were 0.05 \AA then we could consider 
-\section{Ensemble Hashing Consensus and Euclidean Distance}\label{sec:eh_euclid_rship}
+% \subsection{Use of ASE's Rattle Function}
+% In practice, the function takes in an argument for the standard deviation. The rattle function will then generate structures whereby the atoms are perturbed around a gaussian with the given standard deviation. This is only a target and we only care about the standard deviation along the x-axis. For this reason we will often quote a target standard deviation, the one given to the rattle function, and an `actual' standard deviation which is the standard deviation along the x-axis of the structures generated.
+% \subsection{Reformulating into energy bands}
+% We can think of the data we produce through slightly perturbing the positions as the result of multiple local minimimizations that have been minimized to a force threshold of the maximum eV/\AA value present in this structure. If our standard deviation of atomic positions were 0.05 \AA then we could consider 
+% \section{Ensemble Hashing Consensus and Euclidean Distance}\label{sec:eh_euclid_rship}
 
-Ensemble Hashing (EH) Consensus is the fraction of the number normalizations assigning a structure to a specific group. It is quite an abstract concept, and given that hashing assigns very similar, but distinct, data to random memory addresses  it is not immediately obvious that a description of similarity can be extracted. However, when plotting the EH consensus against the Euclidean distance between vectors, as done in figure~\ref{fig:EH_euclid_norms}, an observable correlation emerges. 
+% Ensemble Hashing (EH) Consensus is the fraction of the number normalizations assigning a structure to a specific group. It is quite an abstract concept, and given that hashing assigns very similar, but distinct, data to random memory addresses  it is not immediately obvious that a description of similarity can be extracted. However, when plotting the EH consensus against the Euclidean distance between vectors, as done in figure~\ref{fig:EH_euclid_norms}, an observable correlation emerges. 
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.5\linewidth]{images/euclid_vs_EH.png}
-    \caption{Ensemble hashing consensus for the correct grouping of a test structure to a base structure (c.f. section~\ref{sec:benchmarking} for further details) at various normalization array sizes compared to the Euclidean distance of global descriptor vectors. \(n\) represents the size of the noramlization array for each EH consensus}
-    \label{fig:EH_euclid_norms}
-\end{figure}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{images/euclid_vs_EH.png}
+%     \caption{Ensemble hashing consensus for the correct grouping of a test structure to a base structure (c.f. section~\ref{sec:benchmarking} for further details) at various normalization array sizes compared to the Euclidean distance of global descriptor vectors. \(n\) represents the size of the noramlization array for each EH consensus}
+%     \label{fig:EH_euclid_norms}
+% \end{figure}
 
-Furthermore, this correlation appears to increase in strength as more normalizations are added to the EH DCA. This indicates a numerical relationship between the EH consensus and the Euclidean distance. This plot also shows that 10 normalizations is likely insufficient to represent the global descriptor and therefore to correctly identify duplicates.  By applying various operations to the EH consensus data and fitting to a linear plot we find the operation that best represents our relationship.
+% Furthermore, this correlation appears to increase in strength as more normalizations are added to the EH DCA. This indicates a numerical relationship between the EH consensus and the Euclidean distance. This plot also shows that 10 normalizations is likely insufficient to represent the global descriptor and therefore to correctly identify duplicates.  By applying various operations to the EH consensus data and fitting to a linear plot we find the operation that best represents our relationship.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.5\linewidth]{images/euclid_vs_EH_fit.png}
-    \caption{Ensemble hashing consensus with various operations applied against the Euclidean distance. A linear fit is applied to the data and the root mean standard deviation is found for the data against the fit. The normalization array size for all is 500}
-    \label{fig:EH_euclid_fit}
-\end{figure}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{images/euclid_vs_EH_fit.png}
+%     \caption{Ensemble hashing consensus with various operations applied against the Euclidean distance. A linear fit is applied to the data and the root mean standard deviation is found for the data against the fit. The normalization array size for all is 500}
+%     \label{fig:EH_euclid_fit}
+% \end{figure}
 
-Figure~\ref{fig:EH_euclid_fit} shows that a linear fit is insufficient to be predictive for the Euclidean distance from the EH consensus method. Quadratic and cubic fitting show improvements but the most natural fit, of operations tested, is the logarithmic with lowest root mean standard deviation (RMSD). To ensure a similar slope as the other methods the logarithmic conversion is actually
+% Figure~\ref{fig:EH_euclid_fit} shows that a linear fit is insufficient to be predictive for the Euclidean distance from the EH consensus method. Quadratic and cubic fitting show improvements but the most natural fit, of operations tested, is the logarithmic with lowest root mean standard deviation (RMSD). To ensure a similar slope as the other methods the logarithmic conversion is actually
 
 \begin{gather}\label{eq:log_member_conversion}
     \mu_G(x)=1-\frac{\ln(x(G)+\frac{1}{N})}{-\ln(N)}
@@ -421,25 +462,44 @@ Figure~\ref{fig:EH_euclid_fit} shows that a linear fit is insufficient to be pre
 
 where \(\mu_G(x)\) is a transformed EH consensus data point for the global descriptor, \(x\), being a duplicate of \(G\), and \(N\) is the size of the normalization array. 
 
-This relationship allows us to interconvert between Euclidean and EH consensus. Furthermore, it shows that a degree of similarity can be inferred from the the EH consensus. 
+% This relationship allows us to interconvert between Euclidean and EH consensus. Furthermore, it shows that a degree of similarity can be inferred from the the EH consensus. 
 % We represent our membership score using the transformation in equation~\ref{eq:log_member_conversion} throughout the paper to allow for easier interconversion and because it provides a means of normalization such that 1 indicates strong similarity and 0 and indicates strong disparity. This framework enables us to more effectivly use the algebra associated with fuzzy set theory.\cite{klir_fuzzy}
 
 \section{Two Group Interpolation}\label{sec:2gi_plots}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{images/2LJ_interpolation.png}
-    \caption{The uniqueness, determined by a duplication detection algorithm (DDA), of the variable x isomer (VxI) in a group containing the low x isomer (LxI) and the equidistant x isomer (ExI) as the position of the central x atom (red) is varied between the equilibrium bond distance of an outer atom (grey) and a position equidistant from both outer atoms. The DDAs were tuned using different positional variations to a target standard deviation (\(\sigma\)) which is related to the Lennard-Jones (LJ) temperature using equation~\ref{eq:std_dev_to_t}. Each \(\sigma\) is denoted by a dashed line occurring around the LxI and ExI isomers. A perfect DDA will result in the uniqueness for a given temperature changing at the equivalent \(\sigma\) boundary. A zoomed in version about the ExI is shown in figure~\ref{fig:2lj_interpolation_zoom}}
-    \label{fig:lj2_interpolation}
-\end{figure}
-\subsection{the perfect plot}
-\subsection{Zoomed-in Standard Deviation Region}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.5\linewidth]{images/2LJ_interpolation_zoom.png}
-    \caption{The uniqueness, determined by a duplication detection algorithm (DDA), of the variable x isomer (VxI) in a group containing the low x isomer (LxI) and the equidistant x isomer (ExI) as the position of the central x atom (red) is varied between the equilibrium bond distance of an outer atom (grey) and a position equidistant from both outer atoms. The DDAs were tuned using different positional variations to a target standard deviation (\(\sigma\)) which is related to the Lennard-Jones (LJ) temperature using equation~\ref{eq:std_dev_to_t}. Each \(\sigma\) is denoted by a dashed line occurring around the LxI and ExI isomers. A perfect DDA will result in the uniqueness for a given temperature changing at the equivalent \(\sigma\) boundary. This plot is a zoomed in verion of figure~\ref{fig:lj2_interpolation} about the ExI.}
-    \label{fig:2lj_interpolation_zoom}
-\end{figure}
-\subsection{Algorithms}
+In the main text we outline the two group interpolation benchmark. Here we provide the equations necessary to calculate the \(Q_{2-GI}\) score precisely as well as a full break down of the steps taken to produce the benchmark for the linear case in algorithm~\ref{alg:2gi} and the generalised LJ cluster case in algorithm~\ref{alg:2gi_lj}.
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{images/2LJ_interpolation.png}
+%     \caption{The uniqueness, determined by a duplication detection algorithm (DDA), of the variable x isomer (VxI) in a group containing the low x isomer (LxI) and the equidistant x isomer (ExI) as the position of the central x atom (red) is varied between the equilibrium bond distance of an outer atom (grey) and a position equidistant from both outer atoms. The DDAs were tuned using different positional variations to a target standard deviation (\(\sigma\)) which is related to the Lennard-Jones (LJ) temperature using equation~\ref{eq:std_dev_to_t}. Each \(\sigma\) is denoted by a dashed line occurring around the LxI and ExI isomers. A perfect DDA will result in the uniqueness for a given temperature changing at the equivalent \(\sigma\) boundary. A zoomed in version about the ExI is shown in figure~\ref{fig:2lj_interpolation_zoom}}
+%     \label{fig:lj2_interpolation}
+% \end{figure}
+% \subsection{the perfect plot}
+% \subsection{Zoomed-in Standard Deviation Region}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{images/2LJ_interpolation_zoom.png}
+%     \caption{The uniqueness, determined by a duplication detection algorithm (DDA), of the variable x isomer (VxI) in a group containing the low x isomer (LxI) and the equidistant x isomer (ExI) as the position of the central x atom (red) is varied between the equilibrium bond distance of an outer atom (grey) and a position equidistant from both outer atoms. The DDAs were tuned using different positional variations to a target standard deviation (\(\sigma\)) which is related to the Lennard-Jones (LJ) temperature using equation~\ref{eq:std_dev_to_t}. Each \(\sigma\) is denoted by a dashed line occurring around the LxI and ExI isomers. A perfect DDA will result in the uniqueness for a given temperature changing at the equivalent \(\sigma\) boundary. This plot is a zoomed in verion of figure~\ref{fig:lj2_interpolation} about the ExI.}
+%     \label{fig:2lj_interpolation_zoom}
+% \end{figure}
+
+
+In the main text we defined the \(Q_{\text{2GI}}\) metric as the sum of \(q_\text{in}\) and \(q_\text{out}\) subtracting one, where \(q_\text{in}\) is a measure of how well an algorithm identifies structures that should be considered duplicates and \(q_\text{out}\) measures how well a DDA is able to distinguish a unique structure. Because we only work along the one dimensional interpolation coordinate  we can quantify \(q_\text{in}\) as the region of correct prediction along the interpolation path and within the tolerance radii of either of the key structures. We can express this as
+
+\begin{gather}
+    q_{\text{in}}=1-\left(\frac{1}{2\sigma_A}\,\int^{s_A}_{s_A+\sigma_A(x)}\delta(\vec{s_I}(x)) dx + \frac{1}{2\sigma_B}\,\int^{s_B-\sigma_B(x)}_{s_B}\delta(\vec{s_I}(x)) dx\right) ,
+\end{gather}
+
+where \(s_A\) is the key structure A, \(\vec{s_I}\) are the interpolated structures along the interpolation path, \(\delta\) is the Kronecker delta determining the uniqueness of a structure, \(\sigma_A\) is the standard deviation of the positions about \(s_A\) generated during the PDR process. Likewise we can define the \(q_\text{out}\) as the area of correct prediction along the interpolation path and outside the tolerance radii.
+
+
+\begin{gather}
+    q_{\text{out}}=\frac{1}{s_B-\sigma_B - s_A -\sigma_A}\int^{s_B-\sigma_B}_{s_A+\sigma_A
+    }\delta(\vec{s_I}(x)) dx
+\end{gather}
+
+The \(Q_{\text{2-GI}}\) score allows us to compare the relative ability of a DDA to correctly predict a structures uniqueness or similarity to known structures. A score of 0 indicates that there is likely no correlation between the duplicate detection the interpolated structure. A score of 1 indicates `perfect' detection where the transition from \(\delta = 0\) to \(\delta = 1\) occurs at exactly \(s_A + \sigma_A\) and returns to \(\delta=0\) at \(s_B - \sigma_B\). Any negative score indicates a serious problem as this implies that the DDA is assigning uniqueness when it should be assigning duplicates and vice versa.
+
+
 \begin{algorithm}[H]
 \caption{Constructing the Two Group Interpolation Benchmark for a two-atom cluster}\label{alg:2gi}
 \begin{algorithmic}[1]
@@ -489,44 +549,16 @@ This relationship allows us to interconvert between Euclidean and EH consensus. 
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{2GI metric equations}\label{sec:2gi_metric}
-
-where \(q_\text{in}\) is a measure of how well an algorithm identifies structures that should be considered duplicates and \(q_\text{out}\) measures how well a DDA is able to distinguish a unique structure. Because we only work along the one dimensional interpolation coordinate  we can quantify \(q_\text{in}\) as the region of correct prediction along the interpolation path and within the tolerance radii of either of the key structures. We can express this as
-
-\begin{gather}
-    q_{\text{in}}=1-\left(\frac{1}{2\sigma_A}\,\int^{s_A}_{s_A+\sigma_A(x)}\delta(\vec{s_I}(x)) dx + \frac{1}{2\sigma_B}\,\int^{s_B-\sigma_B(x)}_{s_B}\delta(\vec{s_I}(x)) dx\right) ,
-\end{gather}
-
-where \(s_A\) is the key structure A, \(\vec{s_I}\) are the interpolated structures along the interpolation path, \(\delta\) is the Kronecker delta determining the uniqueness of a structure, \(\sigma_A\) is the standard deviation of the positions about \(s_A\) generated during the PDR process. Likewise we can define the \(q_\text{out}\) as the area of correct prediction along the interpolation path and outside the tolerance radii.
 
 
-\begin{gather}
-    q_{\text{out}}=\frac{1}{s_B-\sigma_B - s_A -\sigma_A}\int^{s_B-\sigma_B}_{s_A+\sigma_A
-    }\delta(\vec{s_I}(x)) dx
-\end{gather}
-
-The \(Q_{\text{2-GI}}\) score allows us to compare the relative ability of a DDA to correctly predict a structures uniqueness or similarity to known structures. A score of 0 indicates that there is likely no correlation between the duplicate detection the interpolated structure. A score of 1 indicates `perfect' detection where the transition from \(\delta = 0\) to \(\delta = 1\) occurs at exactly \(s_A + \sigma_A\) and returns to \(\delta=0\) at \(s_B - \sigma_B\). Any negative score indicates a serious problem as this implies that the DDA is assigning uniqueness when it should be assigning duplicates and vice versa.
-
-\section{Scaling Laws}\label{sec:scaling}
-\subsection{Fits}\label{sec:scaling_fits}
-\begin{figure}
-    \centering
-    \includegraphics[width=0.5\linewidth]{images/timings_and_memory_fit.png}
-    \caption{A polynomial fit of figure~\ref{fig:timings_and_memory}}
-    \label{fig:timings_and_memory_fit}
-\end{figure}
-
-\section{Tolerance Tuning Algorithms}\label{sec:tuning}
-\subsection{Natural Tolerane Plateau Probe}\label{sec:ntpp}
-We have made a way of determining this called natural tolerance plateau probe (NTPP). NTPP is performed for a given dataset by determining the loosest value at which all structures are considered unique and the tightest value at which all structures are considered duplicates. We then interpolate between those tolerance values for a given number of steps\footnote{We can normalize this process by making the number of steps equal to the number of structures in the dataset we are tuning} and determine the number of predicted unique structures using our DDA. When the gradient of this probe over tolerance values is close to 0 we have reached a point at which changing the tolerance does not affect the number of structures predicted to be unique. The existence of a tolerance stability plateau implies the existence of structures in our dataset that are mutually unique/similar enough that small changes in tolerance do not affect their classification. We show some examples plots of the NTPP plateaus in section~\ref{sec:ntpp}. 
-This results in several candidate values via the center of each plateau. Depending on a user's case different values will be more appropriate. For structure matching we typically go with the plateau with the smallest tolerance value.
-
-For the case where every structure is equally different/similar then the relationship is linear. For cases similar to this fictional scenario i.e. multiple small plateaus, it is difficult to determine a natural grouping. This can be because there is no natural way to group the descriptors. Also prior to needing a DDA one might not have a large dataset of structures to use. In these cases one may need to turn to our second method of tolerance selection: perturbed dataset reclustering (PDR). 
-
-
-\subsection{Perturbed Dataset Recovery}\label{sec:pdr}
-
-PDR was inspired by \citeauthor{cedrics_paper}'s approach to determining reasonable tolerance values.\cite{TODO} \citeauthor{TODO} perform small molecular dynamics calculations on a given structure, with differing seeds, then perform a local optimisation on the generated structures such that the geometries fall back to being very similar, but not exactly the same structures, the spread of these values can then be mapped such that a tolerance value will ensure these structures are classified as the same.
+% \section{Scaling Laws}\label{sec:scaling}
+% \subsection{Fits}\label{sec:scaling_fits}
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{images/timings_and_memory_fit.png}
+%     \caption{A polynomial fit of figure~\ref{fig:timings_and_memory}}
+%     \label{fig:timings_and_memory_fit}
+% \end{figure}
 
 We innovate on this method by replacing the molecular dynamics with a simple positional rattle\cite{hjorth_larsen_atomic_2017} and removing the local optimisation step altogether. We then generate a dataset based on a small number of provided key structures whose positions slightly perturbed by a given standard deviation. Provided the perturbations are significantly smaller than the difference between the key structures in the original dataset, a range of tolerances (a plateau) will exist such that the number of returned unique structures  naturally clustered into the number of structure in the original dataset. We then find the edges of this plateau using a binary search  method (c.f. algorithm~\ref{alg:binary_search}) and take the central tolerance value as the value to take forward.
 

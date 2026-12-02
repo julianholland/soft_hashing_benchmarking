@@ -87,10 +87,9 @@
 \citation{zhu_fingerprint_2016,donaldson_genetic_2024,therrien_matching_2020,mighell_lattice_2002}
 \citation{lv_particle-swarm_2012,holland_asynchronous_2024,de_comparing_2016,mavracic_similarity_2018,cheng_mapping_2020,karabin_entropy-maximization_2020,stocker_machine_2020,timmermann_data-efficient_2021,holland_workflow_2023,lonie_identifying_2012,widdowson_average_2022,valle_crystal_2010}
 \citation{siron_lemat-bulk_2025,hinuma_hashing_2024,ongari_data-driven_2022,christiansen_atomistic_2022}
-\citation{probst_probabilistic_2018}
 \citation{siron_lemat-bulk_2025}
 \citation{siron_lemat-bulk_2025}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Collection of duplicate detection algorithm (DDA) types. For each DDA we predict a scaling law (actual implementation will in the respective codes will likely vary) for the construction of the distance matrix/hash array and the cost of adding to the distance matrix/hash addition, the ability to give a similarity estimate (not just a binary same or not same), whether any listed examples enable you to use your own global descriptor, and whether this algorithm has been applied to atomistic materials before. A full breakdown of how we assigned each paper to the respective categories can be found in section~\ref {sec:lit_ddas}, some papers' DDAs were too different to properly categorize (\mciteCiteA  {\@auxout }{main}{\relax }{\relax }{\citenum  }{zhu_fingerprint_2016, donaldson_genetic_2024, therrien_matching_2020, mighell_lattice_2002} ), they are instead included in the full table~\ref {tab:lit_ddas}.}}{7}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Collection of duplicate detection algorithm (DDA) types. For each DDA we predict a scaling law (actual implementations in the respective codes will likely vary) for the construction of the distance matrix/hash array and the cost of adding to the distance matrix/hash addition, the ability to give a similarity estimate (not just a binary same or not same), whether small fluctuations to input data of the global descriptor can be tolerated, and whether this algorithm has been applied to atomistic materials before. A full breakdown of how we assigned each paper to the respective categories can be found in section~\ref {sec:lit_ddas}, some papers' DDAs were too different to properly categorize (\mciteCiteA  {\@auxout }{main}{\relax }{\relax }{\citenum  }{zhu_fingerprint_2016, donaldson_genetic_2024, therrien_matching_2020, mighell_lattice_2002} ), they are instead included in the full table~\ref {tab:lit_ddas}.}}{7}{}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
 \newlabel{tab:summary_requirments}{{1}{7}{}{}{}}
 \citation{de_comparing_2016}
@@ -101,7 +100,7 @@
 \citation{gordon_constructing_1990}
 \citation{gordon_constructing_1990}
 \citation{siron_lemat-bulk_2025}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Duplication Detection Algorithms}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Duplicate Detection Algorithms}{9}{}\protected@file@percent }
 \newlabel{sec:ddas}{{2.2}{9}{}{}{}}
 \@writefile{toc}{\contentsline {paragraph}{Distance Matrix}{9}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Single Hashing}{9}{}\protected@file@percent }
@@ -112,47 +111,46 @@
 \newlabel{sec:tuning}{{2.3}{11}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {3}Benchmarking}{12}{}\protected@file@percent }
 \newlabel{sec:benchmarking}{{3}{12}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Two Group Interpolation}{12}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Simplified depiction of the basis of the two two-group interpolation. Structure A and B are two distinct atomic structures connected by a geometric transformation of their coordinates. The circles surrounding these points represent the radii proportional to the tolerance value of the DDA. They effectively represent the volume in which a DDA should consider equivalent to the original structure. Outside of these spheres a DDA should classify these structures as unique. }}{12}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Two-Group Interpolation}{12}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Simplified depiction of the basis of the two-group interpolation. Structure A and B are two distinct atomic structures connected by a geometric transformation of their coordinates. The circles surrounding these points represent the radii proportional to the tolerance value of the DDA. They effectively represent the volume in which a DDA should consider equivalent to the original structure. Outside of these spheres a DDA should classify these structures as unique. }}{12}{}\protected@file@percent }
 \newlabel{fig:2gi_cartoon}{{2}{12}{}{}{}}
 \newlabel{eq:q2gi}{{1}{13}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces  \(Q_{\text  {2-GI}}\) scores of the SH, MH, and DM DDAs using the ADV descriptor for different perturbation magnitudes. Perturbation magnitudes are the standard deviation of the rattle function applied to the atoms, Lennard Jones temperature is determined from the standard deviation of Lennard Jones potential energies as described in section~\ref {sec:temp_e_dataset}, the number of structures used to tune the tolerance and find the temperature is 2250, which are converged such that the the atomic position of the moving atom is consistently within 0.1\% of the rattle target value. The intra-bar colouring represents the relative proportional contributions of \(q_{\text  {in}}\) and \(q_{\text  {out}}\) to the overall \(Q_{\text  {2-GI}}\). The error bars for of the hashing methodologies were found by performing the same test with 5 random seeds used to select the perturbation array (c.f. section~\ref {sec:mh}). }}{14}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces  \(Q_{\text  {2-GI}}\) scores of the SH, MH, and DM DDAs using the ADV descriptor for different perturbation magnitudes. Perturbation magnitudes are the standard deviation of the rattle function applied to the atoms, Lennard-Jones temperature is determined from the standard deviation of Lennard-Jones potential energies as described in section~\ref {sec:temp_e_dataset}.}}{14}{}\protected@file@percent }
 \newlabel{fig:q2gi_2lj}{{3}{14}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces The low-x isomer (LxI) and equidistant-x isomer (ExI) for LJ clusters 2, 10, and 100. }}{16}{}\protected@file@percent }
-\newlabel{fig:lj_lxi_exi}{{4}{16}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Cumulative score of two group interpolations for Lennard Jones clusters 2-10. Individual cluster size contributions are shown with proportional color intensity to cluster size. Hashing based methods were run 5 times with different perturbation array seeds to get an average. The horizontal grid was drawn such that each horizontal line corresponds to where each contribution of individual LJ cluster \(Q_{\text  {2-GI}}\)'s should be to get a \(\mu Q_{\text  {2-GI}}\) of 1 }}{17}{}\protected@file@percent }
-\newlabel{fig:cumulative_q2gi}{{5}{17}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces The low-x isomer (LxI) and equidistant-x isomer (ExI) for LJ clusters 2, 10, and 100. }}{15}{}\protected@file@percent }
+\newlabel{fig:lj_lxi_exi}{{4}{15}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Cumulative score of two-group interpolations for Lennard-Jones clusters 2-10. Individual cluster size contributions are shown with proportional color intensity to cluster size. Hashing based methods were run 5 times with different perturbation array seeds to get an average. The horizontal grid was drawn such that each horizontal line corresponds to where each contribution of individual LJ cluster \(Q_{\text  {2-GI}}\)'s should be to get a \(\mu Q_{\text  {2-GI}}\) of 1 }}{16}{}\protected@file@percent }
+\newlabel{fig:cumulative_q2gi}{{5}{16}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}LJ38 cluster recovery (Placeholder)}{17}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces \(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the GlobalSOAP (left), ADV (middle), and MBTR (right) GDs. The tolerance was set that so a dataset containing only the original structures would label them all as unique, the maximum value that allows this was chosen.}}{19}{}\protected@file@percent }
-\newlabel{fig:lj38_benchmark}{{6}{19}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces \(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the \textsc  {GlobalSOAP} (left), ADV (middle), and MBTR (right) GDs. The tolerance was set so that a dataset containing only the original structures would label them all as unique, the maximum value that allows this was chosen.}}{18}{}\protected@file@percent }
+\newlabel{fig:lj38_benchmark}{{6}{18}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Timings for large datasets}{19}{}\protected@file@percent }
 \newlabel{sec:timings}{{3.3}{19}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left), the total time it takes to construct the full dataset (middle), and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomised atomic structures in the dataset then using the DDAs to check their uniqueness and add them to the dataset. we take the average time to repeat this process in 250 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH), single hashing (SH), distance matrix (DM) and hybrid multi hashing (MH-hybrid) DDAs (c.f. section~\ref {sec:ddas}). For DM the memory shown is the filled part of the \textsf  {numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}}{20}{}\protected@file@percent }
-\newlabel{fig:timings_and_memory}{{7}{20}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left), the total time it takes to construct the full dataset (middle), and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomized atomic structures in the dataset then using the DDAs to check their uniqueness and add them to the dataset. We take the average time to repeat this process in 250 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH), single hashing (SH), distance matrix (DM) and hybrid multi hashing (MH-hybrid) DDAs (c.f. section~\ref {sec:ddas}). For DM the memory shown is the filled part of the \textsf  {numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}}{19}{}\protected@file@percent }
+\newlabel{fig:timings_and_memory}{{7}{19}{}{}{}}
 \citation{martirossyan_all_2025}
 \citation{martirossyan_all_2025}
 \citation{pickard_airss_2020}
-\citation{original_finder_of_the_dupes}
-\citation{original_finder_of_the_dupes}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Application}{21}{}\protected@file@percent }
-\newlabel{sec:application}{{4}{21}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Carbon-VII}{21}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Application}{20}{}\protected@file@percent }
+\newlabel{sec:application}{{4}{20}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Carbon-VII}{20}{}\protected@file@percent }
+\newlabel{sec:cvii}{{4.1}{20}{}{}{}}
 \citation{martirossyan_all_2025}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Number of structures eliminated using deduplication with changing tolerance value for the single hashing (SH), multi hashing (MH), and distance matrix (DM) duplicate detection algorithms (DDAs) for the ADV, MBTR, and \textsc  {GlobalSOAP} global descriptors. The tolerances used were from 0 to the value that returns approximately 5\% of the total number of structures. The range of these tolerance values were normalized so that they can be directly compared.}}{21}{}\protected@file@percent }
+\newlabel{fig:cvii-probe}{{8}{21}{}{}{}}
 \citation{pozdnyakov_randomly-displaced_2020}
 \citation{pozdnyakov_randomly-displaced_2020}
 \citation{pozdnyakov_randomly-displaced_2020}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Number of structures eliminated using deduplication with changing tolerance value for the single hashing (SH), multi hashing (MH), and distance matrix (DM) duplicate detection algorithms (DDAs) for the ADV, MBTR, and Global SOAP global descriptors. The tolerances used were from 0 to the value that returns approximately 10\% of the target number of structures for 100 evenly spaced increments. The range of these tolerance values were normalized so that they can be directly compared.}}{22}{}\protected@file@percent }
-\newlabel{fig:cvii-probe}{{8}{22}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Methane}{23}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces to be written}}{24}{}\protected@file@percent }
-\newlabel{fig:methane_res}{{9}{24}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces to be written}}{24}{}\protected@file@percent }
-\newlabel{fig:methane_pca_overlap}{{10}{24}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Methane}{22}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces (left) The distribution of the relative uniqueness of the 20 million randomly generated trial structures, with the 100 most unique structures highlighted in orange. (middle) The most unique structure found carbon is grey and hydrogen atoms are white, and (right) a PCA representation of 64-dimensional ADV GD in 60x60 hexagonal buckets. The darkness indicates the population denisty and the orange points are the 100 most unique trial structures.}}{23}{}\protected@file@percent }
+\newlabel{fig:methane_res}{{9}{23}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Each panel shows the PCA representation of the 64-dimensional ADV GD methane structures, with the overlap between the trial and dataset structures (left), exclusively trial (middle), and exclusively dataset (right) structures.}}{23}{}\protected@file@percent }
+\newlabel{fig:methane_pca_overlap}{{10}{23}{}{}{}}
 \@writefile{toc}{\contentsline {paragraph}{Possibly for a future paper.}{24}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces to be written}}{25}{}\protected@file@percent }
-\newlabel{fig:methane_path}{{11}{25}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Conclusions}{26}{}\protected@file@percent }
-\newlabel{sec:conclusions}{{5}{26}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces (left) The PCA representation of the 64-dimensional ADV GD methane structures, overlayed are the paths taken through this space. Thin blue lines indicate the 200 sampled Boltzmann walks, the orange line indicates the boltzmann path with the highest probability and the green lines shows the path with the least amount of uphill steps. (right) is the same paths but projected onto a relative energy scale. The median energy of all the boltzmann walks is also shown}}{24}{}\protected@file@percent }
+\newlabel{fig:methane_path}{{11}{24}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Conclusions}{25}{}\protected@file@percent }
+\newlabel{sec:conclusions}{{5}{25}{}{}{}}
 \bibdata{acs-main,references}
 \bibcite{fletcher_optimal_2025}{{1}{}{{Fletcher et~al.}}{{Fletcher, Bartók, and Pártay}}}
 \bibcite{holland_workflow_2023}{{2}{}{{Holland et~al.}}{{Holland, Demeyere, Bhandari, Hanke, Milman, and Skylaris}}}
@@ -163,8 +161,8 @@
 \bibcite{lv_particle-swarm_2012}{{7}{}{{Lv et~al.}}{{Lv, Wang, Zhu, and Ma}}}
 \bibcite{karabin_entropy-maximization_2020}{{8}{}{{Karabin and Perez}}{{Karabin, and Perez}}}
 \bibcite{stocker_machine_2020}{{9}{}{{Stocker et~al.}}{{Stocker, Csányi, Reuter, and Margraf}}}
-\@writefile{toc}{\contentsline {section}{Acknowledgments}{27}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{References}{27}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Acknowledgments}{26}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{26}{}\protected@file@percent }
 \bibcite{timmermann_data-efficient_2021}{{10}{}{{Timmermann et~al.}}{{Timmermann, Lee, Staacke, Margraf, Scheurer, and Reuter}}}
 \bibcite{hinuma_hashing_2024}{{11}{}{{Hinuma}}{{}}}
 \bibcite{valle_crystal_2010}{{12}{}{{Valle and Oganov}}{{Valle, and Oganov}}}
@@ -190,16 +188,17 @@
 \bibcite{ruddigkeit_enumeration_2012}{{32}{}{{Ruddigkeit et~al.}}{{Ruddigkeit, Van~Deursen, Blum, and Reymond}}}
 \bibcite{probst_probabilistic_2018}{{33}{}{{Probst and Reymond}}{{Probst, and Reymond}}}
 \bibcite{charikar_similarity_2002}{{34}{}{{Charikar}}{{}}}
-\bibcite{meyer_reverse_2025}{{35}{}{{Meyer et~al.}}{{Meyer, Duigou, Gricourt, and Faulon}}}
-\bibcite{s_nair_interpretable_2025}{{36}{}{{S.~Nair et~al.}}{{S.~Nair, Foppa, and Scheffler}}}
-\bibcite{bartok_representing_2013}{{37}{}{{Bartók et~al.}}{{Bartók, Kondor, and Csányi}}}
-\bibcite{therrien_matching_2020}{{38}{}{{Therrien et~al.}}{{Therrien, Graf, and Stevanović}}}
-\bibcite{mighell_lattice_2002}{{39}{}{{Mighell}}{{}}}
-\bibcite{ongari_data-driven_2022}{{40}{}{{Ongari et~al.}}{{Ongari, Talirz, Jablonka, Siderius, and Smit}}}
-\bibcite{gordon_constructing_1990}{{41}{}{{Gordon}}{{}}}
-\bibcite{pozdnyakov_randomly-displaced_2020}{{42}{2020}{{Pozdnyakov et~al.}}{{Pozdnyakov, Willatt, and Ceriotti}}}
-\mciteSetMaxCount{main}{bibitem}{42}
+\bibcite{broder_min-wise_1998}{{35}{1998}{{Broder et~al.}}{{Broder, Charikar, Frieze, and Mitzenmacher}}}
+\bibcite{meyer_reverse_2025}{{36}{}{{Meyer et~al.}}{{Meyer, Duigou, Gricourt, and Faulon}}}
+\bibcite{s_nair_interpretable_2025}{{37}{}{{S.~Nair et~al.}}{{S.~Nair, Foppa, and Scheffler}}}
+\bibcite{bartok_representing_2013}{{38}{}{{Bartók et~al.}}{{Bartók, Kondor, and Csányi}}}
+\bibcite{therrien_matching_2020}{{39}{}{{Therrien et~al.}}{{Therrien, Graf, and Stevanović}}}
+\bibcite{mighell_lattice_2002}{{40}{}{{Mighell}}{{}}}
+\bibcite{ongari_data-driven_2022}{{41}{}{{Ongari et~al.}}{{Ongari, Talirz, Jablonka, Siderius, and Smit}}}
+\bibcite{gordon_constructing_1990}{{42}{}{{Gordon}}{{}}}
+\bibcite{pozdnyakov_randomly-displaced_2020}{{43}{2020}{{Pozdnyakov et~al.}}{{Pozdnyakov, Willatt, and Ceriotti}}}
+\mciteSetMaxCount{main}{bibitem}{43}
 \mciteSetMaxCount{main}{subitem}{1}
 \mciteSetMaxWidth{main}{bibitem}{770040}
 \mciteSetMaxWidth{main}{subitem}{0}
-\gdef \@abspage@last{31}
+\gdef \@abspage@last{30}
