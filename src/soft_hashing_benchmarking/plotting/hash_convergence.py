@@ -108,7 +108,8 @@ def plot_model(pair_files: dict[float, dict[int, Path]], output_path: Path) -> P
             if row == 0:
                 ax.set_title(f"L = {length}", fontsize=10)
             if col == 0:
-                ax.set_ylabel(f"change scale {scale:g}\nshared fraction x")
+                ax.set_ylabel(rf"$\sigma = {scale:g}$"
+                              "\nshared fraction x")
             if row == len(scales) - 1:
                 ax.set_xlabel("Euclidean distance")
     axes[0, 0].legend(frameon=False, fontsize=8)
@@ -157,7 +158,7 @@ def plot_mu(pair_files: dict[int, Path], output_path: Path, change_scale: float,
             if row == len(frames) - 1:
                 ax.set_xlabel("Euclidean distance")
     fig.suptitle(
-        rf"$\mu_N = 1 + \ln(x + 1/N)/\ln N$ vs distance (change scale {change_scale:g}, seed {seed}); "
+        rf"$\mu_N = 1 + \ln(x + 1/N)/\ln N$ vs distance ($\sigma = {change_scale:g}$, seed {seed}); "
         "black: kernel model, dashed: fit $a + b \\ln D$"
     )
     fig.tight_layout()
@@ -196,7 +197,7 @@ def plot_summary(summary_file: Path, output_path: Path) -> Path:
             ax.set_ylabel(label)
             if row == len(scales) - 1:
                 ax.set_xlabel("Number of hashes N")
-        axes[row, 0].set_title(f"change scale {scale:g}", loc="left", fontsize=10)
+        axes[row, 0].set_title(rf"$\sigma = {scale:g}$", loc="left", fontsize=10)
         for ax in axes[row, :2]:
             ax.set_ylim(top=1.0)
         top = at_scale[at_scale["Hashes"] == hashes[0]][("Model RMSE", "mean")].max()
@@ -237,7 +238,7 @@ def plot_paper_mh_distance(
         ax.grid(alpha=0.3)
     axes[0, 0].set_ylabel(r"MH Distance $-\ln(x + 1/N)\,/\,\ln N$")
     axes[0, 0].legend(frameon=False, fontsize=8, loc="upper left", markerscale=3)
-    fig.suptitle(f"N = {hashes}, change scale {change_scale:g}")
+    fig.suptitle(rf"$N = {hashes}$, $\sigma = {change_scale:g}$")
     fig.tight_layout()
     fig.savefig(output_path, dpi=300)
     plt.close(fig)
@@ -268,7 +269,7 @@ def plot_paper_rank_rmse(
     ax.set_ylim(bottom=0)
     ax.set_xlabel("Number of Multi-Hash Perturbations N")
     ax.set_ylabel("Rank RMSE (MH vs Euclidean)")
-    ax.set_title(f"Change scale {change_scale:g}")
+    ax.set_title(rf"$\sigma = {change_scale:g}$")
     ax.grid(alpha=0.3)
     ax.legend(frameon=False)
     fig.tight_layout()

@@ -45,8 +45,9 @@ def test_structure_reclustering_run_and_plot(tmp_path):
     plot = load_script("benchmarks/structure_reclustering/plot_structure_reclustering.py")
     plot.main(output_dir=tmp_path)
     assert pngs(tmp_path) == sorted(
-        f"structure_reclustering_{kind}{fraction}.png"
-        for kind in ("tolerance_", "confusion_tolerance_", "q_lj38_tolerance_") for fraction in ("0.5", "1")
+        [f"structure_reclustering_{kind}{fraction}.png"
+         for kind in ("tolerance_", "confusion_tolerance_", "q_lj38_tolerance_") for fraction in ("0.5", "1")]
+        + [f"paper_structure_reclustering_q_lj38_tolerance_{fraction}.png" for fraction in ("0.5", "1")]
     )
     # every descriptor ran, on the same rattled structures (so one temperature per rattle std)
     temperatures = [pd.read_csv(tmp_path / gd / "confusion.csv").groupby("Rattle Std")["Temperature"].first()

@@ -38,10 +38,10 @@ def test_large_scale_hashing_run_and_plot(tmp_path):
 
     plot = load_script("benchmarks/large_scale_hashing/plot_large_scale_hashing.py")
     plot.main(output_dir=tmp_path)
-    assert pngs(tmp_path) == ["large_scale_hashing.png"]
+    assert pngs(tmp_path) == ["large_scale_hashing.png", "paper_large_scale_hashing.png"]
 
     # MH killed for memory: the plot draws the "MH reaches ... RAM" line at its status vector count
     pd.DataFrame([{"Variant": "MultiHashing_200", "Status": "killed: out of memory", "Vectors": 2700,
                    "Table GB": table_gb(2700, 200)}]).to_csv(tmp_path / "status_MultiHashing_200.csv", index=False)
     plot.main(output_dir=tmp_path, memory_max_gb=32)
-    assert pngs(tmp_path) == ["large_scale_hashing.png"]
+    assert pngs(tmp_path) == ["large_scale_hashing.png", "paper_large_scale_hashing.png"]

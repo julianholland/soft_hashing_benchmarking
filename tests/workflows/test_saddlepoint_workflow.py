@@ -46,6 +46,8 @@ def test_saddlepoint_run_and_plot(tmp_path):
         ["cumulative_q2gi_bar_chart_all_sizes.png", "final_q2gi_bar_chart_size_2.png", "final_q2gi_bar_chart_size_3.png"]
         + [f"perturbation_magnitude_{m}_size_{s}.png" for m in (0.01, 0.001) for s in (2, 3)]
     )
+    assert (tmp_path / "saddlepoint_mean_q2gi.png").is_file()
+    assert (tmp_path / "paper_saddlepoint_mean_q2gi.png").is_file()
 
 
 def test_default_descriptors():
@@ -53,6 +55,9 @@ def test_default_descriptors():
     descriptors = run.default_global_descriptors()
     assert [str(gd) for gd in descriptors] == ["ADV", "MBTR", "GlobalSOAP"]
     assert descriptors[0].gd_dimensions is None  # natural size, as in the paper
+    selected = run.default_global_descriptors(run.RUN_DESCRIPTORS)
+    assert [str(gd) for gd in selected] == ["MBTR", "GlobalSOAP"]
+    assert all(gd.dimensions == run.MBTR_SOAP_DIMENSIONS for gd in selected)
 
 
 @pytest.mark.parametrize("make_descriptor", [MBTRDescriptor, GlobalSOAPDescriptor], ids=["MBTR", "GlobalSOAP"])

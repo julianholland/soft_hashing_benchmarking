@@ -18,7 +18,8 @@ Also per tolerance fraction:
   removed-parent queries are as visible as the 1800 kept-parent ones). Each subcaption gives
   :math:`Q_{LJ38}` (``q_lj38``): the fraction of correct predictions, (TP + TN) / total.
 - ``structure_reclustering_q_lj38_tolerance_<fraction>.png``: :math:`Q_{LJ38}` against rattle std, one panel per
-  descriptor, one line per DDA.
+  descriptor, one line per DDA; y-axis "Fraction of correct assignments", no title (the fraction is in the file name).
+  ``paper_structure_reclustering_q_lj38_tolerance_<fraction>.png`` is the same plot with much larger text.
 """
 
 from pathlib import Path
@@ -200,28 +201,36 @@ def plot_confusion_matrices(confusions: dict[str, pd.DataFrame], fraction: float
     return output_path
 
 
-def plot_q_lj38(confusions: dict[str, pd.DataFrame], fraction: float, output_path: Path) -> Path:
-    """:math:`Q_{LJ38}` against rattle std at ``fraction``: a panel per descriptor, a line per DDA."""
+PAPER_FONT_SIZE = 24
+PAPER_STYLE = {"font.size": PAPER_FONT_SIZE, "axes.titlesize": PAPER_FONT_SIZE, "legend.fontsize": PAPER_FONT_SIZE - 3,
+               "lines.linewidth": 2.5, "lines.markersize": 7}  # the paper versions of the line graphs
+
+
+def plot_q_lj38(confusions: dict[str, pd.DataFrame], fraction: float, output_path: Path, paper: bool = False) -> Path:
+    """:math:`Q_{LJ38}` against rattle std at ``fraction``: a panel per descriptor, a line per DDA. ``paper``: the same
+    plot with much larger text (``PAPER_STYLE``)."""
     panels = _fraction_panels(confusions, fraction)
     labels = _ordered_labels(pd.concat(panels.values())["DDA"])
-    fig, axes = plt.subplots(1, len(panels), figsize=(3.6 * len(panels), 3.4), dpi=300, sharey=True, squeeze=False)
-    axes = axes[0]
-    for ax, (name, panel) in zip(axes, panels.items()):
-        for label in labels:
-            rows = panel[panel["DDA"] == label].sort_values("Rattle Std")
-            shorthand = get_shorthand_name(label)
-            ax.plot(rows["Rattle Std"], [q_lj38(r) for _, r in rows.iterrows()], marker="o", markersize=4,
-                    color=get_hex_color_from_shorthand(shorthand), label=shorthand)
-        ax.set_xscale("log")
-        ax.set_xlabel(r"Rattle std ($\sigma$)")
-        ax.set_title(name, fontsize=9)
-        ax.grid(alpha=0.3)
-    axes[0].set_ylim(0, 1.02)
-    axes[0].set_ylabel("$Q_{LJ38}$")
-    axes[-1].legend(fontsize=7, frameon=False)
-    fig.suptitle(fraction_title(fraction), fontsize=10)
-    fig.tight_layout()
-    fig.savefig(output_path)
+    with plt.rc_context(PAPER_STYLE if paper else {}):
+        figsize = (7 * len(panels), 6.5) if paper else (3.6 * len(panels), 3.4)
+        fig, axes = plt.subplots(1, len(panels), figsize=figsize, dpi=300, sharey=True, squeeze=False)
+        axes = axes[0]
+        for ax, (name, panel) in zip(axes, panels.items()):
+            for label in labels:
+                rows = panel[panel["DDA"] == label].sort_values("Rattle Std")
+                shorthand = get_shorthand_name(label)
+                ax.plot(rows["Rattle Std"], [q_lj38(r) for _, r in rows.iterrows()], marker="o",
+                        markersize=None if paper else 4, color=get_hex_color_from_shorthand(shorthand),
+                        label=shorthand)
+            ax.set_xscale("log")
+            ax.set_xlabel(r"Rattle std ($\sigma$)")
+            ax.set_title(name, fontsize=None if paper else 9)
+            ax.grid(alpha=0.3)
+        axes[0].set_ylim(0, 1.02)
+        axes[0].set_ylabel("Fraction of correct assignments")
+        axes[-1].legend(fontsize=None if paper else 7, frameon=False)
+        fig.tight_layout()
+        fig.savefig(output_path)
     plt.close(fig)
     return output_path
 
@@ -230,7 +239,8 @@ def plot_structure_reclustering_results(output_dir: Path) -> list[Path]:
     """Read every ``<output_dir>/<descriptor>/confusion.csv`` and write, per tolerance fraction, the stacked-bar
     figure (``structure_reclustering_tolerance_<fraction>.png``), the confusion matrices
     (``structure_reclustering_confusion_tolerance_<fraction>.png``) and Q_LJ38 vs rattle std
-    (``structure_reclustering_q_lj38_tolerance_<fraction>.png``), each with a panel per descriptor."""
+    (``structure_reclustering_q_lj38_tolerance_<fraction>.png``, plus ``paper_...`` with larger text), each with a panel
+    per descriptor."""
     output_dir = Path(output_dir)
     csvs = sorted(output_dir.glob("*/confusion.csv"))
     if not csvs:
@@ -245,5 +255,7 @@ def plot_structure_reclustering_results(output_dir: Path) -> list[Path]:
                 confusions, fraction, output_dir / f"structure_reclustering_confusion_tolerance_{fraction:g}.png"
             ),
             plot_q_lj38(confusions, fraction, output_dir / f"structure_reclustering_q_lj38_tolerance_{fraction:g}.png"),
+            plot_q_lj38(confusions, fraction,
+                        output_dir / f"paper_structure_reclustering_q_lj38_tolerance_{fraction:g}.png", paper=True),
         ]
     return paths

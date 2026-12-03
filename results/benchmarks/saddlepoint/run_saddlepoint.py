@@ -40,6 +40,7 @@ SEEDS = [i + 803 for i in range(5)]
 PERTURBED_STRUCTURE_COUNTS = [i * 250 for i in range(1, 10)]  # 250 .. 2250
 MH_PERTURBATIONS = 200
 MBTR_SOAP_DIMENSIONS = 256  # ADV uses its natural size (gd_dimensions=None), as in the paper
+RUN_DESCRIPTORS = ["MBTR", "GlobalSOAP"]  # what ``python run_saddlepoint.py`` runs (ADV is already done)
 INTERPOLATION_STEPS = 10000
 BINARY_SEARCH_STEPS = 30
 LOG_TAIL_LINES = 3
@@ -54,12 +55,14 @@ COLUMNS = [
 ]
 
 
-def default_global_descriptors() -> list:
-    """ADV (paper's ADVDescriptor, natural size) plus readysetgo MBTR and GlobalSOAP."""
+def default_global_descriptors(names: list[str] | None = None) -> list:
+    """ADV (paper's ADVDescriptor, natural size) plus readysetgo MBTR and GlobalSOAP (``MBTR_SOAP_DIMENSIONS``).
+    ``names`` keeps only those descriptors (by ``str(gd)``), in this order."""
     mbtr, soap = MBTRDescriptor(), GlobalSOAPDescriptor()
     for gd in (mbtr, soap):
         set_descriptor_dimensions(gd, MBTR_SOAP_DIMENSIONS)
-    return [ADVDescriptor(structure=None), mbtr, soap]
+    descriptors = [ADVDescriptor(structure=None), mbtr, soap]
+    return descriptors if names is None else [gd for gd in descriptors if str(gd) in names]
 
 
 class Progress:
@@ -231,4 +234,4 @@ def main(
 
 
 if __name__ == "__main__":
-    main()
+    main(global_descriptors=default_global_descriptors(RUN_DESCRIPTORS))
