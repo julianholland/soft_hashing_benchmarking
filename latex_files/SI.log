@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2024.12.13)  2 DEC 2026 14:03
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2024.12.13)  2 DEC 2026 16:37
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -895,37 +895,64 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}]
-Overfull \vbox (69.48503pt too high) has occurred while \output is active []
+Overfull \vbox (71.2346pt too high) has occurred while \output is active []
 
  [2]
-Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on input line 276.
+Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on input line 279.
 <images/adv_schematic.png, id=236, 1972.36874pt x 1059.96pt>
 File: images/adv_schematic.png Graphic file (type png)
 <use images/adv_schematic.png>
-Package pdftex.def Info: images/adv_schematic.png  used on input line 295.
+Package pdftex.def Info: images/adv_schematic.png  used on input line 296.
 (pdftex.def)             Requested size: 430.31812pt x 231.25108pt.
 <images/adv_sigma.png, id=237, 1262.7175pt x 965.6075pt>
 File: images/adv_sigma.png Graphic file (type png)
 <use images/adv_sigma.png>
-Package pdftex.def Info: images/adv_sigma.png  used on input line 303.
+Package pdftex.def Info: images/adv_sigma.png  used on input line 304.
 (pdftex.def)             Requested size: 430.31812pt x 329.06837pt.
  [3 <./images/adv_schematic.png>] [4 <./images/adv_sigma.png>]
-<example-image-a.pdf, id=263, 321.2pt x 240.9pt>
-File: example-image-a.pdf Graphic file (type pdf)
-<use example-image-a.pdf>
-Package pdftex.def Info: example-image-a.pdf  used on input line 363.
-(pdftex.def)             Requested size: 226.48395pt x 169.8676pt.
- [5]
-
-Package natbib Warning: Citation `cedrics_paper' on page 6 undefined on input line 372.
+LaTeX Font Info:    Calculating math sizes for size <11> on input line 357.
 
 
-Package natbib Warning: Citation `TODO' on page 6 undefined on input line 372.
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <5.5> not available
+(Font)              size <5> substituted on input line 357.
 
 
-Package natbib Warning: Citation `TODO' on page 6 undefined on input line 372.
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <5.5> not available
+(Font)              size <5> substituted on input line 357.
 
-[6 </usr/share/texlive/texmf-dist/tex/latex/mwe/example-image-a.pdf>] [7]
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <5.5> not available
+(Font)              size <5> substituted on input line 357.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 357.
+
+<../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png, id=264, 433.62pt x 289.08pt>
+File: ../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png Graphic file (type png)
+<use ../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png>
+Package pdftex.def Info: ../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png  used on input line 365.
+(pdftex.def)             Requested size: 430.31812pt x 286.89142pt.
+[5]
+<../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png, id=274, 1156.32pt x 289.08pt>
+File: ../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png Graphic file (type png)
+<use ../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png>
+Package pdftex.def Info: ../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png  used on input line 382.
+(pdftex.def)             Requested size: 430.31812pt x 107.57986pt.
+ [6 <../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png> <../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png>]
+
+Package hyperref Warning: Suppressing link with empty target on input line 426.
+
+
+Package natbib Warning: Citation `cedrics_paper' on page 7 undefined on input line 442.
+
+
+Package natbib Warning: Citation `TODO' on page 7 undefined on input line 442.
+
+
+Package natbib Warning: Citation `TODO' on page 7 undefined on input line 442.
+
+[7] [8]
 
 Package siunitx Warning: Unit macro \angstrom has been deprecated in this
 (siunitx)                release.
@@ -937,74 +964,64 @@ Package siunitx Warning: Unit macro \angstrom has been deprecated in this
 (siunitx)                \DeclareSIUnit\angstrom{\text {Å}}
 
 
-Package hyperref Warning: Suppressing link with empty target on input line 523.
+Package hyperref Warning: Suppressing link with empty target on input line 577.
 
-[8]
 
-Package hyperref Warning: Suppressing link with empty target on input line 548.
+Package hyperref Warning: Suppressing link with empty target on input line 602.
 
-[9]
-<../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png, id=318, 621.522pt x 585.387pt>
+[9] [10]
+<../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png, id=327, 621.522pt x 585.387pt>
 File: ../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png Graphic file (type png)
 <use ../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png>
-Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png  used on input line 568.
+Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png  used on input line 638.
 (pdftex.def)             Requested size: 226.48395pt x 213.31165pt.
-<../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png, id=320, 997.326pt x 549.252pt>
+<../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png, id=328, 997.326pt x 549.252pt>
 File: ../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png Graphic file (type png)
 <use ../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png>
-Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png  used on input line 575.
+Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png  used on input line 645.
 (pdftex.def)             Requested size: 226.48395pt x 124.72455pt.
-<../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png, id=321, 1156.32pt x 346.896pt>
+<../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png, id=329, 1156.32pt x 346.896pt>
 File: ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png Graphic file (type png)
 <use ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png>
-Package pdftex.def Info: ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png  used on input line 583.
+Package pdftex.def Info: ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png  used on input line 653.
 (pdftex.def)             Requested size: 407.66833pt x 122.29938pt.
- [10 <../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png> <../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png>]
-
-pdfTeX warning: pdflatex (file ./images/addition_timings_and_memory_100k.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
-<images/addition_timings_and_memory_100k.pdf, id=334, 796.67719pt x 448.1309pt>
-File: images/addition_timings_and_memory_100k.pdf Graphic file (type pdf)
-<use images/addition_timings_and_memory_100k.pdf>
-Package pdftex.def Info: images/addition_timings_and_memory_100k.pdf  used on input line 596.
-(pdftex.def)             Requested size: 407.66833pt x 229.3164pt.
-
-Package hyperref Warning: Suppressing link with empty target on input line 597.
-
-
-Package hyperref Warning: Suppressing link with empty target on input line 597.
-
-(./SI.bbl [11 <../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png> <./images/addition_timings_and_memory_100k.pdf>]
+ [11 <../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png> <../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png>] (./SI.bbl
 LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 41.
  (/usr/share/texlive/texmf-dist/tex/latex/base/t1cmtt.fd
 File: t1cmtt.fd 2023/04/13 v2.5m Standard LaTeX font definitions
-))
+) [12 <../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png>])
 
 Package natbib Warning: There were undefined citations.
 
 
 Package natbib Warning: There were multiply defined citations.
 
-[12] (./SI.aux)
+[13] (./SI.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
+
+
+LaTeX Font Warning: Size substitutions with differences
+(Font)              up to 0.5pt have occurred.
+
 Package rerunfilecheck Info: File `SI.out' has not changed.
-(rerunfilecheck)             Checksum: CA1C419753820672FD3BAA84CF3D6547;3070.
+(rerunfilecheck)             Checksum: A4952DA7779469E985603C76E98CEB22;3076.
  ) 
 Here is how much of TeX's memory you used:
- 24108 strings out of 474222
- 464182 string characters out of 5748732
- 1950975 words of memory out of 5000000
- 45952 multiletter control sequences out of 15000+600000
- 576102 words of font info for 78 fonts, out of 8000000 for 9000
+ 24140 strings out of 474222
+ 465133 string characters out of 5748732
+ 1949975 words of memory out of 5000000
+ 45978 multiletter control sequences out of 15000+600000
+ 579610 words of font info for 91 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 79i,19n,93p,1184b,1063s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texmf/fonts/type1/public/lm/lmss17.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfcc0900.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0500.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0600.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0800.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0900.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sftt1000.pfb>
-Output written on SI.pdf (12 pages, 1764720 bytes).
+ 79i,19n,93p,1184b,1141s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfcc0900.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfcc1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0500.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0600.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0800.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0900.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sftt1000.pfb>
+Output written on SI.pdf (13 pages, 2369107 bytes).
 PDF statistics:
- 470 PDF objects out of 1000 (max. 8388607)
- 309 compressed objects within 4 object streams
- 73 named destinations out of 1000 (max. 500000)
+ 468 PDF objects out of 1000 (max. 8388607)
+ 307 compressed objects within 4 object streams
+ 78 named destinations out of 1000 (max. 500000)
  148 words of extra memory for PDF output out of 10000 (max. 10000000)
 

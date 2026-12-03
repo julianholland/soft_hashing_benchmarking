@@ -52,7 +52,7 @@
 
 \sectionfont{\fontsize{11}{15}\selectfont}
 \subsectionfont{\fontsize{10}{15}\selectfont}
-\title{Supplemetary Information: Soft Hashing Clustering For Chemical Physics}
+\title{Supplementary Information: Soft Hashing Clustering For Chemical Physics}
 \usepackage{amsmath}
 \usepackage{float}
 \usepackage{graphicx}
@@ -149,34 +149,34 @@ For each paper we observe
 
 \begin{table}[H]
 \small
-\caption{Examples of literature usage of duplicate detection algorithms (DDAs) along with their respective global descriptor and primary algorithm they were used in conjunction with}\label{tab:lit_ddas}
+\caption{Examples of literature usage of duplicate detection algorithms (DDAs) along with the global descriptor and the primary algorithm they were used with.}\label{tab:lit_ddas}
 \setlength{\extrarowheight}{8pt}
 \begin{tabu} to \linewidth {X[c] X[c] X[c] X[c]}
 
 \hline
 Author(s) & Global Descriptor & Type of DDA & Use of DDA \\
 \hline
-\citeauthor{christiansen_atomistic_2022} (2022) \cite{christiansen_atomistic_2022} & Eigenvalues of nearest neighbour Laplacian matrix & Single Hash & Global optimisation\\
-\citeauthor{lv_particle-swarm_2012} (2012)\cite{lv_particle-swarm_2012} & Bond characterization matrix & Distance matrix & Global optimisation\\
-\citeauthor{holland_asynchronous_2024} (2024)\cite{holland_asynchronous_2024} & Atomic distance vector & Distance matrix & Global optimisation\\
-\citeauthor{donaldson_genetic_2024} (2024) \cite{donaldson_genetic_2024} & Pareto front position, convex hull position & Box-based niching & Global optimisation\\
+\citeauthor{christiansen_atomistic_2022} (2022) \cite{christiansen_atomistic_2022} & Eigenvalues of nearest-neighbor Laplacian matrix & Single hash & Global optimization\\
+\citeauthor{lv_particle-swarm_2012} (2012)\cite{lv_particle-swarm_2012} & Bond characterization matrix & Distance matrix & Global optimization\\
+\citeauthor{holland_asynchronous_2024} (2024)\cite{holland_asynchronous_2024} & Atomic distance vector & Distance matrix & Global optimization\\
+\citeauthor{donaldson_genetic_2024} (2024) \cite{donaldson_genetic_2024} & Pareto front position, convex hull position & Box-based niching & Global optimization\\
 \citeauthor{de_comparing_2016} (2016)\cite{de_comparing_2016} & Best-match of local atomic environment descriptors, mean of local atomic environment descriptors, regularized entropy match of local atomic environment descriptors & Distance matrix & Characterization\\
 \citeauthor{mavracic_similarity_2018} (2018)\cite{mavracic_similarity_2018} & Mean of local atomic environment descriptors & Distance matrix & Characterization\\
-\citeauthor{cheng_mapping_2020} (2020)\cite{cheng_mapping_2020} & mean of local atomic environment descriptors & Distance matrix & Characterization\\
+\citeauthor{cheng_mapping_2020} (2020)\cite{cheng_mapping_2020} & Mean of local atomic environment descriptors & Distance matrix & Characterization\\
 \citeauthor{zhu_fingerprint_2016} (2016)\cite{zhu_fingerprint_2016} & Local atomic environment matrix & Atom to atom match & Characterization\\
 \citeauthor{therrien_matching_2020} (2020)\cite{therrien_matching_2020} & Euclidean distance cost matrix between atomic positions & Atom to atom match & Characterization\\
-\citeauthor{karabin_entropy-maximization_2020} (2020) \cite{karabin_entropy-maximization_2020} & distribution of local atomic environment descriptors & Distance matrix & Active learning\\
-\citeauthor{stocker_machine_2020} (2020)\cite{stocker_machine_2020} & mean of local atomic environment descriptors & Distance matrix & Active learning\\
+\citeauthor{karabin_entropy-maximization_2020} (2020) \cite{karabin_entropy-maximization_2020} & Distribution of local atomic environment descriptors & Distance matrix & Active learning\\
+\citeauthor{stocker_machine_2020} (2020)\cite{stocker_machine_2020} & Mean of local atomic environment descriptors & Distance matrix & Active learning\\
 \citeauthor{timmermann_data-efficient_2021} (2021)\cite{timmermann_data-efficient_2021} & Minimal similarity of local atomic environment descriptors & Distance matrix & Active learning\\
-\citeauthor{holland_workflow_2023} (2023)\cite{holland_workflow_2023} & Atomic distance vector tally & Distance matrix & Exhaustive Search\\
-\citeauthor{hinuma_hashing_2024} (2024)\cite{hinuma_hashing_2024} & Two averaged local descriptors & Single hash & Exhaustive Search\\
-\citeauthor{ong_python_2013} (2013)\cite{ong_python_2013} & \textsc{Pymatgen} object (or a user defined collection of sub objects) & Pre group with single hash, on-the-fly distance calculation & General\\
+\citeauthor{holland_workflow_2023} (2023)\cite{holland_workflow_2023} & Atomic distance vector tally & Distance matrix & Exhaustive search\\
+\citeauthor{hinuma_hashing_2024} (2024)\cite{hinuma_hashing_2024} & Two averaged local descriptors & Single hash & Exhaustive search\\
+\citeauthor{ong_python_2013} (2013)\cite{ong_python_2013} & \textsc{Pymatgen} object (or a user-defined collection of sub-objects) & Pre-grouping with single hash, on-the-fly distance calculation & General\\
 \citeauthor{lonie_identifying_2012} (2012)\cite{lonie_identifying_2012} & Lattice characteristics and atomic positions & Distance matrix & General\\
 \citeauthor{mighell_lattice_2002} (2002)\cite{mighell_lattice_2002} & Lattice characteristics & Exact match & Dataset cleaning\\
 \citeauthor{widdowson_average_2022} (2022)\cite{widdowson_average_2022} & Average minimum distance & Distance matrix & Dataset cleaning\\
 \citeauthor{ongari_data-driven_2022} (2022)\cite{ongari_data-driven_2022} & Pore volume + geometrical fingerprint & Single hash & Dataset cleaning\\
 \citeauthor{siron_lemat-bulk_2025} (2025)\cite{siron_lemat-bulk_2025} & Graph-based fingerprint & Single hash & Dataset cleaning\\
-\citeauthor{probst_probabilistic_2018} (2018)\cite{probst_probabilistic_2018} & Graph-based fingerprint & Locality Sensitive Hash & Dataset Cleaning\\
+\citeauthor{probst_probabilistic_2018} (2018)\cite{probst_probabilistic_2018} & Graph-based fingerprint & Locality-sensitive hash & Dataset cleaning\\
 \citeauthor{valle_crystal_2010} (2010)\cite{valle_crystal_2010} & Atomic distance vector & Distance matrix & Structure discovery\\
 \hline
 \end{tabu}
@@ -272,10 +272,11 @@ Author(s) & Global Descriptor & Type of DDA & Use of DDA \\
 \section{Global Descriptors}
 \subsection{Atomic Distance Vector}\label{sec:adv_demo}
 
+The atomic distance vector (ADV) is our own simple global descriptor, which we have used previously.\cite{holland_workflow_2023} This descriptor is very similar to that of \citeauthor{valle_crystal_2010},\cite{valle_crystal_2010} where we compute, flatten, and sort the atomic distance array. We outline its full construction in 
+algorithm~\ref{alg:adv_creation}. This GD is very quick to calculate but contains no information about the cell, and is element-agnostic. This means that different structures can sometimes return the same GD. We use it here because of its human interpretability and relative simplicity, which allow us to more easily observe the effects of the DDAs, the subject of this paper. We would recommend using a more advanced descriptor in most cases, but for the purposes of evaluating the speed of our DDAs it serves as a simple baseline from which we can improve.
+
 \begin{algorithm}
 \caption{Atomic distance vector global descriptor construction}\label{alg:adv_creation}
-The atomic distance vector (ADV) is our own simple global descriptor which we had used previously\cite{holland_workflow_2023}. This descriptor is very similar to \citeauthor{valle_crystal_2010}'s\cite{valle_crystal_2010} where we compute, flatten, and sort the atomic distance array. We outline its full construction in 
-algorithm~\ref{alg:adv_creation}. This GD is very quick to calculate but contains no information about the cell, is element agnostic, and is not rotationally equivariant. This means that different structures can sometimes return the same GD. We use it here because of its human interpretability and relative simplicity, which allows us to more easily observe the effects of the DDAs, the subject of this paper. We would recommend using a more advanced descriptor in most cases but for the purposes of evaluating the speed of our DDAs it serves as a simple baseline from which we can improve.
 
 \begin{algorithmic}[1]
 \State Calculate the atomic distance matrix \(M_{ij}\) (i.e., the distance between every pair of atoms within a given structure)
@@ -305,21 +306,21 @@ algorithm~\ref{alg:adv_creation}. This GD is very quick to calculate but contain
     \label{fig:adv_sigma}
 \end{figure}
 
-Figure~\ref{fig:adv_sigma} shows a visualization of the ADV vectors for structures of varying standard deviation in xyz coordinates. We see that a larger displacement distirbution of atoms results in a broader distribution of ADV lines. This seperation enables us to seperate out the different structures for a given tolerance.
+Figure~\ref{fig:adv_sigma} shows a visualization of the ADV vectors for structures of varying standard deviation in xyz coordinates. We see that a broader displacement distribution of the atoms results in a broader distribution of ADV lines. This separation enables us to distinguish the different structures for a given tolerance.
 % \subsection{Global Descriptor Settings}\label{sec:gd_settings}
 
 
 
 \section{Duplicate Detection Algorithms Step by Step}\label{sec:ddas_sbs}
-In algorithm~\ref{alg:dmb_dda} we show how we perform a uniqueness check for a trial structure \(x_j\)
+In algorithm~\ref{alg:dmb_dda} we show how we perform a uniqueness check for a trial structure \(x_j\).
 \begin{algorithm}
 \caption{Distance matrix duplicate detection algorithm}\label{alg:dmb_dda}
 \begin{algorithmic}[1]
-\State Assign a normalised, fixed-length global descriptor \(g_j\) to the candidate structure \(x_j\)
-\For{Each global descriptor \(g_i\) in the database of structures \(X\)}
+\State Assign a normalized, fixed-length global descriptor \(g_j\) to the candidate structure \(x_j\)
+\For{each global descriptor \(g_i\) in the database of structures \(X\)}
     \State Calculate the Euclidean distance \(d\) between \(g_j\) and \(g_i\) \State Add \(d_{ij}\) to the distance vector \(\vec{d}\)
 \EndFor
-\If{all values of \(\vec{d}\) above tolerance \(t\)}
+\If{all values of \(\vec{d}\) are above the tolerance \(t\)}
     \State \(x_j\) is sufficiently unique
 \Else
     \State \(x_j\) is similar enough to a structure in \(X\) to be considered a duplicate
@@ -327,24 +328,24 @@ In algorithm~\ref{alg:dmb_dda} we show how we perform a uniqueness check for a t
 \end{algorithmic}
 \end{algorithm}
 
-Step 2 in algorithm~\ref{alg:dmb_dda} is the computational bottleneck in DMB DDAs as the number of operations scales with database size.\footnote{We note that instead of Euclidean distances, one could select the mean average distance or the cosine distance to construct the matrix, Neither of which would improve speed drastically, but could improve quality.}
+Step 2 in algorithm~\ref{alg:dmb_dda} is the computational bottleneck in DM DDAs, as the number of operations scales with database size.\footnote{We note that instead of Euclidean distances, one could use the mean absolute distance or the cosine distance to construct the matrix. Neither would improve speed drastically, but either could improve quality.}
 
-Implementations we find in the literature typically use Python as the coding language. To make the comparison of these conventional DDAs against other algorithms as fair as possible, we have enhanced them with low-level code blocks implemented using the Python-C interface Numba.
+The implementations we find in the literature typically use Python. To make the comparison of these conventional DDAs against other algorithms as fair as possible, we have enhanced them with low-level code blocks implemented using the just-in-time compiler Numba.
 
-We are aware that there are other state-of-the-art methods that construct ‘internal’ distance matrices where each value inside the GD is represented by a vector. For example, a GD has been constructed where each element is a local SOAP descriptor\cite{de_comparing_2016}. Such implementations improve the accuracy of structural representations but also increase computational time and memory required, which we avoid in this work. 
+We are aware that there are other state-of-the-art methods that construct `internal' distance matrices where each value inside the GD is represented by a vector. For example, a GD has been constructed where each element is a local SOAP descriptor\cite{de_comparing_2016}. Such implementations improve the accuracy of structural representations but also increase the computational time and memory required, which we avoid in this work. 
 
-In algorithm~\ref{alg:eh_dda} we show how we perform a uniqueness check for an incoming strucutre using the MH 
+In algorithm~\ref{alg:eh_dda} we show how we perform a uniqueness check for an incoming structure using MH.
 \begin{algorithm}
 \caption{Multi hashing duplicate detection algorithm}\label{alg:eh_dda}
 \begin{algorithmic}[1]
-\State Assign a normalised, fixed-length global descriptor \(\vec{g_i}\) to the candidate structure \(x_j\)
-\For{Each noise value \(n_v\) in the noise value vector \(\vec{n}\)}
-    \State multiply \(\vec{g_i}\) by \(n_v\)
-    \State round \(\vec{g_i} \cdot \vec{n_v}\) to the nearest tolerance unit \(t\): \(\vec{r^t_{iv}}\)
+\State Assign a normalized, fixed-length global descriptor \(\vec{g_i}\) to the candidate structure \(x_j\)
+\For{each noise value \(n_v\) in the noise value vector \(\vec{n}\)}
+    \State Multiply \(\vec{g_i}\) by \(n_v\)
+    \State Round \(\vec{g_i} \cdot \vec{n_v}\) to the nearest tolerance unit \(t\): \(\vec{r^t_{iv}}\)
     \State Hash \(\vec{r^t_{iv}}\): \(h_{iv}\)
 \EndFor
 \For{each \(h\) in the full hash table of length \(v\)}
-    \State perform a hash table look up
+    \State Perform a hash table lookup
 \EndFor
 \If{one standard deviation of \(h\) look-ups result in no clash}
     \State \(x_j\) is sufficiently unique
@@ -353,38 +354,79 @@ In algorithm~\ref{alg:eh_dda} we show how we perform a uniqueness check for an i
 \EndIf
 \end{algorithmic}
 \end{algorithm}
-\section{Multi Hashing Converging N}\label{sec:mh_convergence}
+\section{Convergence of the Number of Hashes \(N\)}\label{sec:mh_convergence}
 
-Multi hashing approximates the ham ing distance between two global descriptors by creating \(N\) smeared versions of each descriptor and hashing them. The larger \(N\) is, the more accurate our approximation of the hamming distance becomes. In figure~\ref{fig:mh_convergence} we show how the number of hash look-ups affects the accuracy of the hamming distance approximation. 
+Multi hashing approximates the distance between two global descriptors by creating \(N\) smeared versions of each descriptor and hashing them. The larger \(N\) is, the more accurate our distance approximation becomes. In figure~\ref{fig:mh_convergence} we show how the number of hash look-ups affects the accuracy of the distance approximation.
 
-We converge \(N\) for randomized vectors of lenghts 64, 128, 256, and 512. We compute the approximated Hamming distance matrix for each of these vectors and compare it to the true Hamming distance matrix.
+We converge \(N\) for 100 randomized vectors of lengths (\(L\)) 64, 128, 256, and 512 with a standard deviation of 0.01. We compute the Euclidean distances between the randomized vectors and the corresponding hash distances. We then compute the rank RMSE between the two distance metrics, shown in figure~\ref{fig:mh_convergence}.
+
 \begin{figure}
     \centering
-    \includegraphics[width=0.5\linewidth]{example-image-a}
-    \caption{The effect of the number of hash look-ups on the accuracy of the hamming distance approximation. The true hamming distance is calculated by performing a full comparison of the two global descriptors.}
+    \includegraphics[width=0.95\linewidth]{../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png}
+    \caption{The rank RMSE between the Euclidean distance and the hash distance for 100 randomized vectors of lengths (L) 64, 128, 256, and 512 with a standard deviation of 0.01. The dashed lines represent the large-\(N\) limit for each vector length.}
     \label{fig:mh_convergence}
 \end{figure}
+
+We see that the rank RMSE converges to a minimum value between 0.05 and 0.1 at very large \(N\), indicating a floor on the absolute accuracy of the approximation. However, we find that for a large vector of 
+
+
+We find the relationship between hash clashes and the Euclidean distance can be described as
+\begin{gather}\label{eq:euclid_rship}
+    d_{\text{Euclidean}} = 1 + \frac{\ln(d_{\text{hash}} + 1/N)}{\ln N},
+\end{gather}
+
+where \(d_{\text{Euclidean}}\) is the Euclidean distance and \(d_{\text{hash}}\) is the hash distance defined as 1 minus the fraction of hash collisions. We plot this relationship for varying \(L\) in figure~\ref{fig:mh_euclidean_rship}. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.95\linewidth]{../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png}
+    \caption{The relationship between the hash distance and the Euclidean distance for varying vector lengths (\(L\)).}
+    \label{fig:mh_euclidean_rship}
+\end{figure}
+
+In this plot we observe three key regimes of the relationship between the hash distance and the Euclidean distance:
+\begin{enumerate}
+    \item A flat region at small Euclidean distances, where the hash distance is too coarse to resolve small differences in the Euclidean distance, i.e., the hash distance is 0 for all small Euclidean distances. This is what we typically consider the ``identical'' region.
+    \item A linear region at intermediate distances, where the hash distance is approximately linear in the Euclidean distance. This is the region where the hash distance is a good approximation of the Euclidean distance. This is where equation~\ref{eq:euclid_rship} is valid.
+    \item Another flat region at large Euclidean distances, where the hash distance is too coarse to resolve large differences in the Euclidean distance, i.e., the hash distance is 1 for all large Euclidean distances. This is what we typically consider the ``unrelated'' region.
+\end{enumerate}
+
+For good distance estimates we therefore want most pairs to lie in the linear region. We can tune the tolerance to ensure that we are in this region for a given dataset.
+% \subsection{Understand the relationship}
+
+% Where the relationship comes from (for chemists)
+
+% 1. One hash is a coarse-graining test. Multiply every descriptor value by a random factor s and round each to a grid of spacing t (the tolerance). This is like binning coordinates at one resolution. Two structures share the hash only if every value lands in the same bin. A hash says "at this resolution these two look identical", or not.
+
+% 2. Per component, the survival odds multiply. A value that moved by Δ stays in the same bin with probability about 1 − sΔ/t. All L components have to pass, so the probabilities multiply. It is like light passing through L absorbing layers: transmissions multiply, which gives an exponential, exp(−s·distance/t). Taking a log turns the product back into a sum, just as absorbance = −log(transmittance) is proportional to concentration × path length.
+
+% 3. Many resolutions turn the exponential into a power law. Each hash uses a different s, i.e. a different zoom level. The shared fraction x is the average over many zoom levels of "do they look identical here?". In maths, that average is a kernel: a similarity score between 1 (identical) and 0 (unrelated), like an overlap integral. Averaging an exponential over a spread of zoom levels that includes very coarse ones (MultiHashing draws s from |N(0,1)|) gives a power law, x ∝ 1/distance.
+
+% 4. Hence the log in your formula. If x ∝ 1/D, then ln x = const − ln D. Your μ = 1 + ln(x + 1/N)/ln N is that log, rescaled so it runs from 0 to 1:
+% - The 1/N stops ln(0) when nothing is shared, since you can't resolve less than one hash.
+% - Dividing by ln N spreads the measurable range [1/N, 1] over [0, 1].
+
+% So μ is a log-transformed kernel similarity. It plays the role of a "free energy" for the similarity, in the same way that ΔG = −RT ln K turns an equilibrium constant into an additive energy scale. That is why it is close to linear in ln(Euclidean distance).
+
+% 5. It works on Euclidean distance, not Hamming. What matters is how far each value moved relative to the bin size, not whether it crossed a bin edge at one particular resolution.
+
+% 5. It works on Euclidean distance, not Hamming. What matters is how far each value moved relative to the bin size, not whether it crossed a bin edge at one particular resolution.
+
+% 6. Where it stops being log-linear:
+% - Very close pairs: μ flattens near 1 (identical at almost every resolution).
+% - Distant pairs: x hits the ~3
+
+% floor from point 4's coarse zoom levels, where everything near the origin shares a bin. This is a background signal, and μ flattens there too.
+
+The model curve in the plots includes both ends exactly.
 \section{Tuning the Tolerances}\label{sec:tolerance}
-To ensure that the clustering comparisons in this work are fair we need a standardised way of finding tolerance values based on the data and the algorithm used. In the main text we describe two methods to do this:  perturbed dataset reclustering (PDR) and natural tolerance plateau probe (NTPP). We show the precise steps of these methods in algorithms~\ref{alg:pdr} and \ref{alg:ntpp} respectively. 
+To ensure that the clustering comparisons in this work are fair we need a standardized way of finding tolerance values based on the data and the algorithm used. In the main text we describe two methods to do this: the natural tolerance plateau probe (NTPP) and perturbed dataset recovery (PDR). We show the precise steps of these methods in algorithms~\ref{alg:ntpp} and \ref{alg:pdr} respectively. Both rely on the binary search in algorithm~\ref{alg:binary_search}.
 
+\subsection{Natural Tolerance Plateau Probe}\label{sec:ntpp}
+We have developed a method for determining the tolerance called the natural tolerance plateau probe (NTPP). NTPP is performed for a given dataset by determining the loosest value at which all structures are considered unique and the tightest value at which all structures are considered duplicates. We then interpolate between those tolerance values for a given number of steps\footnote{We can normalize this process by making the number of steps equal to the number of structures in the dataset we are tuning} and determine the number of predicted unique structures using our DDA. When the gradient of this probe over tolerance values is close to 0 we have reached a point at which changing the tolerance does not affect the number of structures predicted to be unique. The existence of a tolerance stability plateau implies the existence of structures in our dataset that are mutually unique/similar enough that small changes in tolerance do not affect their classification. An example of such a probe, for the C-VII dataset, is shown in figure~\ref{fig:cvii-probe} of the main text. 
+This yields several candidate values, one at the center of each plateau. Depending on the use case, different values will be more appropriate. For structure matching we typically choose the plateau with the smallest tolerance value.
 
-\subsection{Perturbed Dataset Reclustering}\label{sec:pdr}
-PDR was inspired by \citeauthor{cedrics_paper}'s approach to determining reasonable tolerance values.\cite{TODO} \citeauthor{TODO} perform small molecular dynamics calculations on a given structure, with differing seeds, then perform a local optimisation on the generated structures such that the geometries fall back to being very similar, but not exactly the same structures, the spread of these values can then be mapped such that a tolerance value will ensure these structures are classified as the same.
-\begin{algorithm}
-    \caption{PDR}
-    \label{alg:pdr}
-    \begin{algorithmic}[1]
-        \State Initialize the tolerance values
-        \State Perform PDR
-        \State Return the tuned tolerance values
-    \end{algorithmic}
-\end{algorithm}
-
-\subsection{Natural Tolerane Plateau Probe}\label{sec:ntpp}
-We have made a way of determining this called natural tolerance plateau probe (NTPP). NTPP is performed for a given dataset by determining the loosest value at which all structures are considered unique and the tightest value at which all structures are considered duplicates. We then interpolate between those tolerance values for a given number of steps\footnote{We can normalize this process by making the number of steps equal to the number of structures in the dataset we are tuning} and determine the number of predicted unique structures using our DDA. When the gradient of this probe over tolerance values is close to 0 we have reached a point at which changing the tolerance does not affect the number of structures predicted to be unique. The existence of a tolerance stability plateau implies the existence of structures in our dataset that are mutually unique/similar enough that small changes in tolerance do not affect their classification. We show some examples plots of the NTPP plateaus in section~\ref{sec:ntpp}. 
-This results in several candidate values via the center of each plateau. Depending on a user's case different values will be more appropriate. For structure matching we typically go with the plateau with the smallest tolerance value.
-
-For the case where every structure is equally different/similar then the relationship is linear. For cases similar to this fictional scenario i.e. multiple small plateaus, it is difficult to determine a natural grouping. This can be because there is no natural way to group the descriptors. Also prior to needing a DDA one might not have a large dataset of structures to use. In these cases one may need to turn to our second method of tolerance selection: perturbed dataset reclustering (PDR). 
+When every structure is equally different from (or similar to) every other, the relationship is linear. For cases similar to this idealized scenario, i.e., with multiple small plateaus, it is difficult to determine a natural grouping, possibly because there is no natural way to group the descriptors. Also, before a DDA is needed, one might not have a large dataset of structures to use. In these cases one may need to turn to our second method of tolerance selection: perturbed dataset recovery (PDR). 
 \begin{algorithm}
     \caption{NTPP}
     \label{alg:ntpp}
@@ -396,15 +438,28 @@ For the case where every structure is equally different/similar then the relatio
 \end{algorithm}
 
 
-both of these algorithms need to find a tolerance value that results in a specific number of unique structures. We can do this by performing a binary search over the tolerance values. The steps of this binary search are outlined in algorithm~\ref{alg:binary_search}.
+\subsection{Perturbed Dataset Recovery}\label{sec:pdr}
+PDR was inspired by \citeauthor{cedrics_paper}'s approach to determining reasonable tolerance values.\cite{TODO} \citeauthor{TODO} perform small molecular dynamics calculations on a given structure, with differing seeds, and then perform a local optimization on the generated structures such that the geometries relax back to very similar, but not identical, structures. The spread of these structures can then be mapped such that a tolerance value will ensure these structures are classified as the same.
+\begin{algorithm}
+    \caption{PDR}
+    \label{alg:pdr}
+    \begin{algorithmic}[1]
+        \State Initialize the tolerance values
+        \State Perform PDR
+        \State Return the tuned tolerance values
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{Binary Search}\label{sec:binary_search}
+Both of these algorithms need to find a tolerance value that results in a specific number of unique structures. We can do this by performing a binary search over the tolerance values. The steps of this binary search are outlined in algorithm~\ref{alg:binary_search}.
 \begin{algorithm}
 \caption{Binary Search Tuning}\label{alg:binary_search}
 \begin{algorithmic}[1]
 \State Dataset of \(N\) structures and target of \(n\) unique structures
 \State Set \(t_\text{max}\) and \(t_\text{min}\), set \(t=\frac{t_\text{max} + t_\text{min}}{2}\)
-\For{a user-derermined number of refinements}
-    \State Perform a structure clustering with chosen DCA
-    \If{Number of unique structures found is higher than \(n\)}
+\For{a user-determined number of refinements}
+    \State Perform a structure clustering with the chosen DDA
+    \If{the number of unique structures found is higher than \(n\)}
         \State Set \(t_\text{min}=t\)
     \Else
         \State Set \(t_\text{max}=t\)
@@ -416,20 +471,19 @@ both of these algorithms need to find a tolerance value that results in a specif
 \end{algorithm}
 
 % Algorithm \ref{alg:binary_search} return a value which we can use for all future clustering within that data regime. In practice for our EH-class we do not tune to the number of structures predicted by our membership score (\(\mu_C\)) we instead tune to the number of structures predicted by the raw votes from the ensemble of hashes. i.e. the proportion of the number of hash clashes for the total number of hashes in the ensemble. This is because \(\mu_C\) is not normalized to the number of structures. 
-\section{Standard Deviations of Tuning data}
-\subsection{Temperature of datasets based on standard deviation of energy}\label{sec:temp_e_dataset}
+\subsection{Temperature of Tuning Datasets from the Energy Standard Deviation}\label{sec:temp_e_dataset}
 
 
-If we want to relate \(\sigma\) to something more physical, we can compute the energy for each structure within the tuning dataset. Any energy evaluator is in principle fine, we use the Lennard-Jones energy for the entirety of this paper. The standard deviation of the calculated energies per atom, \(\sigma_\varepsilon\), allows us to assign an expected temperature at which this ensemble could be produced. 
+If we want to relate \(\sigma\) to something more physical, we can compute the energy for each structure within the tuning dataset. In principle any energy evaluator is suitable; we use the Lennard-Jones energy throughout this paper. The standard deviation of the calculated energies per atom, \(\sigma_\varepsilon\), allows us to assign an expected temperature at which this ensemble could be produced. 
 
 \begin{gather}\label{eq:std_dev_to_t}
     T=\frac{2}{3}\frac{\sigma_\varepsilon}{k_B}
 \end{gather}
 
-Where \(k_B\) is the Boltzmann constant. This is helpful as it is often unintuitive to predict what a reasonable \(\sigma\) to provide to the rattle function may be.
+where \(k_B\) is the Boltzmann constant. This is helpful as it is often unintuitive to predict what a reasonable \(\sigma\) to provide to the rattle function may be.
 
-We would like to highlight that this is an optional step and practically all steps of the algorithms presented in this work require no energetic evaluation. 
-\newpage
+We would like to highlight that this is an optional step and that practically all steps of the algorithms presented in this work require no energetic evaluation. 
+
 % \subsection{Use of ASE's Rattle Function}
 % In practice, the function takes in an argument for the standard deviation. The rattle function will then generate structures whereby the atoms are perturbed around a gaussian with the given standard deviation. This is only a target and we only care about the standard deviation along the x-axis. For this reason we will often quote a target standard deviation, the one given to the rattle function, and an `actual' standard deviation which is the standard deviation along the x-axis of the structures generated.
 % \subsection{Reformulating into energy bands}
@@ -456,17 +510,17 @@ We would like to highlight that this is an optional step and practically all ste
 
 % Figure~\ref{fig:EH_euclid_fit} shows that a linear fit is insufficient to be predictive for the Euclidean distance from the EH consensus method. Quadratic and cubic fitting show improvements but the most natural fit, of operations tested, is the logarithmic with lowest root mean standard deviation (RMSD). To ensure a similar slope as the other methods the logarithmic conversion is actually
 
-\begin{gather}\label{eq:log_member_conversion}
-    \mu_G(x)=1-\frac{\ln(x(G)+\frac{1}{N})}{-\ln(N)}
-\end{gather}
+% \begin{gather}\label{eq:log_member_conversion}
+%     \mu_G(x)=1-\frac{\ln(x(G)+\frac{1}{N})}{-\ln(N)}
+% \end{gather}
 
-where \(\mu_G(x)\) is a transformed EH consensus data point for the global descriptor, \(x\), being a duplicate of \(G\), and \(N\) is the size of the normalization array. 
+% where \(\mu_G(x)\) is a transformed EH consensus data point for the global descriptor, \(x\), being a duplicate of \(G\), and \(N\) is the size of the normalization array. 
 
 % This relationship allows us to interconvert between Euclidean and EH consensus. Furthermore, it shows that a degree of similarity can be inferred from the the EH consensus. 
 % We represent our membership score using the transformation in equation~\ref{eq:log_member_conversion} throughout the paper to allow for easier interconversion and because it provides a means of normalization such that 1 indicates strong similarity and 0 and indicates strong disparity. This framework enables us to more effectivly use the algebra associated with fuzzy set theory.\cite{klir_fuzzy}
 
-\section{Two Group Interpolation}\label{sec:2gi_plots}
-In the main text we outline the two group interpolation benchmark. Here we provide the equations necessary to calculate the \(Q_{2-GI}\) score precisely as well as a full break down of the steps taken to produce the benchmark for the linear case in algorithm~\ref{alg:2gi} and the generalised LJ cluster case in algorithm~\ref{alg:2gi_lj}.
+\section{Two-Group Interpolation}\label{sec:2gi_plots}
+In the main text we outline the two-group interpolation benchmark. Here we provide the equations necessary to calculate the \(Q_{2-GI}\) score precisely as well as a full breakdown of the steps taken to produce the benchmark for the linear case in algorithm~\ref{alg:2gi} and the generalized LJ cluster case in algorithm~\ref{alg:2gi_lj}.
 % \begin{figure}[H]
 %     \centering
 %     \includegraphics[width=0.9\linewidth]{images/2LJ_interpolation.png}
@@ -483,13 +537,13 @@ In the main text we outline the two group interpolation benchmark. Here we provi
 % \end{figure}
 
 
-In the main text we defined the \(Q_{\text{2GI}}\) metric as the sum of \(q_\text{in}\) and \(q_\text{out}\) subtracting one, where \(q_\text{in}\) is a measure of how well an algorithm identifies structures that should be considered duplicates and \(q_\text{out}\) measures how well a DDA is able to distinguish a unique structure. Because we only work along the one dimensional interpolation coordinate  we can quantify \(q_\text{in}\) as the region of correct prediction along the interpolation path and within the tolerance radii of either of the key structures. We can express this as
+In the main text we defined the \(Q_{\text{2GI}}\) metric as the sum of \(q_\text{in}\) and \(q_\text{out}\) minus one, where \(q_\text{in}\) is a measure of how well an algorithm identifies structures that should be considered duplicates and \(q_\text{out}\) measures how well a DDA is able to distinguish a unique structure. Because we only work along the one-dimensional interpolation coordinate, we can quantify \(q_\text{in}\) as the region of correct prediction along the interpolation path and within the tolerance radii of either of the key structures. We can express this as
 
 \begin{gather}
     q_{\text{in}}=1-\left(\frac{1}{2\sigma_A}\,\int^{s_A}_{s_A+\sigma_A(x)}\delta(\vec{s_I}(x)) dx + \frac{1}{2\sigma_B}\,\int^{s_B-\sigma_B(x)}_{s_B}\delta(\vec{s_I}(x)) dx\right) ,
 \end{gather}
 
-where \(s_A\) is the key structure A, \(\vec{s_I}\) are the interpolated structures along the interpolation path, \(\delta\) is the Kronecker delta determining the uniqueness of a structure, \(\sigma_A\) is the standard deviation of the positions about \(s_A\) generated during the PDR process. Likewise we can define the \(q_\text{out}\) as the area of correct prediction along the interpolation path and outside the tolerance radii.
+where \(s_A\) is the key structure A, \(\vec{s_I}\) are the interpolated structures along the interpolation path, \(\delta\) is the Kronecker delta determining the uniqueness of a structure, \(\sigma_A\) is the standard deviation of the positions about \(s_A\) generated during the PDR process. Likewise, we can define \(q_\text{out}\) as the area of correct prediction along the interpolation path and outside the tolerance radii.
 
 
 \begin{gather}
@@ -497,28 +551,28 @@ where \(s_A\) is the key structure A, \(\vec{s_I}\) are the interpolated structu
     }\delta(\vec{s_I}(x)) dx
 \end{gather}
 
-The \(Q_{\text{2-GI}}\) score allows us to compare the relative ability of a DDA to correctly predict a structures uniqueness or similarity to known structures. A score of 0 indicates that there is likely no correlation between the duplicate detection the interpolated structure. A score of 1 indicates `perfect' detection where the transition from \(\delta = 0\) to \(\delta = 1\) occurs at exactly \(s_A + \sigma_A\) and returns to \(\delta=0\) at \(s_B - \sigma_B\). Any negative score indicates a serious problem as this implies that the DDA is assigning uniqueness when it should be assigning duplicates and vice versa.
+The \(Q_{\text{2-GI}}\) score allows us to compare the relative ability of a DDA to correctly predict a structure's uniqueness or similarity to known structures. A score of 0 indicates that there is likely no correlation between the duplicate detection and the interpolated structure. A score of 1 indicates `perfect' detection where the transition from \(\delta = 0\) to \(\delta = 1\) occurs at exactly \(s_A + \sigma_A\) and returns to \(\delta=0\) at \(s_B - \sigma_B\). Any negative score indicates a serious problem as this implies that the DDA is assigning uniqueness when it should be assigning duplicates and vice versa.
 
 
 \begin{algorithm}[H]
-\caption{Constructing the Two Group Interpolation Benchmark for a two-atom cluster}\label{alg:2gi}
+\caption{Constructing the two-group interpolation benchmark for a two-atom cluster}\label{alg:2gi}
 \begin{algorithmic}[1]
 \State Create a structure with two Lennard-Jones atoms spaced at an equilibrium bond distance \(d\) apart
 \State Create 500 copies of this structure where the positions are perturbed by a target \(\sigma\)
 \For{each perturbed structure}
     \State Place the perturbed structure in an orthogonal unit cell of dimensions \((10 +d)\)\si{\angstrom}\(\times(10 +d)\)\si{\angstrom}\(\times(10 +d)\)\si{\angstrom}
-    \State Translate the structure so that its centre of mass is at the origin
-    \State Rotate the structure about the centre of mass so that the atom with the largest x value lies on the x-axis
-    \State Duplicate the atoms onto mirrored positions such that the duplicated atoms' centre of mass lies half-way along the x-axis
+    \State Translate the structure so that its center of mass is at the origin
+    \State Rotate the structure about the center of mass so that the atom with the largest x value lies on the x-axis
+    \State Duplicate the atoms onto mirrored positions such that the duplicated atoms' center of mass lies halfway along the x-axis
     \State Remove the atom with the smallest x value from the duplicated atoms to create the low x isomer (LxI)
     \State Move the innermost atom to be equidistant from the two other atoms present, which should correspond to \(\frac{1}{4}\) along the x-axis to produce the equidistant x isomer (ExI)
     \State Save the LxI and ExI to the dataset \(M\)
 \EndFor
 \State Tune the tolerance with all structures in \(M\) so that only two unique structures are found: those containing only LxIs (\(A\)) and those containing only ExIs (\(B\))
-\For{a user determined number of interpolation steps}
-    \State Create a variable x isomer (VxI) where x coordinate of the innermost atom in an unperturbed LxI is changed such that \(\text{x}=\frac{\text{cell length}\times\text{step}}{\text{number of steps}}\)
+\For{a user-determined number of interpolation steps}
+    \State Create a variable x isomer (VxI) where the x coordinate of the innermost atom in an unperturbed LxI is changed such that \(\text{x}=\frac{\text{cell length}\times\text{step}}{\text{number of steps}}\)
     \State Create a dataset containing the unperturbed LxI, the unperturbed ExI, and the VxI
-    \State Run the DDA on this dataset and record whether the VxI has been assigned as duplicate of the LxI or ExI (\(\delta_A, \delta_B\)), or neither (\(\delta_C\))
+    \State Run the DDA on this dataset and record whether the VxI has been assigned as a duplicate of the LxI or ExI (\(\delta_A, \delta_B\)), or neither (\(\delta_C\))
 \EndFor
 \State Use equation~\ref{eq:q2gi} to assign the \(Q_{2-GI}\) score
 \end{algorithmic}
@@ -526,24 +580,24 @@ The \(Q_{\text{2-GI}}\) score allows us to compare the relative ability of a DDA
 
 
 \begin{algorithm}[H]
-\caption{Constructing the Two Group Interpolation Benchmark}\label{alg:2gi_lj}
+\caption{Constructing the two-group interpolation benchmark for Lennard-Jones clusters}\label{alg:2gi_lj}
 \begin{algorithmic}[1]
-\State select a global minimum Lennard-Jones (LJ) cluster of a user determined number of atoms
+\State Select a global minimum Lennard-Jones (LJ) cluster with a user-determined number of atoms
 \State Create 500 copies of this structure where the positions are perturbed by a target \(\sigma\)
 \For{each perturbed structure}
     \State Place the perturbed structure in an orthogonal unit cell of dimensions \((10 +w)\)\si{\angstrom}\(\times(10 +w)\)\si{\angstrom}\(\times(10 +w)\)\si{\angstrom}, where \(w\) is the maximum width of the LJ cluster
-    \State Translate the structure so that its centre of mass is at the origin
-    \State Rotate the structure so that the atom with the largest distance from the centre of mass value lies on the x-axis
-    \State Duplicate the atoms onto mirrored positions such that the duplicated atoms' centre of mass lies half-way along the x-axis
+    \State Translate the structure so that its center of mass is at the origin
+    \State Rotate the structure so that the atom with the largest distance from the center of mass lies on the x-axis
+    \State Duplicate the atoms onto mirrored positions such that the duplicated atoms' center of mass lies halfway along the x-axis
     \State Remove the atom with the smallest x value from the duplicated atoms to create the low x isomer (LxI)
     \State Move the innermost atom to be equidistant from the two LJ clusters, which should correspond to \(\frac{1}{4}\) along the x-axis to produce the equidistant x isomer (ExI)
     \State Save the LxI and ExI to the dataset \(M\)
 \EndFor
-\State Tune the tolerance with all structure in \(M\) so that only two unique structures are found: those containing only LxIs (\(A\)) and those containing only ExIs (\(B\))
-\For{a user determined number of interpolation steps}
-    \State Create a variable x isomer (VxI) where x coordinate of the innermost atom in an unperturbed LxI is changed such that \(\text{x}=\frac{\text{cell length}\times\text{step}}{\text{number of steps}}\)
+\State Tune the tolerance with all structures in \(M\) so that only two unique structures are found: those containing only LxIs (\(A\)) and those containing only ExIs (\(B\))
+\For{a user-determined number of interpolation steps}
+    \State Create a variable x isomer (VxI) where the x coordinate of the innermost atom in an unperturbed LxI is changed such that \(\text{x}=\frac{\text{cell length}\times\text{step}}{\text{number of steps}}\)
     \State Create a dataset containing the unperturbed LxI, the unperturbed ExI, and the VxI
-    \State Run the DDA on this dataset and record whether the VxI has been assigned as duplicate of the LxI or ExI (\(\delta_A, \delta_B\)), or neither (\(\delta_C\))
+    \State Run the DDA on this dataset and record whether the VxI has been assigned as a duplicate of the LxI or ExI (\(\delta_A, \delta_B\)), or neither (\(\delta_C\))
 \EndFor
 \State Use equation~\ref{eq:q2gi} to assign the \(Q_{2-GI}\) score
 \end{algorithmic}
@@ -560,24 +614,40 @@ The \(Q_{\text{2-GI}}\) score allows us to compare the relative ability of a DDA
 %     \label{fig:timings_and_memory_fit}
 % \end{figure}
 
-We innovate on this method by replacing the molecular dynamics with a simple positional rattle\cite{hjorth_larsen_atomic_2017} and removing the local optimisation step altogether. We then generate a dataset based on a small number of provided key structures whose positions slightly perturbed by a given standard deviation. Provided the perturbations are significantly smaller than the difference between the key structures in the original dataset, a range of tolerances (a plateau) will exist such that the number of returned unique structures  naturally clustered into the number of structure in the original dataset. We then find the edges of this plateau using a binary search  method (c.f. algorithm~\ref{alg:binary_search}) and take the central tolerance value as the value to take forward.
+% We innovate on this method by replacing the molecular dynamics with a simple positional rattle\cite{hjorth_larsen_atomic_2017} and removing the local optimisation step altogether. We then generate a dataset based on a small number of provided key structures whose positions slightly perturbed by a given standard deviation. Provided the perturbations are significantly smaller than the difference between the key structures in the original dataset, a range of tolerances (a plateau) will exist such that the number of returned unique structures  naturally clustered into the number of structure in the original dataset. We then find the edges of this plateau using a binary search  method (c.f. algorithm~\ref{alg:binary_search}) and take the central tolerance value as the value to take forward.
 
-\section{lj38 supplementary figures}\label{sec:lj38_sup_figs}
+\section{LJ38 Supplementary Figures}\label{sec:lj38_sup_figs}
+\begin{figure}[H]
+    \centering
+    % TODO: replace the placeholder box with the GlobalSOAP Q_LJ38 plot
+    \fbox{\parbox[c][0.3\linewidth][c]{0.75\linewidth}{\centering Placeholder: \(Q_{LJ38}\) scores, \textsc{GlobalSOAP}}}
+    \caption{\(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the \textsc{GlobalSOAP} GD. The tolerance was set so that a dataset containing only the original structures would label them all as unique; the maximum value that allows this was chosen.}
+    \label{fig:lj38_globalsoap}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    % TODO: replace the placeholder box with the MBTR Q_LJ38 plot
+    \fbox{\parbox[c][0.3\linewidth][c]{0.75\linewidth}{\centering Placeholder: \(Q_{LJ38}\) scores, MBTR}}
+    \caption{\(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the MBTR GD. The tolerance was set so that a dataset containing only the original structures would label them all as unique; the maximum value that allows this was chosen.}
+    \label{fig:lj38_mbtr}
+\end{figure}
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\linewidth]{../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png}
-    \caption{Confusion matrix for the LJ38 dataset at a tolerance of 1.0.}
+    \caption{Confusion matrices for the LJ38 dataset, with each DDA at its own maximum tolerance (the largest tolerance that keeps all 100 original structures unique).}
     \label{fig:lj38_confusion}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\linewidth]{../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png}
-    \caption{bar chartfor the LJ38 dataset at a tolerance of 1.0.}
+    \caption{Bar chart for the LJ38 dataset, with each DDA at its own maximum tolerance (the largest tolerance that keeps all 100 original structures unique).}
     \label{fig:lj38_bars}
 \end{figure}
 
-\section{big timings}
+\section{Large-Scale Timings}\label{sec:big_hash}
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png}
@@ -585,18 +655,19 @@ We innovate on this method by replacing the molecular dynamics with a simple pos
     \label{fig:big_hash}
 \end{figure}
 
-In this test we observe middle panel of figure~\ref{fig:big_hash} we oberve how the RAM budget remains constant even at 30 million vectors and the storage is growing in line with the RAM trend of normal MH. There is a large jump in time to add a vector for MH-hybrid at the 20 million mark 
+In the middle panel of figure~\ref{fig:big_hash} we observe that the RAM budget remains constant even at 30 million vectors and that the storage grows in line with the RAM trend of standard MH. There is a large jump in the time to add a vector for MH-hybrid at the 20 million mark 
 
-The step in timings that occurs between 4000 and 5000 is likely due to.... The noisiness of addition to dataset, more clearly seen in figure~\ref{fig:timings_100k}, for MH is primarily due to python's auto resizing of dictionaries at certain thresholds. To avoid this in the future we would need to port this to a C implementation where we can pre-allocate the memory or sacrifice some speed by storing in a callable database on the hard drive. The memory requirements increase quadratically for DM and linearly for both hashing methods. Due to the memory requirements of storing a distance matrix it becomes impractical to go to larger sizes (e.g. storing a distance matrix for 100K structures requires approximately 75 GB, larger than many node allocations) whereas hashing based methods (even the more memory intensive MH) maximum memory for this size is approximately 0.9 GB. Furthermore, the time to add a new structure a database that is an order of magnitude larger is still dataset independent as shown in figure~\ref{fig:timings_100k}.
+% Old 100K timings run (superseded by the main-text timings and figure~\ref{fig:big_hash}):
+% The step in timings that occurs between 4000 and 5000 is likely due to.... The noisiness of addition to dataset, more clearly seen in figure~\ref{fig:timings_100k}, for MH is primarily due to Python's automatic resizing of dictionaries at certain thresholds. To avoid this in the future, we would need to port this to a C implementation where we can preallocate the memory, or sacrifice some speed by storing the hashes in a database on disk. The memory requirements increase quadratically for DM and linearly for both hashing methods. Due to the memory required to store a distance matrix, it becomes impractical to go to larger sizes (e.g., storing a distance matrix for 100K structures requires approximately 75 GB, more than many node allocations), whereas the maximum memory of the hashing-based methods (even the more memory-intensive MH) at this size is approximately 0.9 GB. Furthermore, the time to add a new structure to a database that is an order of magnitude larger is still independent of dataset size as shown in figure~\ref{fig:timings_100k}.
 
 
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{images/addition_timings_and_memory_100k.pdf}
-    \caption{Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left) and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomised atomic structures in the dataset then using the DDAs to check their uniqueness and add them to the dataset. we take the average time to repeat this process in 100 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH) and single hashing (SH) DDAs (c.f. section~\ref{sec:ddas}).}
-    \label{fig:timings_100k}
-\end{figure}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{images/addition_timings_and_memory_100k.pdf}
+%     \caption{Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left) and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomized atomic structures in the dataset, then using the DDAs to check their uniqueness and add them to the dataset. We take the average time to repeat this process in 100-structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH) and single hashing (SH) DDAs (c.f. section~\ref{sec:ddas}).}
+%     \label{fig:timings_100k}
+% \end{figure}
 
 
 

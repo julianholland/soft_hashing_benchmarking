@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2024.12.13)  1 DEC 2026 15:10
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2024.12.13)  3 DEC 2026 16:08
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -730,9 +730,6 @@ Package xr Info: IMPORTING LABELS FROM SI.aux on input line 106.
 Package translations Info: No language package found. I am going to use `english' as default language. on input line 107.
 (./main.aux
 
-LaTeX Warning: Label `sec:tuning' multiply defined.
-
-
 Package natbib Warning: Citation `holland_workflow_2023' multiply defined.
 
 
@@ -784,9 +781,6 @@ Package natbib Warning: Citation `zhu_fingerprint_2016' multiply defined.
 Package natbib Warning: Citation `siron_lemat-bulk_2025' multiply defined.
 
 
-Package natbib Warning: Citation `ong_python_2013' multiply defined.
-
-
 Package natbib Warning: Citation `probst_probabilistic_2018' multiply defined.
 
 
@@ -797,6 +791,9 @@ Package natbib Warning: Citation `mighell_lattice_2002' multiply defined.
 
 
 Package natbib Warning: Citation `ongari_data-driven_2022' multiply defined.
+
+
+Package natbib Warning: Citation `ong_python_2013' multiply defined.
 
 )
 \openout1 = `main.aux'.
@@ -904,89 +901,86 @@ File: uesint.fd
 Package natbib Warning: Citation `bauer_systematic_2022c' on page 2 undefined on input line 117.
 
 
+Package natbib Warning: Citation `lombardi' on page 2 undefined on input line 117.
+
+
 Package natbib Warning: Citation `ape_paper_if_done' on page 2 undefined on input line 117.
 
-[2] [3] [4{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc}] [5]
-Overfull \hbox (1.93225pt too wide) in paragraph at lines 157--157
+[2] [3{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
+Overfull \hbox (1.93225pt too wide) in paragraph at lines 163--163
  \OT1/cmr/m/n/10.95 trix$[]$| 
  []
 
-[6] [7] [8]
-<images/dda_comparison.png, id=47, 686.565pt x 412.54124pt>
+[4] [5]
+
+LaTeX Warning: Reference `sec:gd_settings' on page 6 undefined on input line 190.
+
+[6]
+<images/dda_comparison.png, id=40, 686.565pt x 412.54124pt>
 File: images/dda_comparison.png Graphic file (type png)
 <use images/dda_comparison.png>
-Package pdftex.def Info: images/dda_comparison.png  used on input line 195.
+Package pdftex.def Info: images/dda_comparison.png  used on input line 201.
 (pdftex.def)             Requested size: 352.31653pt x 211.69629pt.
- [9] [10 <./images/dda_comparison.png>] [11]
-<images/2gi_cartoon.png, id=59, 1617.04124pt x 635.37375pt>
+ [7] [8 <./images/dda_comparison.png>] [9]
+<images/2gi_cartoon.png, id=53, 1617.04124pt x 635.37375pt>
 File: images/2gi_cartoon.png Graphic file (type png)
 <use images/2gi_cartoon.png>
-Package pdftex.def Info: images/2gi_cartoon.png  used on input line 222.
+Package pdftex.def Info: images/2gi_cartoon.png  used on input line 229.
 (pdftex.def)             Requested size: 352.31653pt x 138.42535pt.
- [12 <./images/2gi_cartoon.png>]
-<images/2LJ_bars.png, id=63, 1631.09375pt x 1091.07625pt>
-File: images/2LJ_bars.png Graphic file (type png)
-<use images/2LJ_bars.png>
-Package pdftex.def Info: images/2LJ_bars.png  used on input line 240.
-(pdftex.def)             Requested size: 352.31653pt x 235.67561pt.
- [13]
-
-LaTeX Warning: Reference `sec:converging_mh' on page 14 undefined on input line 245.
-
-[14 <./images/2LJ_bars.png>]
-<images/lxi_exi_table.png, id=72, 1315.91624pt x 611.28375pt>
+ [10 <./images/2gi_cartoon.png>]
+<images/lxi_exi_table.png, id=57, 1315.91624pt x 611.28375pt>
 File: images/lxi_exi_table.png Graphic file (type png)
 <use images/lxi_exi_table.png>
-Package pdftex.def Info: images/lxi_exi_table.png  used on input line 251.
+Package pdftex.def Info: images/lxi_exi_table.png  used on input line 250.
 (pdftex.def)             Requested size: 352.31653pt x 163.65903pt.
- [15 <./images/lxi_exi_table.png>]
-<images/2LJ_mu_bars.png, id=77, 1107.13625pt x 731.73375pt>
+ [11]
+<images/2LJ_mu_bars.png, id=62, 1107.13625pt x 731.73375pt>
 File: images/2LJ_mu_bars.png Graphic file (type png)
 <use images/2LJ_mu_bars.png>
-Package pdftex.def Info: images/2LJ_mu_bars.png  used on input line 267.
+Package pdftex.def Info: images/2LJ_mu_bars.png  used on input line 277.
 (pdftex.def)             Requested size: 352.31653pt x 232.85324pt.
- [16 <./images/2LJ_mu_bars.png (PNG copy)>]
+ [12 <./images/lxi_exi_table.png> <./images/2LJ_mu_bars.png (PNG copy)>]
 
-LaTeX Warning: Reference `sec:q2gi' on page 17 undefined on input line 277.
+Package natbib Warning: Citation `TODO' on page 13 undefined on input line 288.
 
-[17]
-<../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png, id=86, 780.516pt x 245.718pt>
+[13]
+<../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png, id=70, 780.516pt x 245.718pt>
 File: ../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png Graphic file (type png)
 <use ../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png>
-Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png  used on input line 293.
-(pdftex.def)             Requested size: 352.31653pt x 110.91325pt.
- [18 <../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png>]
-<../results/benchmarks/timings/output/timings_and_memory_addition.png, id=91, 1084.05pt x 303.534pt>
+Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png  used on input line 304.
+(pdftex.def)             Requested size: 446.26617pt x 140.49188pt.
+ [14 <../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png>]
+<../results/benchmarks/timings/output/timings_and_memory_addition.png, id=75, 1084.05pt x 303.534pt>
 File: ../results/benchmarks/timings/output/timings_and_memory_addition.png Graphic file (type png)
 <use ../results/benchmarks/timings/output/timings_and_memory_addition.png>
-Package pdftex.def Info: ../results/benchmarks/timings/output/timings_and_memory_addition.png  used on input line 309.
+Package pdftex.def Info: ../results/benchmarks/timings/output/timings_and_memory_addition.png  used on input line 320.
 (pdftex.def)             Requested size: 422.77698pt x 118.37778pt.
- [19 <../results/benchmarks/timings/output/timings_and_memory_addition.png>] [20]
-<../results/applications/c_vii/output/c_vii_tolerance_probe.png, id=100, 910.602pt x 274.626pt>
+ [15 <../results/benchmarks/timings/output/timings_and_memory_addition.png>] [16] [17]
+<../results/applications/c_vii/output/c_vii_tolerance_probe.png, id=86, 910.602pt x 274.626pt>
 File: ../results/applications/c_vii/output/c_vii_tolerance_probe.png Graphic file (type png)
 <use ../results/applications/c_vii/output/c_vii_tolerance_probe.png>
-Package pdftex.def Info: ../results/applications/c_vii/output/c_vii_tolerance_probe.png  used on input line 329.
+Package pdftex.def Info: ../results/applications/c_vii/output/c_vii_tolerance_probe.png  used on input line 350.
 (pdftex.def)             Requested size: 469.75539pt x 141.67072pt.
- [21 <../results/applications/c_vii/output/c_vii_tolerance_probe.png>]
-<../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png, id=105, 1011.78pt x 303.534pt>
+ [18 <../results/applications/c_vii/output/c_vii_tolerance_probe.png>]
+<../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png, id=91, 1011.78pt x 303.534pt>
 File: ../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png Graphic file (type png)
 <use ../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png>
-Package pdftex.def Info: ../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png  used on input line 344.
+Package pdftex.def Info: ../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png  used on input line 365.
 (pdftex.def)             Requested size: 469.75539pt x 140.92879pt.
- [22]
-<../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png, id=109, 1156.32pt x 346.896pt>
+ [19]
+<../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png, id=96, 1156.32pt x 346.896pt>
 File: ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png Graphic file (type png)
 <use ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png>
-Package pdftex.def Info: ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png  used on input line 352.
+Package pdftex.def Info: ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png  used on input line 373.
 (pdftex.def)             Requested size: 469.75539pt x 140.92615pt.
- [23 <../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png> <../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png>]
-</home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png, id=115, 1084.05pt x 448.074pt>
+ [20 <../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png> <../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png>]
+</home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png, id=102, 1084.05pt x 448.074pt>
 File: /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png Graphic file (type png)
 <use /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png>
-Package pdftex.def Info: /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png  used on input line 362.
+Package pdftex.def Info: /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png  used on input line 383.
 (pdftex.def)             Requested size: 469.75539pt x 194.16537pt.
- [24 </home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png>] [25] (./main.bbl [26] [27] [28] [29]
-Underfull \hbox (badness 10000) in paragraph at lines 281--286
+ [21 </home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png>] [22] [23] (./main.bbl [24] [25] [26] [27]
+Underfull \hbox (badness 10000) in paragraph at lines 263--268
 \OT1/cmr/m/n/12 2020; $\OT1/cmtt/m/n/12 https : / / archive . materialscloud . org / doi / 10 . 24435 / materialscloud :
  []
 
@@ -997,7 +991,7 @@ Package natbib Warning: There were undefined citations.
 
 Package natbib Warning: There were multiply defined citations.
 
-[30] (./main.aux)
+[28] (./main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1006,23 +1000,20 @@ L3 programming layer <2024-01-22>
 
 LaTeX Warning: There were undefined references.
 
-
-LaTeX Warning: There were multiply-defined labels.
-
  ) 
 Here is how much of TeX's memory you used:
- 29655 strings out of 474222
- 656613 string characters out of 5748732
+ 29606 strings out of 474222
+ 655364 string characters out of 5748732
  1935975 words of memory out of 5000000
- 51422 multiletter control sequences out of 15000+600000
- 574237 words of font info for 102 fonts, out of 8000000 for 9000
+ 51373 multiletter control sequences out of 15000+600000
+ 573929 words of font info for 101 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 99i,16n,131p,2751b,547s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0800.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/zapfding/uzdr.pfb>
-Output written on main.pdf (30 pages, 6594696 bytes).
+ 99i,16n,131p,2306b,547s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0800.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/zapfding/uzdr.pfb>
+Output written on main.pdf (28 pages, 6438252 bytes).
 PDF statistics:
- 229 PDF objects out of 1000 (max. 8388607)
- 135 compressed objects within 2 object streams
+ 207 PDF objects out of 1000 (max. 8388607)
+ 122 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
- 68 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 63 words of extra memory for PDF output out of 10000 (max. 10000000)
 

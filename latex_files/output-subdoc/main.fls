@@ -403,7 +403,6 @@ INPUT ./images/2LJ_bars.png
 INPUT ./images/2LJ_bars.png
 INPUT ./images/2LJ_bars.png
 INPUT ./images/2LJ_bars.png
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm
 INPUT ./images/lxi_exi_table.png
 INPUT ./images/lxi_exi_table.png
 INPUT ./images/lxi_exi_table.png

@@ -7,7 +7,7 @@
 \makeatother
 \providecommand*\mcitethebibliography{\thebibliography}
 \csname @ifundefined\endcsname{endmcitethebibliography}  {\let\endmcitethebibliography\endthebibliography}{}
-\begin{mcitethebibliography}{44}
+\begin{mcitethebibliography}{41}
 \providecommand*\natexlab[1]{#1}
 \providecommand*\mciteSetBstSublistMode[1]{}
 \providecommand*\mciteSetBstMaxWidthForm[2]{}
@@ -157,18 +157,6 @@ Zhu,~L.; Amsler,~M.; Fuhrer,~T.; Schaefer,~B.; Faraji,~S.; Rostami,~S.; Ghasemi,
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Deringer and Csányi()Deringer, and Csányi]{deringer_machine_2017}
-Deringer,~V.~L.; Csányi,~G. Machine learning based interatomic potential for amorphous carbon. \emph{95}, 094203\relax
-\mciteBstWouldAddEndPuncttrue
-\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
-{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
-\EndOfBibitem
-\bibitem[Deringer \latin{et~al.}()Deringer, Merlet, Hu, Lee, Kattirtzi, Pecher, Csányi, Elliott, and Grey]{deringer_towards_2018}
-Deringer,~V.~L.; Merlet,~C.; Hu,~Y.; Lee,~T.~H.; Kattirtzi,~J.~A.; Pecher,~O.; Csányi,~G.; Elliott,~S.~R.; Grey,~C.~P. Towards an atomistic understanding of disordered carbon electrode materials. \emph{54}, 5988--5991\relax
-\mciteBstWouldAddEndPuncttrue
-\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
-{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
-\EndOfBibitem
 \bibitem[Siron \latin{et~al.}()Siron, Djafar, Ramlaoui, Fayette, Rossello, Fako, {McDermott}, Therrien, Barroso-Luque, Cipcigan, Schwaller, Wolf, and Duval]{siron_lemat-bulk_2025}
 Siron,~M.; Djafar,~I.; Ramlaoui,~A.; Fayette,~E.~d.; Rossello,~A.; Fako,~E.; {McDermott},~M.; Therrien,~F.; Barroso-Luque,~L.; Cipcigan,~F.; Schwaller,~P.; Wolf,~T.; Duval,~A. {LeMat}-Bulk: aggregating, and de-duplicating quantum chemistry materials databases. \url{http://arxiv.org/abs/2511.05178}\relax
 \mciteBstWouldAddEndPuncttrue
@@ -181,26 +169,20 @@ Fang,~Q.; Wang,~R.; Liu,~C. Movable hash algorithm for search of the neighbor at
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Ong \latin{et~al.}()Ong, Richards, Jain, Hautier, Kocher, Cholia, Gunter, Chevrier, Persson, and Ceder]{ong_python_2013}
-Ong,~S.~P.; Richards,~W.~D.; Jain,~A.; Hautier,~G.; Kocher,~M.; Cholia,~S.; Gunter,~D.; Chevrier,~V.~L.; Persson,~K.~A.; Ceder,~G. Python Materials Genomics (pymatgen): A robust, open-source python library for materials analysis. \emph{68}, 314--319\relax
+\bibitem[Meyer \latin{et~al.}()Meyer, Duigou, Gricourt, and Faulon]{meyer_reverse_2025}
+Meyer,~P.; Duigou,~T.; Gricourt,~G.; Faulon,~J.-L. Reverse engineering molecules from fingerprints through deterministic enumeration and generative models. \emph{17}, 157\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Merchant \latin{et~al.}()Merchant, Batzner, Schoenholz, Aykol, Cheon, and Cubuk]{merchant_scaling_2023}
-Merchant,~A.; Batzner,~S.; Schoenholz,~S.~S.; Aykol,~M.; Cheon,~G.; Cubuk,~E.~D. Scaling deep learning for materials discovery. \emph{624}, 80--85\relax
+\bibitem[S.~Nair \latin{et~al.}()S.~Nair, Foppa, and Scheffler]{s_nair_interpretable_2025}
+S.~Nair,~A.; Foppa,~L.; Scheffler,~M. Interpretable Bayesian Optimization for Catalyst Discovery. \url{https://chemrxiv.org/doi/full/10.26434/chemrxiv-2025-p5cxv}\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Martirossyan \latin{et~al.}()Martirossyan, Egg, Hoellmer, Karypis, Transtrum, Roitberg, Liu, Hennig, Tadmor, and Martiniani]{martirossyan_all_2025}
-Martirossyan,~M.~M.; Egg,~T.; Hoellmer,~P.; Karypis,~G.; Transtrum,~M.; Roitberg,~A.; Liu,~M.; Hennig,~R.~G.; Tadmor,~E.~B.; Martiniani,~S. All that structure matches does not glitter. \url{http://arxiv.org/abs/2509.12178}\relax
-\mciteBstWouldAddEndPuncttrue
-\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
-{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
-\EndOfBibitem
-\bibitem[Pickard()]{pickard_airss_2020}
-Pickard,~C.~J. {AIRSS} data for carbon at 10GPa and the C+N+H+O system at 1GPa. \url{https://archive.materialscloud.org/doi/10.24435/materialscloud:2020.0026/v1}, Artwork Size: 107934833 Pages: 107934833\relax
+\bibitem[Bartók \latin{et~al.}()Bartók, Kondor, and Csányi]{bartok_representing_2013}
+Bartók,~A.~P.; Kondor,~R.; Csányi,~G. On representing chemical environments. \emph{87}, 184115\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
@@ -235,24 +217,6 @@ Broder,~A.~Z.; Charikar,~M.; Frieze,~A.~M.; Mitzenmacher,~M. Min-wise independen
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Meyer \latin{et~al.}()Meyer, Duigou, Gricourt, and Faulon]{meyer_reverse_2025}
-Meyer,~P.; Duigou,~T.; Gricourt,~G.; Faulon,~J.-L. Reverse engineering molecules from fingerprints through deterministic enumeration and generative models. \emph{17}, 157\relax
-\mciteBstWouldAddEndPuncttrue
-\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
-{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
-\EndOfBibitem
-\bibitem[S.~Nair \latin{et~al.}()S.~Nair, Foppa, and Scheffler]{s_nair_interpretable_2025}
-S.~Nair,~A.; Foppa,~L.; Scheffler,~M. Interpretable Bayesian Optimization for Catalyst Discovery. \url{https://chemrxiv.org/doi/full/10.26434/chemrxiv-2025-p5cxv}\relax
-\mciteBstWouldAddEndPuncttrue
-\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
-{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
-\EndOfBibitem
-\bibitem[Bartók \latin{et~al.}()Bartók, Kondor, and Csányi]{bartok_representing_2013}
-Bartók,~A.~P.; Kondor,~R.; Csányi,~G. On representing chemical environments. \emph{87}, 184115\relax
-\mciteBstWouldAddEndPuncttrue
-\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
-{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
-\EndOfBibitem
 \bibitem[Therrien \latin{et~al.}()Therrien, Graf, and Stevanović]{therrien_matching_2020}
 Therrien,~F.; Graf,~P.; Stevanović,~V. Matching crystal structures atom-to-atom. \emph{152}, 074106\relax
 \mciteBstWouldAddEndPuncttrue
@@ -273,6 +237,24 @@ Ongari,~D.; Talirz,~L.; Jablonka,~K.~M.; Siderius,~D.~W.; Smit,~B. Data-Driven M
 \EndOfBibitem
 \bibitem[Gordon()]{gordon_constructing_1990}
 Gordon,~A.~D. Constructing dissimilarity measures. \emph{7}, 257--269\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Martirossyan \latin{et~al.}()Martirossyan, Egg, Hoellmer, Karypis, Transtrum, Roitberg, Liu, Hennig, Tadmor, and Martiniani]{martirossyan_all_2025}
+Martirossyan,~M.~M.; Egg,~T.; Hoellmer,~P.; Karypis,~G.; Transtrum,~M.; Roitberg,~A.; Liu,~M.; Hennig,~R.~G.; Tadmor,~E.~B.; Martiniani,~S. All that structure matches does not glitter. \url{http://arxiv.org/abs/2509.12178}\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Pickard()]{pickard_airss_2020}
+Pickard,~C.~J. {AIRSS} data for carbon at 10GPa and the C+N+H+O system at 1GPa. \url{https://archive.materialscloud.org/doi/10.24435/materialscloud:2020.0026/v1}, Artwork Size: 107934833 Pages: 107934833\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Ong \latin{et~al.}()Ong, Richards, Jain, Hautier, Kocher, Cholia, Gunter, Chevrier, Persson, and Ceder]{ong_python_2013}
+Ong,~S.~P.; Richards,~W.~D.; Jain,~A.; Hautier,~G.; Kocher,~M.; Cholia,~S.; Gunter,~D.; Chevrier,~V.~L.; Persson,~K.~A.; Ceder,~G. Python Materials Genomics (pymatgen): A robust, open-source python library for materials analysis. \emph{68}, 314--319\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
