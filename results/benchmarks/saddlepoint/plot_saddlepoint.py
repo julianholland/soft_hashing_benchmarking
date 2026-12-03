@@ -4,20 +4,31 @@
   - ``cumulative_q2gi_bar_chart_all_sizes.png``: mean Q2GI over sizes, stacked per size
 and across descriptors ``output/saddlepoint_mean_q2gi.png``: mean Q2GI over sizes vs rattle magnitude, a panel per
 descriptor, a line per DDA (styled like the structure reclustering Q_LJ38 plot), and ``paper_saddlepoint_mean_q2gi.png``
-(the same, larger text).
+(the same, larger text), ``output/saddlepoint_isomers.png``: a table of the unrattled LxI / ExI per LJ size, and
+``output/saddlepoint_cartoon_isomers.png``: the 2GI cartoon (left) beside that table (right).
 """
 
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from run_saddlepoint import OUTPUT_DIR
+from run_saddlepoint import OUTPUT_DIR, SIZES
+
+from soft_hashing_benchmarking.common.paths import REPO_ROOT
 
 from soft_hashing_benchmarking.plotting.plot_benchmark_results import (
     plot_bar_chart_for_perturbation_magnitude_change,
     plot_convergence_of_perturbed_structures,
     plot_size_cumulative_bar_chart_for_perturbation_magnitude_change,
 )
-from soft_hashing_benchmarking.plotting.saddlepoint import plot_mean_q2gi
+from soft_hashing_benchmarking.plotting.saddlepoint import (
+    CARTOON_ISOMERS_PNG,
+    ISOMERS_PNG,
+    plot_cartoon_and_isomers,
+    plot_isomer_table,
+    plot_mean_q2gi,
+)
+
+CARTOON_PNG = REPO_ROOT / "latex_files" / "images" / "2gi_cartoon.png"
 
 
 def parse_csv_name(path: Path) -> tuple[float, int]:
@@ -26,8 +37,11 @@ def parse_csv_name(path: Path) -> tuple[float, int]:
     return float(parts[2]), int(parts[4])
 
 
-def main(output_dir: Path = OUTPUT_DIR) -> None:
+def main(output_dir: Path = OUTPUT_DIR, sizes: list[int] = SIZES, cartoon: Path = CARTOON_PNG) -> None:
     output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    print(f"Wrote {plot_isomer_table(sizes, output_dir / ISOMERS_PNG)}")
+    print(f"Wrote {plot_cartoon_and_isomers(cartoon, output_dir / ISOMERS_PNG, output_dir / CARTOON_ISOMERS_PNG)}")
     descriptor_dirs = sorted(d.parent for d in output_dir.glob("*/size_data.csv"))
     if not descriptor_dirs:
         raise FileNotFoundError(f"No finished results (size_data.csv) in {output_dir}; run run_saddlepoint.py first.")

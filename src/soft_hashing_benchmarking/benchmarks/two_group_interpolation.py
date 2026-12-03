@@ -14,6 +14,8 @@ Changes, all for deduplicate_lib >= 1.0 or this repo:
 - ``compute_temperature``: ``structure.calc = ...`` instead of the deprecated ``set_calculator()``.
 - Logger is named ``two_group_interpolation`` (the paper reused ``timings_and_memory_benchmark``);
   ``log_to_console=False`` leaves console output to the caller (e.g. a ``TqdmLogTail``).
+- The base-structure set-up at the start of ``run_benchmark`` is ``prepare_base_structure`` (same steps), so
+  ``base_isomers`` can return the unrattled LxI / ExI for plotting.
 """
 
 from pathlib import Path
@@ -459,8 +461,9 @@ class TwoGroupInterpolation:
         return (2/3) * (np.std(energies) / kb_to_ev)
         
 
-    def run_benchmark(self):
-        # set up base structure
+    def prepare_base_structure(self) -> int:
+        """Load the LJ cluster, centre it, turn its outermost (moving) atom onto the x-axis and set the cell length.
+        Returns the moving atom's index."""
         self.load_structure()
         moving_atom_index = self.get_outermost_atom_index(self.structure)
         self.structure = self.move_com_to_origin(self.structure)
@@ -471,6 +474,19 @@ class TwoGroupInterpolation:
             self.structure, moving_atom_index
         )
         self.set_cell_length(max_x_distance)
+        return moving_atom_index
+
+    def base_isomers(self) -> tuple[Atoms, Atoms, int]:
+        """The unrattled LxI (low-x isomer: the cluster plus its mirror image, moving atom in place) and ExI
+        (equidistant-x isomer: the moving atom at the midpoint between the two groups) for ``structure_size``, as
+        ``run_benchmark`` builds them, and the moving atom's index."""
+        moving_atom_index = self.prepare_base_structure()
+        self.create_lxi_and_exi_from_structures([self.structure], moving_atom_index)
+        return self.lxi_structure, self.exi_structure, moving_atom_index
+
+    def run_benchmark(self):
+        # set up base structure
+        moving_atom_index = self.prepare_base_structure()
         if isinstance(self.global_descriptor, ADVDescriptor):
             self.global_descriptor.max_distance = np.linalg.norm(
                 np.eye(3) * self.cell_length

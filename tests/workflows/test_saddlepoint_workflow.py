@@ -1,3 +1,4 @@
+import numpy as np
 import polars as pl
 import pytest
 from readysetgo.structure_clustering.global_descriptors.global_soap_descriptor import GlobalSOAPDescriptor
@@ -41,13 +42,15 @@ def test_saddlepoint_run_and_plot(tmp_path):
     assert pl.read_csv(run.results_csv(adv_dir, 0.01, 3)).equals(before)
 
     plot = load_script("benchmarks/saddlepoint/plot_saddlepoint.py")
-    plot.main(output_dir=tmp_path)
+    plot.main(output_dir=tmp_path, sizes=[2, 3])
     assert pngs(adv_dir) == sorted(
         ["cumulative_q2gi_bar_chart_all_sizes.png", "final_q2gi_bar_chart_size_2.png", "final_q2gi_bar_chart_size_3.png"]
         + [f"perturbation_magnitude_{m}_size_{s}.png" for m in (0.01, 0.001) for s in (2, 3)]
     )
     assert (tmp_path / "saddlepoint_mean_q2gi.png").is_file()
     assert (tmp_path / "paper_saddlepoint_mean_q2gi.png").is_file()
+    assert (tmp_path / "saddlepoint_isomers.png").is_file()
+    assert (tmp_path / "saddlepoint_cartoon_isomers.png").is_file()
 
 
 def test_default_descriptors():
@@ -68,3 +71,14 @@ def test_readysetgo_descriptors_run(tmp_path, make_descriptor):
     run.main(output_dir=tmp_path, global_descriptors=[gd], sizes=[2], perturbation_magnitudes=[1e-2],
              seeds=[803], perturbed_structure_counts=[10], mh_perturbations=20, interpolation_steps=200)
     assert (tmp_path / str(gd) / "size_data.csv").is_file()
+
+
+def test_base_isomers_mirror_and_midpoint(tmp_path):
+    from soft_hashing_benchmarking.benchmarks.two_group_interpolation import TwoGroupInterpolation
+
+    benchmark = TwoGroupInterpolation(None, None, structure_size=5, output_dir=tmp_path, log_to_console=False)
+    lxi, exi, moving = benchmark.base_isomers()
+    assert len(lxi) == len(exi) == 2 * 5 - 1  # the cluster plus its mirror image without the moving atom
+    assert np.allclose(exi.positions[moving], [benchmark.cell_length / 4, 0, 0])
+    others = [i for i in range(len(lxi)) if i != moving]
+    assert np.allclose(lxi.positions[others], exi.positions[others])
