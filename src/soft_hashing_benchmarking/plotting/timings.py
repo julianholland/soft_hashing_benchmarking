@@ -10,7 +10,8 @@ The paper functions draw on the current pyplot figure and cannot share one, so p
 explicit axes.
 
 ``plot_timings_and_memory(..., include_hybrid=...)`` draws the figure with or without MH-hybrid:
-``timings_and_memory_addition_hybrid.png`` / ``timings_and_memory_addition.png``.
+``timings_and_memory_addition_hybrid.png`` / ``timings_and_memory_addition.png``. ``paper=True`` writes the same
+figure with much larger text as ``paper_timings_and_memory_addition[_hybrid].png``.
 
 Reads the paper CSV layout ``<label>_timings_and_memory_addition_<seed>.csv`` (``Number of Structures``,
 ``Average Time per Vector``) and uses the paper's SH/MH/DM palette. MH-hybrid (``MultiHashing_200_index``: MultiHashing
@@ -58,20 +59,30 @@ def _mean_std(dfs: list[pd.DataFrame], column: str) -> tuple[np.ndarray, np.ndar
     return values.mean(axis=0), values.std(axis=0)
 
 
-def output_name(include_hybrid: bool) -> str:
-    return "timings_and_memory_addition" + ("_hybrid" if include_hybrid else "") + ".png"
+PAPER_FONT_SIZE = 24
+PAPER_STYLE = {"font.size": PAPER_FONT_SIZE, "axes.titlesize": PAPER_FONT_SIZE, "legend.fontsize": PAPER_FONT_SIZE - 3,
+               "lines.linewidth": 2.5}
 
 
-def plot_timings_and_memory(results_dir: Path, include_hybrid: bool = True) -> Path:
+def output_name(include_hybrid: bool, paper: bool = False) -> str:
+    return ("paper_" if paper else "") + "timings_and_memory_addition" + ("_hybrid" if include_hybrid else "") + ".png"
+
+
+def plot_timings_and_memory(results_dir: Path, include_hybrid: bool = True, paper: bool = False) -> Path:
     """Write ``timings_and_memory_addition[_hybrid].png``: addition timings, dataset-creation bars, memory usage.
-    Without ``include_hybrid``, MH-hybrid is left out (SH, MH, DM only)."""
-    results_dir = Path(results_dir)
+    Without ``include_hybrid``, MH-hybrid is left out (SH, MH, DM only). ``paper``: the same three panels with much
+    larger text (``PAPER_STYLE``), saved as ``paper_timings_and_memory_addition[_hybrid].png``."""
+    with plt.rc_context(PAPER_STYLE if paper else {}):
+        return _plot_timings_and_memory(Path(results_dir), include_hybrid, paper)
+
+
+def _plot_timings_and_memory(results_dir: Path, include_hybrid: bool, paper: bool) -> Path:
     labels = LABELS if include_hybrid else tuple(label for label in LABELS if not label.endswith(HYBRID_SUFFIX))
     runs = load_timings(results_dir, labels)
     if not runs:
         raise FileNotFoundError(f"No timings CSVs in {results_dir}.")
 
-    fig, (ax_line, ax_bar, ax_memory) = plt.subplots(1, 3, figsize=(15, 4.2),
+    fig, (ax_line, ax_bar, ax_memory) = plt.subplots(1, 3, figsize=(24, 8) if paper else (15, 4.2),
                                                      gridspec_kw={"width_ratios": [2, 1, 2]})
     names, means, stds, colours, hybrid = [], [], [], [], []
     for label, dfs in runs.items():
@@ -113,7 +124,7 @@ def plot_timings_and_memory(results_dir: Path, include_hybrid: bool = True) -> P
             bar.set_hatch("///")
             bar.set_hatchcolor("white")
             bar.set_edgecolor(bar.get_facecolor())
-    ax_bar.set_ylabel(f"Time to add {n_vectors} vectors (seconds)")
+    ax_bar.set_ylabel(f"Time to add {n_vectors} vectors" + ("\n" if paper else " ") + "(seconds)")
     ax_bar.set_title("Average time to create dataset")
 
     ax_memory.set_xlabel("Number of Vectors in Dataset")
@@ -122,7 +133,7 @@ def plot_timings_and_memory(results_dir: Path, include_hybrid: bool = True) -> P
     ax_memory.legend()
 
     fig.tight_layout()
-    output_path = results_dir / output_name(include_hybrid)
+    output_path = results_dir / output_name(include_hybrid, paper)
     fig.savefig(output_path, dpi=300)
     plt.close(fig)
     return output_path
