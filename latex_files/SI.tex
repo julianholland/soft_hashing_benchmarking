@@ -519,7 +519,7 @@ We would like to highlight that this is an optional step and that practically al
 % This relationship allows us to interconvert between Euclidean and EH consensus. Furthermore, it shows that a degree of similarity can be inferred from the the EH consensus. 
 % We represent our membership score using the transformation in equation~\ref{eq:log_member_conversion} throughout the paper to allow for easier interconversion and because it provides a means of normalization such that 1 indicates strong similarity and 0 and indicates strong disparity. This framework enables us to more effectivly use the algebra associated with fuzzy set theory.\cite{klir_fuzzy}
 
-\section{Two-Group Interpolation}\label{sec:2gi_plots}
+\section{Two-Group Interpolation}\label{sec:2gi_si}
 In the main text we outline the two-group interpolation benchmark. Here we provide the equations necessary to calculate the \(Q_{2-GI}\) score precisely as well as a full breakdown of the steps taken to produce the benchmark for the linear case in algorithm~\ref{alg:2gi} and the generalized LJ cluster case in algorithm~\ref{alg:2gi_lj}.
 % \begin{figure}[H]
 %     \centering
@@ -616,7 +616,7 @@ The \(Q_{\text{2-GI}}\) score allows us to compare the relative ability of a DDA
 
 % We innovate on this method by replacing the molecular dynamics with a simple positional rattle\cite{hjorth_larsen_atomic_2017} and removing the local optimisation step altogether. We then generate a dataset based on a small number of provided key structures whose positions slightly perturbed by a given standard deviation. Provided the perturbations are significantly smaller than the difference between the key structures in the original dataset, a range of tolerances (a plateau) will exist such that the number of returned unique structures  naturally clustered into the number of structure in the original dataset. We then find the edges of this plateau using a binary search  method (c.f. algorithm~\ref{alg:binary_search}) and take the central tolerance value as the value to take forward.
 
-\section{LJ38 Supplementary Figures}\label{sec:lj38_sup_figs}
+\section{LJ38 Supplementary Figures}\label{sec:lj38_si}
 \begin{figure}[H]
     \centering
     % TODO: replace the placeholder box with the GlobalSOAP Q_LJ38 plot

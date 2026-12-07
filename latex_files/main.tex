@@ -214,136 +214,185 @@ We demonstrate two methods of determining this. One which looks at the relative 
 
 We use NTPP when we have clear delineations of relative uniqueness in a dataset, for example when there are near exact copies present in an otherwise normally distributed dataset (c.f. section~\ref{sec:cvii}). We use PDR when we have a dataset that is more normally distributed and the tolerance choice is more arbitrary based on the users needs.
 
-\section{Benchmarking}\label{sec:benchmarking}
+% \section{Benchmarking}\label{sec:benchmarking}
 
-To ensure a base level of quality in our DDA we develop two primary benchmarks. The Two group interpolation (2GI) benchmark ensures that the DDA is correctly identifying the transition points of unique to non-unique for increasingly difficult and noisy data. The LJ38 benchmark ensure that the DDA is able to delineate unique structures with an inhomogenous distribution of structure sameness.
+% To ensure a base level of quality in our DDA we develop two primary benchmarks. The Two group interpolation (2GI) benchmark ensures that the DDA is correctly identifying the transition points of unique to non-unique for increasingly difficult and noisy data. The LJ38 benchmark ensure that the DDA is able to delineate unique structures with an inhomogenous distribution of structure sameness.
 
-\subsection{Two-Group Interpolation}\label{sec:q2gi}
-We want our DDA to be able to distinguish atomic structures in increasingly noisy conditions. Furthermore, we want to be able to ensure that the transition from recognized structure to unique structure occurs reliably at a user determined level. 
-
-
-The simplest scenario we can set up to test these two factors involves creating two unique `key' structures, tuning a tolerance value using PDR (c.f. section~\ref{sec:tuning}) with varying noise levels, and then determining the point of transition from duplicate to unique structures by performing duplicate detection checks for interpolations between these structures. We represent this benchmark as a cartoon in figure~\ref{fig:2gi_cartoon}.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.75\linewidth]{images/2gi_cartoon.png}
-    \caption{Simplified depiction of the basis of the two-group interpolation. Structure A and B are two distinct atomic structures connected by a geometric transformation of their coordinates. The circles surrounding these points represent the radii proportional to the tolerance value of the DDA. They effectively represent the volume in which a DDA should consider equivalent to the original structure. Outside of these spheres a DDA should classify these structures as unique. }
-    \label{fig:2gi_cartoon}
-\end{figure}
-
-We can create the test for 3 particles along a line. The two key structures supplied are one with equidistant particles along a line, the equidistant x isomer (ExI), and one where the central particle is closer to one of the edge particles, the low x isomer (LxI). We show these structures in figure~\ref{fig:lj_lxi_exi} under LJ cluster size 2. We provide the precise steps to perform this benchmark in algorithm~\ref{alg:2gi}, which we generalize to Lennard-Jones clusters of any size in algorithm~\ref{alg:2gi_lj}. 
-
-We develop a metric to quantify the performance of a DDA on this benchmark called \(Q_{\text{2-GI}}\). This metric is based on the proportion of correct predictions made by a DDA along the interpolation path between the two key structures. The precise details of this metric are given in section~\ref{sec:2gi_plots}.
-
-We wish to place equal weighting on the importance of detecting duplicates (\(q_{\text{in}}\)) correctly and detecting unique structures correctly (\(q_{\text{out}}\)), so we define our metric as 
-
-\begin{gather}\label{eq:q2gi}
-    Q_{\text{2-GI}}=q_{\text{out}}+ q_{\text{in}}-1, \,\, 0\le q_x \le 1
-\end{gather}
-
-Where a perfect DDA would result in \(Q_{\text{2-GI}}=1\) and a DDA that is unable to distinguish between unique and duplicate structures would result in \(Q_{\text{2-GI}}=0\). Any \(Q_{\text{2-GI}}<0\) indicates that the DDA is performing worse than random guessing.
-
-We then apply this metric to a range of different cluster sizes from the 3 particles case up to two Lennard-Jones clusters of size 10 and find the average performance across all sizes (\(\mu Q_{\text{2-GI}}\)). We show the reprentative ExI and LxI structures for the LJ clusters in figure~\ref{fig:lj_lxi_exi}. 
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.75\linewidth]{images/lxi_exi_table}
-    \caption{The low-x isomer (LxI) and equidistant-x isomer (ExI) for LJ clusters 2, 10, and 100. }
-    \label{fig:lj_lxi_exi}
-\end{figure}
+% \subsection{Two-Group Interpolation}\label{sec:q2gi}
+% We want our DDA to be able to distinguish atomic structures in increasingly noisy conditions. Furthermore, we want to be able to ensure that the transition from recognized structure to unique structure occurs reliably at a user determined level. 
 
 
-We apply this benchmark to our DM, SH, and MH DDAs with the ADV, \textsc{GlobalSOAP}, and MBTR descriptors using \(10^5\) interpolation steps at varying levels of \(\sigma\). We then show the results for the ADV descriptor in figure~\ref{fig:cumulative_q2gi}. 
+% The simplest scenario we can set up to test these two factors involves creating two unique `key' structures, tuning a tolerance value using PDR (c.f. section~\ref{sec:tuning}) with varying noise levels, and then determining the point of transition from duplicate to unique structures by performing duplicate detection checks for interpolations between these structures. We represent this benchmark as a cartoon in figure~\ref{fig:2gi_cartoon}.
 
 % \begin{figure}[H]
 %     \centering
-%     \includegraphics[width=0.75\linewidth]{images/2LJ_bars.png}
-%     \caption{ \(Q_{\text{2-GI}}\) scores of the SH, MH, and DM DDAs using the ADV descriptor for different perturbation magnitudes. Perturbation magnitudes are the standard deviation of the rattle function applied to the atoms, Lennard-Jones temperature is determined from the standard deviation of Lennard-Jones potential energies as described in section~\ref{sec:temp_e_dataset}.}
-%     \label{fig:q2gi_2lj}
+%     \includegraphics[width=0.75\linewidth]{images/2gi_cartoon.png}
+%     \caption{Simplified depiction of the basis of the two-group interpolation. Structure A and B are two distinct atomic structures connected by a geometric transformation of their coordinates. The circles surrounding these points represent the radii proportional to the tolerance value of the DDA. They effectively represent the volume in which a DDA should consider equivalent to the original structure. Outside of these spheres a DDA should classify these structures as unique. }
+%     \label{fig:2gi_cartoon}
 % \end{figure}
 
-% For the simplest case, with the ADV descriptor, we observe that all bars are positive indicating that there is no inverse assignment occurring (i.e. unique inside the tolerance radii and non unique outside the tolerance radii). There is good performance from all methods up to \(\sigma=0.01\), beyond this point SH performance declines significantly. Whereas, MH and DM are able to consistently detect the transition point from unique to not unique even at levels of structure noise much beyond what users would typically want. For context, we can estimate the typical temperatures associated with a given \(\sigma\) by finding the Lennard-Jones potential energy standard deviation. These associated temperatures can be approximately considered the temperatures required to observe a similar distribution of structures (c.f. section~\ref{sec:temp_e_dataset} for further discussion). The  \(q_{\text{in}}\) and  \(q_{\text{out}}\) scores are fairly evenly distributed for both MH and DM, with the former performing better in  \(q_{\text{in}}\) and the latter performing  better in \(q_{\text{out}}\). For SH at \(\sigma > 0.01\) it becomes apparent that \(q_{\text{in}}\) is more dominant. This means that the algorithm is correctly predicting that all in radii structures are duplicates. However, it is also incorrectly predicting a large number of out-radii points are duplicates. By the time we reach \(\sigma = 0.5\) it is unable to determine any unique structures at all and all interpolations are considered duplicates of one of the two key structures. The error bars for SH in most cases are significantly larger than that of MH. This is because the use of a single hash to represent your structure is very sensitive to how the vector was rounded, this means that distorting slightly can lead to a very different structure matching profile and therefore a very different sensitivity to duplicate structure identification. By having multiple hashes distributed about a normal we can mitigate some of this sensitivity. This is reflected here in the smaller error bars.\footnote{Indeed, we actually use \(Q_{\text{2-GI}}\) to determine our number of 200 hashes to be sufficient for most cases. c.f. section~\ref{sec:mh_convergence}}
+% We can create the test for 3 particles along a line. The two key structures supplied are one with equidistant particles along a line, the equidistant x isomer (ExI), and one where the central particle is closer to one of the edge particles, the low x isomer (LxI). We show these structures in figure~\ref{fig:lj_lxi_exi} under LJ cluster size 2. We provide the precise steps to perform this benchmark in algorithm~\ref{alg:2gi}, which we generalize to Lennard-Jones clusters of any size in algorithm~\ref{alg:2gi_lj}. 
 
-% Robustness is easier to attain when dealing with only three particles in a line. We can increase the complexity, and therefore adjacency with reality, by increasing the particles present. This serves to complicate the configuration space, which often reduces the relative sensitivity of GDs to individual atom movement, thereby making the finding of the correct transition thresholds harder. We proceed, while retaining the same protocol as the simpler 2GI benchmark, by replacing the end particles with global minima Lennard-Jones clusters of different sizes. This gives us a consistent and unbiased way to scale up the number of particles present in our 2GI test. We outline the details of how we achieve this in algorithm~\ref{alg:2gi_lj} and examples of the structures are shown in figure~\ref{fig:lj_lxi_exi}. 
+% We develop a metric to quantify the performance of a DDA on this benchmark called \(Q_{\text{2-GI}}\). This metric is based on the proportion of correct predictions made by a DDA along the interpolation path between the two key structures. The precise details of this metric are given in section~\ref{sec:2gi_plots}.
+
+% We wish to place equal weighting on the importance of detecting duplicates (\(q_{\text{in}}\)) correctly and detecting unique structures correctly (\(q_{\text{out}}\)), so we define our metric as 
+
+% \begin{gather}\label{eq:q2gi}
+%     Q_{\text{2-GI}}=q_{\text{out}}+ q_{\text{in}}-1, \,\, 0\le q_x \le 1
+% \end{gather}
+
+% Where a perfect DDA would result in \(Q_{\text{2-GI}}=1\) and a DDA that is unable to distinguish between unique and duplicate structures would result in \(Q_{\text{2-GI}}=0\). Any \(Q_{\text{2-GI}}<0\) indicates that the DDA is performing worse than random guessing.
+
+% We then apply this metric to a range of different cluster sizes from the 3 particles case up to two Lennard-Jones clusters of size 10 and find the average performance across all sizes (\(\mu Q_{\text{2-GI}}\)). We show the reprentative ExI and LxI structures for the LJ clusters in figure~\ref{fig:lj_lxi_exi}. 
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.75\linewidth]{images/lxi_exi_table}
+%     \caption{The low-x isomer (LxI) and equidistant-x isomer (ExI) for LJ clusters 2, 10, and 100. }
+%     \label{fig:lj_lxi_exi}
+% \end{figure}
 
 
-% We calculate the \(Q_{\text{2-GI}}\) for Lennard-Jones global minimum cluster sizes 3 to 10 for the same \(\sigma\) used in the first comparison. Because our original three particle structure can be considered a Lennard-Jones cluster of size 2 we can include it in our comparisons for our adapted 2GI method. To compare how DDAs perform over a range of different sizes we sum the \(Q_{\text{2-GI}}\) such that 
+% We apply this benchmark to our DM, SH, and MH DDAs with the ADV, \textsc{GlobalSOAP}, and MBTR descriptors using \(10^5\) interpolation steps at varying levels of \(\sigma\). We then show the results for the ADV descriptor in figure~\ref{fig:cumulative_q2gi}. 
+
+% % \begin{figure}[H]
+% %     \centering
+% %     \includegraphics[width=0.75\linewidth]{images/2LJ_bars.png}
+% %     \caption{ \(Q_{\text{2-GI}}\) scores of the SH, MH, and DM DDAs using the ADV descriptor for different perturbation magnitudes. Perturbation magnitudes are the standard deviation of the rattle function applied to the atoms, Lennard-Jones temperature is determined from the standard deviation of Lennard-Jones potential energies as described in section~\ref{sec:temp_e_dataset}.}
+% %     \label{fig:q2gi_2lj}
+% % \end{figure}
+
+% % For the simplest case, with the ADV descriptor, we observe that all bars are positive indicating that there is no inverse assignment occurring (i.e. unique inside the tolerance radii and non unique outside the tolerance radii). There is good performance from all methods up to \(\sigma=0.01\), beyond this point SH performance declines significantly. Whereas, MH and DM are able to consistently detect the transition point from unique to not unique even at levels of structure noise much beyond what users would typically want. For context, we can estimate the typical temperatures associated with a given \(\sigma\) by finding the Lennard-Jones potential energy standard deviation. These associated temperatures can be approximately considered the temperatures required to observe a similar distribution of structures (c.f. section~\ref{sec:temp_e_dataset} for further discussion). The  \(q_{\text{in}}\) and  \(q_{\text{out}}\) scores are fairly evenly distributed for both MH and DM, with the former performing better in  \(q_{\text{in}}\) and the latter performing  better in \(q_{\text{out}}\). For SH at \(\sigma > 0.01\) it becomes apparent that \(q_{\text{in}}\) is more dominant. This means that the algorithm is correctly predicting that all in radii structures are duplicates. However, it is also incorrectly predicting a large number of out-radii points are duplicates. By the time we reach \(\sigma = 0.5\) it is unable to determine any unique structures at all and all interpolations are considered duplicates of one of the two key structures. The error bars for SH in most cases are significantly larger than that of MH. This is because the use of a single hash to represent your structure is very sensitive to how the vector was rounded, this means that distorting slightly can lead to a very different structure matching profile and therefore a very different sensitivity to duplicate structure identification. By having multiple hashes distributed about a normal we can mitigate some of this sensitivity. This is reflected here in the smaller error bars.\footnote{Indeed, we actually use \(Q_{\text{2-GI}}\) to determine our number of 200 hashes to be sufficient for most cases. c.f. section~\ref{sec:mh_convergence}}
+
+% % Robustness is easier to attain when dealing with only three particles in a line. We can increase the complexity, and therefore adjacency with reality, by increasing the particles present. This serves to complicate the configuration space, which often reduces the relative sensitivity of GDs to individual atom movement, thereby making the finding of the correct transition thresholds harder. We proceed, while retaining the same protocol as the simpler 2GI benchmark, by replacing the end particles with global minima Lennard-Jones clusters of different sizes. This gives us a consistent and unbiased way to scale up the number of particles present in our 2GI test. We outline the details of how we achieve this in algorithm~\ref{alg:2gi_lj} and examples of the structures are shown in figure~\ref{fig:lj_lxi_exi}. 
+
+
+% % We calculate the \(Q_{\text{2-GI}}\) for Lennard-Jones global minimum cluster sizes 3 to 10 for the same \(\sigma\) used in the first comparison. Because our original three particle structure can be considered a Lennard-Jones cluster of size 2 we can include it in our comparisons for our adapted 2GI method. To compare how DDAs perform over a range of different sizes we sum the \(Q_{\text{2-GI}}\) such that 
+
+% % \begin{gather}
+% %     \mu Q_{\text{2-GI}}^{N}=\frac{1}{N-1}\sum^{N}_{2}Q_{\text{2-GI}}(N)
+% % \end{gather}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.75\linewidth]{images/2LJ_mu_bars.png}
+%     \caption{Cumulative score of two-group interpolations for Lennard-Jones clusters 2-10. Individual cluster size contributions are shown with proportional color intensity to cluster size. Hashing based methods were run 5 times with different perturbation array seeds to get an average. The horizontal grid was drawn such that each horizontal line corresponds to where each contribution of individual LJ cluster  \(Q_{\text{2-GI}}\)'s should be to get a \(\mu Q_{\text{2-GI}}\) of 1
+%     }
+%     \label{fig:cumulative_q2gi}
+% \end{figure}
+
+% We find that all bars decrease with increasing \(\sigma\). SH performs the worst across all rattle magnitudes. MH and DM are similar throughout, with the only notable difference occurring at very high rattle magnitudes where MH appears to outperform DM. The reason that MH can outperform DM is that the two do not measure distance in exactly the same way. DM uses the Euclidean distance between two global descriptors directly, whereas MH approximates the Euclidean distance through the fraction of shared hashes. This shared hash distance may seperate the two structures more than the Euclidean distance does, leading to a better performance in this benchmark.
+
+
+% \subsection{LJ38 cluster recovery}
+
+% In real world applications it is typical to generate data that does not have a uniform distribution of similarity. For example, after a global optimisation search for the N lowest energy minima we may find multple structures that are essentially the same but with very small differences in the atomic positions. However, the differences in the individual minima can vary significantly. We want to test how well our DDA can perform in this scenario under controlled conditions. The 38-atom Lennard-Jones cluster has known unique minima\cite{TODO} and will serve as an ideal, quick to evaluate dataset.
+
+% We first tune the tolerance value for each DDA and GD combination using PDR (c.f. section~\ref{sec:tuning}) this gives us a comparable tolerance value we can use across all DDAs. We then create 20 copies of each structure in the dataset with perturbed atomic positions with a given \(\sigma\) below that of the maximum \(\sigma\) used to set the tolerance.
+
+% We then take the dataset of the original 100 structures and remove 10 at random. The 2000 perturbed structures are then classified to determine the uniqueness of each structure. Structures that are correctly matched to their corresponding original structure are considered true positives, structures that are correctly identified as unique, i.e. the structures that were derived from the removed structures are considered true negatives, structures that are incorrectly matched to an original structure are considered false positives, and structures that are incorrectly identified as unique are considered false negatives. The confusion matrices for each are shown in figure~\ref{fig:lj38_confusion}. We derive the overall score for each as simply the number of `true' predictions divided by the total number of predictions. This score is referred to as \(Q_{LJ38}\) and is defined as
 
 % \begin{gather}
-%     \mu Q_{\text{2-GI}}^{N}=\frac{1}{N-1}\sum^{N}_{2}Q_{\text{2-GI}}(N)
+%     Q_{LJ38} = \frac{N_\text{TP} + N_\text{TN}}{N}
 % \end{gather}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.75\linewidth]{images/2LJ_mu_bars.png}
-    \caption{Cumulative score of two-group interpolations for Lennard-Jones clusters 2-10. Individual cluster size contributions are shown with proportional color intensity to cluster size. Hashing based methods were run 5 times with different perturbation array seeds to get an average. The horizontal grid was drawn such that each horizontal line corresponds to where each contribution of individual LJ cluster  \(Q_{\text{2-GI}}\)'s should be to get a \(\mu Q_{\text{2-GI}}\) of 1
-    }
-    \label{fig:cumulative_q2gi}
-\end{figure}
-
-We find that all bars decrease with increasing \(\sigma\). SH performs the worst across all rattle magnitudes. MH and DM are similar throughout, with the only notable difference occurring at very high rattle magnitudes where MH appears to outperform DM. The reason that MH can outperform DM is that the two do not measure distance in exactly the same way. DM uses the Euclidean distance between two global descriptors directly, whereas MH approximates the Euclidean distance through the fraction of shared hashes. This shared hash distance may seperate the two structures more than the Euclidean distance does, leading to a better performance in this benchmark.
-
-
-\subsection{LJ38 cluster recovery}
-
-In real world applications it is typical to generate data that does not have a uniform distribution of similarity. For example, after a global optimisation search for the N lowest energy minima we may find multple structures that are essentially the same but with very small differences in the atomic positions. However, the differences in the individual minima can vary significantly. We want to test how well our DDA can perform in this scenario under controlled conditions. The 38-atom Lennard-Jones cluster has known unique minima\cite{TODO} and will serve as an ideal, quick to evaluate dataset.
-
-We first tune the tolerance value for each DDA and GD combination using PDR (c.f. section~\ref{sec:tuning}) this gives us a comparable tolerance value we can use across all DDAs. We then create 20 copies of each structure in the dataset with perturbed atomic positions with a given \(\sigma\) below that of the maximum \(\sigma\) used to set the tolerance.
-
-We then take the dataset of the original 100 structures and remove 10 at random. The 2000 perturbed structures are then classified to determine the uniqueness of each structure. Structures that are correctly matched to their corresponding original structure are considered true positives, structures that are correctly identified as unique, i.e. the structures that were derived from the removed structures are considered true negatives, structures that are incorrectly matched to an original structure are considered false positives, and structures that are incorrectly identified as unique are considered false negatives. The confusion matrices for each are shown in figure~\ref{fig:lj38_confusion}. We derive the overall score for each as simply the number of `true' predictions divided by the total number of predictions. This score is referred to as \(Q_{LJ38}\) and is defined as
-
-\begin{gather}
-    Q_{LJ38} = \frac{N_\text{TP} + N_\text{TN}}{N}
-\end{gather}
     
-Where \(N\) is the number of samples we testm  \(N_{\text{TP}}\) is the number of true positivesm an \(N_{\text{TN}}\) is the number of true negatives.
+% Where \(N\) is the number of samples we testm  \(N_{\text{TP}}\) is the number of true positivesm an \(N_{\text{TN}}\) is the number of true negatives.
 
-We plot the results of this benchmark for each DDA and GD combination in figure~\ref{fig:lj38_benchmark} for increasing noise.
+% We plot the results of this benchmark for each DDA and GD combination in figure~\ref{fig:lj38_benchmark} for increasing noise.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\linewidth]{../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png}
-    \caption{\(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the ADV GD. The tolerance was set so that a  dataset containing only the original structures would label them all as unique, the maximum value that allows this was chosen.}
-    \label{fig:lj38_benchmark}
-\end{figure}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.95\linewidth]{../results/benchmarks/structure_reclustering/output/structure_reclustering_q_lj38_tolerance_1.png}
+%     \caption{\(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the ADV GD. The tolerance was set so that a  dataset containing only the original structures would label them all as unique, the maximum value that allows this was chosen.}
+%     \label{fig:lj38_benchmark}
+% \end{figure}
 
-In these results we observe that all methods recover 100\% for TN results, i.e. all instances of a structure being checked against the dataset whose original structure is not there are correctly reported as unique. This is why the \(Q_{\text{LJ38}}\) score never drops below \(0.1\).  For the MBTR and \textsc{GlobalSOAP} descriptors (figures~\ref{fig:lj38_mbtr} and \ref{fig:lj38_globalsoap}) the DM and MH methods are essentially equivalent in performance. They both are able to correctly categorize all structures at the lowest two rattles. SH is unable to be so consistent even at the lowest rattles. 
+% In these results we observe that all methods recover 100\% for TN results, i.e. all instances of a structure being checked against the dataset whose original structure is not there are correctly reported as unique. This is why the \(Q_{\text{LJ38}}\) score never drops below \(0.1\).  For the MBTR and \textsc{GlobalSOAP} descriptors (figures~\ref{fig:lj38_mbtr} and \ref{fig:lj38_globalsoap}) the DM and MH methods are essentially equivalent in performance. They both are able to correctly categorize all structures at the lowest two rattles. SH is unable to be so consistent even at the lowest rattles. 
 
-ADV leads to the greatest separation in clustering capabilities. In this case DM proves to be very resilient to rattles in this representation whereas MH shows an earlier decline in performance, more in line with what is observed for the other descriptors. SH with ADV is the worst performing combination.
+% ADV leads to the greatest separation in clustering capabilities. In this case DM proves to be very resilient to rattles in this representation whereas MH shows an earlier decline in performance, more in line with what is observed for the other descriptors. SH with ADV is the worst performing combination.
 
-Regardless, for small perturbations, typical of structures you would wish to be clustered together MH is comparable to DM. 
+% Regardless, for small perturbations, typical of structures you would wish to be clustered together MH is comparable to DM. 
 
-\subsection{Timings for large datasets}\label{sec:timings}
-The primary motivation for the creation of the MH DDA is that its time to evaluate a structure's uniqueness scales independently of dataset size, thereby enabling large dataset size similarity checks. Figure~\ref{fig:timings_and_memory} demonstrates explicitly how timings and memory requirements scale with database size for SH, MH, and DM DDAs.
+% \subsection{Timings for large datasets}\label{sec:timings}
+% The primary motivation for the creation of the MH DDA is that its time to evaluate a structure's uniqueness scales independently of dataset size, thereby enabling large dataset size similarity checks. Figure~\ref{fig:timings_and_memory} demonstrates explicitly how timings and memory requirements scale with database size for SH, MH, and DM DDAs.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{../results/benchmarks/timings/output/timings_and_memory_addition.png}
-    \caption{Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left), the total time it takes to construct the full dataset (middle), and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomized atomic structures in the dataset then using the DDAs to check their uniqueness and add them to the dataset. We take the average time to repeat this process in 250 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH), single hashing (SH), distance matrix (DM) and hybrid multi hashing (MH-hybrid) DDAs (c.f. section~\ref{sec:ddas}). For DM the memory shown is the filled part of the \textsf{numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}
-    \label{fig:timings_and_memory}
-\end{figure}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{../results/benchmarks/timings/output/timings_and_memory_addition.png}
+%     \caption{Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left), the total time it takes to construct the full dataset (middle), and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomized atomic structures in the dataset then using the DDAs to check their uniqueness and add them to the dataset. We take the average time to repeat this process in 250 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH), single hashing (SH), distance matrix (DM) and hybrid multi hashing (MH-hybrid) DDAs (c.f. section~\ref{sec:ddas}). For DM the memory shown is the filled part of the \textsf{numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}
+%     \label{fig:timings_and_memory}
+% \end{figure}
 
-The time to add a new structure to a dataset for a given size is independent of dataset size for MH, MH-hybrid, and SH. The DM DDA scales linearly with dataset size. We ensure maximum efficiency for DM by pre-initializing the distance matrix size prior to filling it, hence the large timing step at 0 vectors. We observe that SH constructs the full dataset of 20000 vectors in around 1 second, MH in RAM takes around 25 seconds, and DM, on average, over 2 minutes. No global descriptors are used here, we just use randomized vectors of size 128 as dummy data.
+% The time to add a new structure to a dataset for a given size is independent of dataset size for MH, MH-hybrid, and SH. The DM DDA scales linearly with dataset size. We ensure maximum efficiency for DM by pre-initializing the distance matrix size prior to filling it, hence the large timing step at 0 vectors. We observe that SH constructs the full dataset of 20000 vectors in around 1 second, MH in RAM takes around 25 seconds, and DM, on average, over 2 minutes. No global descriptors are used here, we just use randomized vectors of size 128 as dummy data.
 
-We also benchmark beyond what is practical to achieve with DM. In figure~\ref{fig:big_hash} we compare the relative timing and memory differences for truly large datasets (10s of millions of structures represented as GDs). As mentioned in section~\ref{sec:ddas} one can eventually run out of RAM space even when you are  just storing hashes. For a multi hash with \(N=200\) on a computer with 32 GB of RAM this limit comes at just above 18.5 million stored vectors. If one wanted to add to a larger dataset they would need to make the choice between increasing the RAM available to the computer (easier said than done) or reducing the quality of their hashing. Neither is particularly appealing. Instead we develop an alternative approach for truly large datasets, MH-hybrid. We achieve this by sacrificing the \(\mathcal{O}(1)\) scaling of addition and not relying on RAM storage alone. MH-hybrid does this by only storing an index in RAM which pulls the correct batch of memory to check when adding a new structure. By storing recent calls to the index one can attain \(\mathcal{O}(\log{N})\) scaling for up to 16 TB of storage(around 9.25 billion \(N=200\) hash vectors) for 32 GB of RAM. We show some demonstrative plots in figure~\ref{fig:big_hash} and discuss further how this was achieved. 
+% We also benchmark beyond what is practical to achieve with DM. In figure~\ref{fig:big_hash} we compare the relative timing and memory differences for truly large datasets (10s of millions of structures represented as GDs). As mentioned in section~\ref{sec:ddas} one can eventually run out of RAM space even when you are  just storing hashes. For a multi hash with \(N=200\) on a computer with 32 GB of RAM this limit comes at just above 18.5 million stored vectors. If one wanted to add to a larger dataset they would need to make the choice between increasing the RAM available to the computer (easier said than done) or reducing the quality of their hashing. Neither is particularly appealing. Instead we develop an alternative approach for truly large datasets, MH-hybrid. We achieve this by sacrificing the \(\mathcal{O}(1)\) scaling of addition and not relying on RAM storage alone. MH-hybrid does this by only storing an index in RAM which pulls the correct batch of memory to check when adding a new structure. By storing recent calls to the index one can attain \(\mathcal{O}(\log{N})\) scaling for up to 16 TB of storage(around 9.25 billion \(N=200\) hash vectors) for 32 GB of RAM. We show some demonstrative plots in figure~\ref{fig:big_hash} and discuss further how this was achieved. 
 
 
 \section{Benchmarks but Short}
 
 In this section we benchmark the ability to detect the transition points from unique to non-unique, and the ability to detect unique structures in a non-uniform distribution of similarity and finally the timings and memory scaling associated with each of the DDAs with different global descriptors. 
 
-for the transition point detection we interpolate between two unique minima. For this we use two Lennard-Jones global minimum clusters and move an atom from one LJ cluster (the low-x isomer, LxI) to the centre of both (the equidistant-x isomer, ExI). We then tune the tolerance value for each DDA and global descriptor combination and score how well they can detect the transion point from unique to non-unique. We find that MH and DM are comparable in performance and both outperform SH. 
+For the transition point detection we interpolate between two unique minima. For this we use two Lennard-Jones global minimum clusters and move an atom from one LJ cluster (the low-x isomer) to the centre of both (the equidistant-x isomer) shown in figure~\ref{fig:lj_lxi_exi}. 
 
-For the non-uniform distribution of similarity we use the 38-atom Lennard-Jones cluster which has known unique minima. We take the 100 lowest knoown minima and create 20 perturbed copies of each structure. We randomly remove 10 structures from the original minima dataset and then check how  well each DDA/global descriptor combination can correctly identify the duplicates and unique structures. Again we find that MH and DM are comparable in performance and both outperform SH.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../results/benchmarks/saddlepoint/output/saddlepoint_cartoon_isomers.png}
+    \caption{(left) Depiction of the transition point accuracy benchmark. Structure A and B are two distinct atomic structures connected by a geometric transformation of their coordinates. The circles surrounding these points represent the radii proportional to the tolerance value of the DDA. They effectively represent the volume in which a DDA should consider equivalent to the original structure. Outside of these spheres a DDA should classify these structures as unique. (right) The low-x isomer and equidistant-x isomer for LJ clusters 2 to 10 used in the transition point accuracy benchmark. The orange atom is the one that is moved to interpolate between both isomers.}
+    \label{fig:lj_lxi_exi}
+\end{figure}
 
-Finally, we demonstrate the scaling of time to add a new structure to a dataset with increasing dataset size. We find that MH and SH scale independently of dataset size whereas DM scales linearly with dataset size. We also demonstrate that MH can be used for truly large datasets by using a hybrid approach that sacrifices \(\mathcal{O}(1)\) scaling for \(\mathcal{O}(\log{N})\) scaling but allows for up to 16 TB of storage for 32 GB of RAM.
+We then tune the tolerance value for each DDA, global descriptor, and rattle standard deviation by using PDR to select the smallest tolerance value that gives two seperate structures total. The structure is then interpolated from the low-x isomer to the equidistant-x isomer and the intepolated structures are checked for their uniqueness. Each combination receives a score based on how well they can detect the transition point from unique to non-unique. We show the results in figure~\ref{fig:cumulative_q2gi}. A full breakdown is provided in section~\ref{sec:2gi_si}. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../results/benchmarks/saddlepoint/output/paper_saddlepoint_mean_q2gi.png}
+    \caption{Average score of the transition point accuracy benchmark for Lennard-Jones clusters 2-10 for the MBTR, ADV and \textsc{GlobalSOAP} descriptors and the SH, MH, and DM DDAs.
+    }
+    \label{fig:cumulative_q2gi}
+\end{figure}
+
+We find that MH and DM are comparable in score for low deviations and both outperform SH. For higher standard deviations MH outperforms DM. Regardless, the MH and DM methods are both robust in small amounts of noise when these algorithms are likely to be applied and outperform SH in all cases.
+
+For the next benchmark we probe the perfomance for a non-uniform distribution of similarity. We use the 38-atom Lennard-Jones cluster which has known unique minima. We take the 100 lowest known minima and tune a tolerance value to the highest value that keeps all structures unique using PDR. Then we create 20 perturbed copies of each structure. We randomly remove 10 structures from the original minima dataset then perform uniqueness checsks for the perturbed structures. We make a confusion matrix for each combination of DDA and global descriptor, where true poisitives indicate correct assignment of the perturbed structure to their original structure, true negatives indicate correct non-assignment (i.e. where the perturbed structures have no original because they have been removed), false positives indicate incorrect assignment, and false negatives indicate incorrect non-assignment. We then plot the fraction of true positives and true negatives under increasingly large standard deviations in figure~\ref{fig:lj38_benchmark}. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../results/benchmarks/structure_reclustering/output/paper_structure_reclustering_q_lj38_tolerance_1.png}
+    \caption{\(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the ADV GD. The tolerance was set so that a  dataset containing only the original structures would label them all as unique, the maximum value that allows this was chosen.}
+    \label{fig:lj38_benchmark}
+\end{figure}
+
+We find that all methods recover all true negative results hence why the fraction never drops below 0.1. For low standard deviations MH and DM are comparable in performance and both outperform SH. For higher values in ADV DM outperforms MH. This may be due to the true Euclidean distance being able to differentiate better between structures at larger ranges of similarity for a given tuning, MBTR and \textsc{GlobalSOAP} are 'averages' of what is happening locally and would likely not have as larger spread in their global descriptor values. We discuss this further in section~\ref{sec:lj38_si}.
+
+
+Finally, in figure~\ref{fig:timings_and_memory} we demonstrate the scaling of time to add a new structure to a dataset with increasing dataset size.  We also show the memory requirements for each method. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../results/benchmarks/timings/output/paper_timings_and_memory_addition.png}
+    \caption{Time to add a global descriptor vector to the dataset (left), the total time it takes to construct the full dataset (middle), and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomized atomic structures in the dataset. We take the average time to repeat this process in 250 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. For DM, the memory shown is the filled part of the \textsf{numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}
+    \label{fig:timings_and_memory}
+\end{figure}
+
+We show that MH and SH scale independently of dataset size whereas DM scales linearly with dataset size. We see that the cross over point for MH and DM occurs befor 5000 structures and the time to add a new structure to the dataset or check for the uniqueness of a structure at 20000 structures is over 6 times as long for DM than MH. The memory requirements for DM scale quadratically with dataset size whereas MH and SH scale linearly. 
+
+
+We also demonstrate that MH can be used for truly large datasets with little loss in timing performance in figure~\ref{fig:big_hash}. However, we also show that the linear scaling of the memory requirements for MH will eventually reach a limit depending on the amount of RAM available. By reformulating the MH algorithm we can reduce the RAM requirements to a growing index that calls upon the correct section of storage to query instead of the exact address in RAM. This does reduce the \(\mathcal{O}(1)\) scaling of MH for \(\mathcal{O}(\log{N})\) scaling but allows for much larger datasets to be handled.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../results/benchmarks/large_scale_hashing/output/paper_large_scale_hashing.png}
+    \caption{(left) time to add a global descriptor vector to the dataset at large scales. (right) memory usage for the same. MH-hybrid's total RAM and storage requirements are shown. MH stops at around 18.5 million structures as it runs out of RAM. }
+    \label{fig:big_hash}
+\end{figure}
+
+
+With 32 GB of RAM MH can store and reliably assess the uniqueness of 18.5 million structures. We see that each addition to the dataset averages under 6 milliseconds. For MH-hybrid this longer and as we need to move more of the dataset into storage the time to query the dataset increased to over 100 milliseconds. However, the RAM memory is much more stable in MH-hybrid (increasing only 8 B per structure) and we calclulate can handle up to 9.25 billion structures (16 TB of storage) with this RAM allocation.
 
 \section{Application}\label{sec:application}
 To demonstrate the utility of our MH DDA we use it with real datasets to evaluate key properties about their contents
 \subsection{Carbon-VII}\label{sec:cvii}
-Inspired by \citeauthor{martirossyan_all_2025} we demonstrate MH's ability to find duplicates on a dataset with known duplicate structures\cite{martirossyan_all_2025}. \citeauthor{pickard_airss_2020} published a dataset of approximately 11K carbon structures labeled C-VII. Unfortunately due to insufficiently strict tolerances used in  \textsc{pymatgen}'s structure matching,\cite{ong_python_2013} a number of duplicate structures made it into the dataset. While unfortunate, it also provides us with the ideal deduplication use case for our MH DDA. 
+Inspired by \citeauthor{martirossyan_all_2025} we demonstrate MH's ability to find duplicates on a dataset with known duplicate structures\cite{martirossyan_all_2025}. \citeauthor{pickard_airss_2020} published a dataset of approximately 11K carbon structures labeled C-VII.\cite{pickard_airss_2020} Unfortunately due to insufficiently strict tolerances used in  \textsc{pymatgen}'s structure matching,\cite{ong_python_2013} a number of duplicate structures made it into the dataset thereby making this an ideal test case for our DDAs.
 
-The easiest way to determine if there are likely duplicates is to perform a tolerance probe. This is performed by starting from the tightest possible tolerance (0) where all structures are considered unique, then loosening the tolerance and performing another duplicate check, until all structures are considered duplicates. We do this in figure~\ref{fig:cvii-probe} for the ADV, \textsc{GlobalSOAP}, and MBTR descriptors to demonstrate the modularity of our implementation. To compare the GDs' ability to capture and relay  information transfer in a fair manner we ensure the descriptors are restricted to the same number of dimensions in our case a relatively small value of 128 was chosen. Details on how the same dimension size was achieved are given in algorithm~\ref{alg:adv_creation}.
-
+To determine if there are likely duplicates we can perform an NTPP (c.f. section~\ref{sec:tuning}). By scanning through various tolerance values and counting the number duplicates identified we can then observe the distribution of how similar global descriptors are. Peaks in this plot indicate regions of equivalent similarity. If a peak occurs at a very low tolerance value this means that there are a significant number of global descriptors that are very similar to one another. We ensure all global descriptors have the same number of dimensions (128) to make the results comparable. We then plot the number of structures eliminated as a function of tolerance in figure~\ref{fig:cvii-probe}.
 
 \begin{figure}[H]
     \centering
@@ -352,14 +401,18 @@ The easiest way to determine if there are likely duplicates is to perform a tole
     \label{fig:cvii-probe}
 \end{figure}
 
-We observe in all cases a large peak at a very low tolerance value. This corresponds to structures being eliminated at very tight thresholds meaning that they have very high similarity and for most purposes can be considered duplicates\cite{martirossyan_all_2025}. The SH appears to be too noisy to interpret much detail beyond the initial duplicate spike. However, the MH and DM probes show a consistent second peak for all GDs. This peak is much broader and likely corresponds to the `typical dissimilarity distribution' i.e. where the most structures are equally dissimilar from one another. A conventional desire for users is to be able to eliminate the duplicate structures while retaining the structures in the typical dissimilarity distribution, as these are likely the structures that contain the information the user is after. To this end one could determine the best combination of DDA and GD by measuring the normalized distance between these two peaks. With this metric the best separation occurs using the DM DDA with the ADV GD. However, with the memory issues mentioned in section~\ref{sec:timings} associated with DM the next best separation occurs using the MH DDA with the ADV descriptor. This test is only for a small subset of global descriptors some of which may be handicapped by the dimensional constraints we impose. 
+We observe in all cases a large peak at a very low tolerance value. This corresponds to structures being eliminated at very tight thresholds meaning that they have very high similarity and for most purposes can be considered duplicates\cite{martirossyan_all_2025}. The SH appears to be too noisy to interpret much detail beyond the initial duplicate spike. However, the MH and DM probes show a consistent second peak for all global descriptors. This peak is much broader and likely corresponds to a typical dissimilarity distribution i.e. where the most structures are equally dissimilar from one another. 
+
+A conventional desire for users is to be able to eliminate the duplicate structures while retaining the structures in the typical dissimilarity distribution. The ADV descriptor for MH and DM appears to have the best seperation between the two peaks and would likely be the most appropriate choice for this dataset.
 
 \subsection{Methane}
-\citeauthor{pozdnyakov_randomly-displaced_2020} published a dataset of 7.7 million \ce{CH4} configurations.\cite{pozdnyakov_randomly-displaced_2020} The C atom is always centered and H atoms are allowed to vary inside a 3 \AA{} radius. No atom can be within 0.5 \AA{} of another atom. The purpose of this dataset is to benchmark the smoothness/completeness of an MLIP in this domain as well as provide a rigorous dataset of out of equilibrium structures for use in the training of foundation models. 
+Our method can be used to supplement large datasets with new structures that are meaningfully different from the existing structures. Due to the \(\mathcal{O}(1)\) scaling of our method to check a dataset we can process datasets that were preivously innaccesible due to their size.
 
-If one wanted to supplement this dataset with meaningful data by finding the largest holes in the dataset one would need to determine the relative uniqueness of any candidate geometry compared to the entire dataset. With the MH DDA this can be achieved rapidly. We trial 20 million randomly generated structures in just over 100 minutes, using some parallelization, then rank them based on their relative uniqueness. The full dataset is able to be stored in well under our system limit of 32 GB of RAM. For comparison, we calculate the expected time using DM to be approximately 2.5 years (assuming the same scaling we observe in figure~\ref{fig:timings_and_memory}, and that one had already constructed the distance matrix for the dataset) and to require approximately 444 TB of RAM.
+\citeauthor{pozdnyakov_randomly-displaced_2020} published a dataset of 7.7 million \ce{CH4} configurations.\cite{pozdnyakov_randomly-displaced_2020} The C atom is always centered and H atoms are randomly placed inside a 3 \AA{} radius. No atom can be within 0.5 \AA{} of another atom. The purpose of this dataset is to benchmark the smoothness/completeness of an MLIP in this domain as well as provide a rigorous dataset of out of equilibrium structures for use in the training of foundation models. 
 
-We use the ADV descriptor for all structures with 64 dimensions. In figure~\ref{fig:methane_res}, we show the distribution of our trial structures' uniqueness, the atomic representation of the most unique structure, and where the most unique structures appear when plotting the global descriptors using principal component analysis (PCA). We set our tolerance to the minimum value where structures may be considered duplicates in the dataset. 
+We can determine the relative uniqueness of any new candidate geometry compared to the entire dataset. With the MH DDA this can be achieved rapidly. We trial 20 million randomly generated structures in just over 100 minutes, using 8 mpi threads on a 64 core Intel Xeon Platinum 8360Y CPU, then rank them based on their relative uniqueness. The full hash table is able to be stored in well under our system limit of 32 GB of RAM. For comparison, we calculate the expected time using DM to be approximately 2.5 years (assuming the same scaling we observe in figure~\ref{fig:timings_and_memory}, and that one had already constructed the distance matrix for the dataset) and to require approximately 444 TB of RAM.
+
+For all structures we use the ADV descriptor with 64 dimensions. In figure~\ref{fig:methane_res}, we show the distribution of our trial structures' uniqueness, the atomic representation of the most unique structure, and where the most unique structures appear when plotting the global descriptors using principal component analysis (PCA). We set our tolerance using NTPP and selecting the loosest tolerance value of the first plateau which corresponds to the minimum value where structures may be considered duplicates in the dataset. 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png}
@@ -367,7 +420,9 @@ We use the ADV descriptor for all structures with 64 dimensions. In figure~\ref{
     \label{fig:methane_res}
 \end{figure}
 
-We observe, unsurprisingly, that the most unique structure occurs with the H atoms close to the limit of the sphere, where the bounded configuration space is the largest. The vast majority of the trial structure distribution is very similar to the existing database with over \(10^7\) structures being considered exact matches. We show the overlap, the exclusively trial, and the exclusively dataset structures in figure~\ref{fig:methane_pca_overlap}
+We observe, unsurprisingly, that the most unique structure occurs with the H atoms close to the limit of the sphere, where the bounded configuration space is the largest. The structure itself is nonsensical but given that the construction of this dataset is for benchmarking purposes it is significant that we can find significantly unique structures.
+
+The vast majority of the trial structure distribution is very similar to the existing database with over \(10^7\) structures being considered exact matches. We show the overlap, the exclusively trial, and the exclusively dataset structures in figure~\ref{fig:methane_pca_overlap}
 
 \begin{figure}[H]
     \includegraphics[width=1\linewidth]{../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png}
@@ -375,9 +430,9 @@ We observe, unsurprisingly, that the most unique structure occurs with the H ato
     \label{fig:methane_pca_overlap}
 \end{figure}
 
-In the PCA representation we choose of the 2468 bins that the dataset occupies the trial structures capture all but 13 and find 358 new ones indicating that significant improvements could be made to the dataset's PES coverage. 
+In the PCA representation, The original dataset occupies 2468 bins, the trial structures capture all but 13 of these and in addition find 358 new bins indicating that significant improvements could be made to the dataset's PES coverage. 
 
-\paragraph{Possibly for a future paper.} Finally, each descriptor is represented by \(N\) hashes. The number of hashes each structure shares is a proxy for similarity. Therefore one can lift out graphs of connected structures using a minimum threshold of shared hashes to rapidly discover entire networks, if one has energy values for structures, as we do in this dataset, we can further prune networks to an arbitrary level of energetic jumps. Finally, using a path finding algorithm such as Dijkstra or a Boltzmann walk, we can connect any point within the graph to any other point. In figure~\ref{fig:methane_path}, we show demonstrative paths found using such a process from an arbitrary higher-energy point to the lowest energy structure. 
+\paragraph{Author note:Possibly for a future paper.} Finally, each descriptor is represented by \(N\) hashes. The number of hashes each structure shares is a proxy for similarity. Therefore one can lift out graphs of connected structures using a minimum threshold of shared hashes to rapidly discover entire networks, if one has energy values for structures, as we do in this dataset, we can further prune networks to an arbitrary level of energetic jumps. Finally, using a path finding algorithm such as Dijkstra or a Boltzmann walk, we can connect any point within the graph to any other point. In figure~\ref{fig:methane_path}, we show demonstrative paths found using such a process from an arbitrary higher-energy point to the lowest energy structure. 
 
 \begin{figure}[H]
     \includegraphics[width=1\linewidth]{/home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png}

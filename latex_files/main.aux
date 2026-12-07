@@ -98,54 +98,45 @@
 \@writefile{toc}{\contentsline {paragraph}{Multi Hashing}{8}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Tuning the Tolerance}{9}{}\protected@file@percent }
 \newlabel{sec:tuning}{{2.3}{9}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3}Benchmarking}{10}{}\protected@file@percent }
-\newlabel{sec:benchmarking}{{3}{10}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Two-Group Interpolation}{10}{}\protected@file@percent }
-\newlabel{sec:q2gi}{{3.1}{10}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Simplified depiction of the basis of the two-group interpolation. Structure A and B are two distinct atomic structures connected by a geometric transformation of their coordinates. The circles surrounding these points represent the radii proportional to the tolerance value of the DDA. They effectively represent the volume in which a DDA should consider equivalent to the original structure. Outside of these spheres a DDA should classify these structures as unique. }}{10}{}\protected@file@percent }
-\newlabel{fig:2gi_cartoon}{{2}{10}{}{}{}}
-\newlabel{eq:q2gi}{{1}{11}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces The low-x isomer (LxI) and equidistant-x isomer (ExI) for LJ clusters 2, 10, and 100. }}{12}{}\protected@file@percent }
-\newlabel{fig:lj_lxi_exi}{{3}{12}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Cumulative score of two-group interpolations for Lennard-Jones clusters 2-10. Individual cluster size contributions are shown with proportional color intensity to cluster size. Hashing based methods were run 5 times with different perturbation array seeds to get an average. The horizontal grid was drawn such that each horizontal line corresponds to where each contribution of individual LJ cluster \(Q_{\text  {2-GI}}\)'s should be to get a \(\mu Q_{\text  {2-GI}}\) of 1 }}{12}{}\protected@file@percent }
-\newlabel{fig:cumulative_q2gi}{{4}{12}{}{}{}}
-\citation{TODO}
-\citation{TODO}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}LJ38 cluster recovery}{13}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces \(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the ADV GD. The tolerance was set so that a dataset containing only the original structures would label them all as unique, the maximum value that allows this was chosen.}}{14}{}\protected@file@percent }
-\newlabel{fig:lj38_benchmark}{{5}{14}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Timings for large datasets}{15}{}\protected@file@percent }
-\newlabel{sec:timings}{{3.3}{15}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Duplicate detection algorithm (DDA) time to determine the uniqueness of a structure in a dataset (left), the total time it takes to construct the full dataset (middle), and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomized atomic structures in the dataset then using the DDAs to check their uniqueness and add them to the dataset. We take the average time to repeat this process in 250 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. This was applied to the multi hashing (MH), single hashing (SH), distance matrix (DM) and hybrid multi hashing (MH-hybrid) DDAs (c.f. section~\ref {sec:ddas}). For DM the memory shown is the filled part of the \textsf  {numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}}{15}{}\protected@file@percent }
-\newlabel{fig:timings_and_memory}{{6}{15}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Benchmarks but Short}{16}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Benchmarks but Short}{10}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces (left) Depiction of the transition point accuracy benchmark. Structure A and B are two distinct atomic structures connected by a geometric transformation of their coordinates. The circles surrounding these points represent the radii proportional to the tolerance value of the DDA. They effectively represent the volume in which a DDA should consider equivalent to the original structure. Outside of these spheres a DDA should classify these structures as unique. (right) The low-x isomer and equidistant-x isomer for LJ clusters 2 to 10 used in the transition point accuracy benchmark. The orange atom is the one that is moved to interpolate between both isomers.}}{10}{}\protected@file@percent }
+\newlabel{fig:lj_lxi_exi}{{2}{10}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Average score of the transition point accuracy benchmark for Lennard-Jones clusters 2-10 for the MBTR, ADV and \textsc  {GlobalSOAP} descriptors and the SH, MH, and DM DDAs. }}{11}{}\protected@file@percent }
+\newlabel{fig:cumulative_q2gi}{{3}{11}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the ADV GD. The tolerance was set so that a dataset containing only the original structures would label them all as unique, the maximum value that allows this was chosen.}}{12}{}\protected@file@percent }
+\newlabel{fig:lj38_benchmark}{{4}{12}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Time to add a global descriptor vector to the dataset (left), the total time it takes to construct the full dataset (middle), and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomized atomic structures in the dataset. We take the average time to repeat this process in 250 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. For DM, the memory shown is the filled part of the \textsf  {numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}}{13}{}\protected@file@percent }
+\newlabel{fig:timings_and_memory}{{5}{13}{}{}{}}
 \citation{martirossyan_all_2025}
 \citation{martirossyan_all_2025}
 \citation{martirossyan_all_2025}
 \citation{pickard_airss_2020}
 \citation{pickard_airss_2020}
+\citation{pickard_airss_2020}
 \citation{ong_python_2013}
 \citation{ong_python_2013}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Application}{17}{}\protected@file@percent }
-\newlabel{sec:application}{{5}{17}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Carbon-VII}{17}{}\protected@file@percent }
-\newlabel{sec:cvii}{{5.1}{17}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces (left) time to add a global descriptor vector to the dataset at large scales. (right) memory usage for the same. MH-hybrid's total RAM and storage requirements are shown. MH stops at around 18.5 million structures as it runs out of RAM. }}{14}{}\protected@file@percent }
+\newlabel{fig:big_hash}{{6}{14}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Application}{14}{}\protected@file@percent }
+\newlabel{sec:application}{{4}{14}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Carbon-VII}{14}{}\protected@file@percent }
+\newlabel{sec:cvii}{{4.1}{14}{}{}{}}
 \citation{martirossyan_all_2025}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Number of structures eliminated using deduplication with changing tolerance value for the single hashing (SH), multi hashing (MH), and distance matrix (DM) duplicate detection algorithms (DDAs) for the ADV, MBTR, and \textsc  {GlobalSOAP} global descriptors. The tolerances used were from 0 to the value that returns approximately 5\% of the total number of structures. The range of these tolerance values were normalized so that they can be directly compared.}}{18}{}\protected@file@percent }
-\newlabel{fig:cvii-probe}{{7}{18}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Number of structures eliminated using deduplication with changing tolerance value for the single hashing (SH), multi hashing (MH), and distance matrix (DM) duplicate detection algorithms (DDAs) for the ADV, MBTR, and \textsc  {GlobalSOAP} global descriptors. The tolerances used were from 0 to the value that returns approximately 5\% of the total number of structures. The range of these tolerance values were normalized so that they can be directly compared.}}{15}{}\protected@file@percent }
+\newlabel{fig:cvii-probe}{{7}{15}{}{}{}}
 \citation{pozdnyakov_randomly-displaced_2020}
 \citation{pozdnyakov_randomly-displaced_2020}
 \citation{pozdnyakov_randomly-displaced_2020}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Methane}{19}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces (left) The distribution of the relative uniqueness of the 20 million randomly generated trial structures, with the 100 most unique structures highlighted in orange. (middle) The most unique structure found carbon is grey and hydrogen atoms are white, and (right) a PCA representation of 64-dimensional ADV GD in 60x60 hexagonal buckets. The darkness indicates the population denisty and the orange points are the 100 most unique trial structures.}}{20}{}\protected@file@percent }
-\newlabel{fig:methane_res}{{8}{20}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Each panel shows the PCA representation of the 64-dimensional ADV GD methane structures, with the overlap between the trial and dataset structures (left), exclusively trial (middle), and exclusively dataset (right) structures.}}{20}{}\protected@file@percent }
-\newlabel{fig:methane_pca_overlap}{{9}{20}{}{}{}}
-\@writefile{toc}{\contentsline {paragraph}{Possibly for a future paper.}{21}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces (left) The PCA representation of the 64-dimensional ADV GD methane structures, overlayed are the paths taken through this space. Thin blue lines indicate the 200 sampled Boltzmann walks, the orange line indicates the boltzmann path with the highest probability and the green lines shows the path with the least amount of uphill steps. (right) is the same paths but projected onto a relative energy scale. The median energy of all the boltzmann walks is also shown}}{21}{}\protected@file@percent }
-\newlabel{fig:methane_path}{{10}{21}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusions}{22}{}\protected@file@percent }
-\newlabel{sec:conclusions}{{6}{22}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Methane}{16}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces (left) The distribution of the relative uniqueness of the 20 million randomly generated trial structures, with the 100 most unique structures highlighted in orange. (middle) The most unique structure found carbon is grey and hydrogen atoms are white, and (right) a PCA representation of 64-dimensional ADV GD in 60x60 hexagonal buckets. The darkness indicates the population denisty and the orange points are the 100 most unique trial structures.}}{17}{}\protected@file@percent }
+\newlabel{fig:methane_res}{{8}{17}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Each panel shows the PCA representation of the 64-dimensional ADV GD methane structures, with the overlap between the trial and dataset structures (left), exclusively trial (middle), and exclusively dataset (right) structures.}}{18}{}\protected@file@percent }
+\newlabel{fig:methane_pca_overlap}{{9}{18}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Author note:Possibly for a future paper.}{18}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces (left) The PCA representation of the 64-dimensional ADV GD methane structures, overlayed are the paths taken through this space. Thin blue lines indicate the 200 sampled Boltzmann walks, the orange line indicates the boltzmann path with the highest probability and the green lines shows the path with the least amount of uphill steps. (right) is the same paths but projected onto a relative energy scale. The median energy of all the boltzmann walks is also shown}}{19}{}\protected@file@percent }
+\newlabel{fig:methane_path}{{10}{19}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Conclusions}{20}{}\protected@file@percent }
+\newlabel{sec:conclusions}{{5}{20}{}{}{}}
 \bibdata{acs-main,references}
 \bibcite{fletcher_optimal_2025}{{1}{}{{Fletcher et~al.}}{{Fletcher, Bartók, and Pártay}}}
 \bibcite{holland_workflow_2023}{{2}{}{{Holland et~al.}}{{Holland, Demeyere, Bhandari, Hanke, Milman, and Skylaris}}}
@@ -156,8 +147,8 @@
 \bibcite{lv_particle-swarm_2012}{{7}{}{{Lv et~al.}}{{Lv, Wang, Zhu, and Ma}}}
 \bibcite{karabin_entropy-maximization_2020}{{8}{}{{Karabin and Perez}}{{Karabin, and Perez}}}
 \bibcite{stocker_machine_2020}{{9}{}{{Stocker et~al.}}{{Stocker, Csányi, Reuter, and Margraf}}}
-\@writefile{toc}{\contentsline {section}{Acknowledgments}{24}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{References}{24}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Acknowledgments}{21}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{21}{}\protected@file@percent }
 \bibcite{timmermann_data-efficient_2021}{{10}{}{{Timmermann et~al.}}{{Timmermann, Lee, Staacke, Margraf, Scheurer, and Reuter}}}
 \bibcite{hinuma_hashing_2024}{{11}{}{{Hinuma}}{{}}}
 \bibcite{valle_crystal_2010}{{12}{}{{Valle and Oganov}}{{Valle, and Oganov}}}
@@ -193,4 +184,4 @@
 \mciteSetMaxCount{main}{subitem}{1}
 \mciteSetMaxWidth{main}{bibitem}{770040}
 \mciteSetMaxWidth{main}{subitem}{0}
-\gdef \@abspage@last{28}
+\gdef \@abspage@last{25}
