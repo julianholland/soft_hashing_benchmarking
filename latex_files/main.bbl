@@ -6,7 +6,8 @@
 \providecommand{\doi@aux}[1]{\endgroup\texttt{#1}}
 \makeatother
 \providecommand*\mcitethebibliography{\thebibliography}
-\csname @ifundefined\endcsname{endmcitethebibliography}  {\let\endmcitethebibliography\endthebibliography}{}
+\csname @ifundefined\endcsname{endmcitethebibliography}
+  {\let\endmcitethebibliography\endthebibliography}{}
 \begin{mcitethebibliography}{41}
 \providecommand*\natexlab[1]{#1}
 \providecommand*\mciteSetBstSublistMode[1]{}
@@ -25,212 +26,301 @@
   {\relax}
   {\relax}
 
-\bibitem[Fletcher \latin{et~al.}()Fletcher, Bartók, and Pártay]{fletcher_optimal_2025}
-Fletcher,~V.~G.; Bartók,~A.~P.; Pártay,~L.~B. Optimal Autonomous {MLIP} Dataset Building. \url{http://arxiv.org/abs/2508.08864}\relax
+\bibitem[Fletcher \latin{et~al.}()Fletcher, Bartók, and
+  Pártay]{fletcher_optimal_2025}
+Fletcher,~V.~G.; Bartók,~A.~P.; Pártay,~L.~B. Optimal Autonomous {MLIP}
+  Dataset Building. \url{http://arxiv.org/abs/2508.08864}\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Holland \latin{et~al.}()Holland, Demeyere, Bhandari, Hanke, Milman, and Skylaris]{holland_workflow_2023}
-Holland,~J.; Demeyere,~T.; Bhandari,~A.; Hanke,~F.; Milman,~V.; Skylaris,~C.-K. A Workflow for Identifying Viable Crystal Structures with Partially Occupied Sites Applied to the Solid Electrolyte Cubic Li $_{\textrm{7}}$ La $_{\textrm{3}}$ Zr $_{\textrm{2}}$ O $_{\textrm{12}}$. 10257--10262\relax
+\bibitem[Holland \latin{et~al.}()Holland, Demeyere, Bhandari, Hanke, Milman,
+  and Skylaris]{holland_workflow_2023}
+Holland,~J.; Demeyere,~T.; Bhandari,~A.; Hanke,~F.; Milman,~V.; Skylaris,~C.-K.
+  A Workflow for Identifying Viable Crystal Structures with Partially Occupied
+  Sites Applied to the Solid Electrolyte Cubic Li $_{\textrm{7}}$ La
+  $_{\textrm{3}}$ Zr $_{\textrm{2}}$ O $_{\textrm{12}}$. 10257--10262\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Liu \latin{et~al.}()Liu, Morrow, Ertural, Fragapane, Gardner, Naik, Zhou, George, and Deringer]{liu_automated_2025}
-Liu,~Y.; Morrow,~J.~D.; Ertural,~C.; Fragapane,~N.~L.; Gardner,~J. L.~A.; Naik,~A.~A.; Zhou,~Y.; George,~J.; Deringer,~V.~L. An automated framework for exploring and learning potential-energy surfaces. \emph{16}, 7666\relax
+\bibitem[Liu \latin{et~al.}()Liu, Morrow, Ertural, Fragapane, Gardner, Naik,
+  Zhou, George, and Deringer]{liu_automated_2025}
+Liu,~Y.; Morrow,~J.~D.; Ertural,~C.; Fragapane,~N.~L.; Gardner,~J. L.~A.;
+  Naik,~A.~A.; Zhou,~Y.; George,~J.; Deringer,~V.~L. An automated framework for
+  exploring and learning potential-energy surfaces. \emph{16}, 7666\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Holland \latin{et~al.}()Holland, Makos, Zhang, Kollias, Lee, Rousseau, Glezakou, and Skylaris]{holland_asynchronous_2024}
-Holland,~J.; Makos,~M.; Zhang,~D.; Kollias,~L.; Lee,~M.-s.; Rousseau,~R.; Glezakou,~V.; Skylaris,~C.-K. Asynchronous Swarm-Based Global Optimisation: Overcoming Premature Convergence to Produce Realistic Pt Nanoparticle Ensembles. \url{https://chemrxiv.org/engage/chemrxiv/article-details/672a915f5a82cea2fa27e6a2}\relax
+\bibitem[Holland \latin{et~al.}()Holland, Makos, Zhang, Kollias, Lee, Rousseau,
+  Glezakou, and Skylaris]{holland_asynchronous_2024}
+Holland,~J.; Makos,~M.; Zhang,~D.; Kollias,~L.; Lee,~M.-s.; Rousseau,~R.;
+  Glezakou,~V.; Skylaris,~C.-K. Asynchronous Swarm-Based Global Optimisation:
+  Overcoming Premature Convergence to Produce Realistic Pt Nanoparticle
+  Ensembles.
+  \url{https://chemrxiv.org/engage/chemrxiv/article-details/672a915f5a82cea2fa27e6a2}\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Donaldson \latin{et~al.}()Donaldson, Lawrence, and Probert]{donaldson_genetic_2024}
-Donaldson,~S.; Lawrence,~R.~A.; Probert,~M. I.~J. A Genetic Algorithm For Convex Hull Optimisation. \url{http://arxiv.org/abs/2404.14354}\relax
+\bibitem[Donaldson \latin{et~al.}()Donaldson, Lawrence, and
+  Probert]{donaldson_genetic_2024}
+Donaldson,~S.; Lawrence,~R.~A.; Probert,~M. I.~J. A Genetic Algorithm For
+  Convex Hull Optimisation. \url{http://arxiv.org/abs/2404.14354}\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Christiansen \latin{et~al.}()Christiansen, Rønne, and Hammer]{christiansen_atomistic_2022}
-Christiansen,~M.-P.~V.; Rønne,~N.; Hammer,~B. Atomistic global optimization X: A Python package for optimization of atomistic structures. \emph{157}, 054701\relax
+\bibitem[Christiansen \latin{et~al.}()Christiansen, Rønne, and
+  Hammer]{christiansen_atomistic_2022}
+Christiansen,~M.-P.~V.; Rønne,~N.; Hammer,~B. Atomistic global optimization X:
+  A Python package for optimization of atomistic structures. \emph{157},
+  054701\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Lv \latin{et~al.}()Lv, Wang, Zhu, and Ma]{lv_particle-swarm_2012}
-Lv,~J.; Wang,~Y.; Zhu,~L.; Ma,~Y. Particle-swarm structure prediction on clusters. \emph{137}, 084104\relax
+Lv,~J.; Wang,~Y.; Zhu,~L.; Ma,~Y. Particle-swarm structure prediction on
+  clusters. \emph{137}, 084104\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Karabin and Perez()Karabin, and Perez]{karabin_entropy-maximization_2020}
-Karabin,~M.; Perez,~D. An entropy-maximization approach to automated training set generation for interatomic potentials. \emph{153}, 094110\relax
+\bibitem[Karabin and Perez()Karabin, and
+  Perez]{karabin_entropy-maximization_2020}
+Karabin,~M.; Perez,~D. An entropy-maximization approach to automated training
+  set generation for interatomic potentials. \emph{153}, 094110\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Stocker \latin{et~al.}()Stocker, Csányi, Reuter, and Margraf]{stocker_machine_2020}
-Stocker,~S.; Csányi,~G.; Reuter,~K.; Margraf,~J.~T. Machine learning in chemical reaction space. \emph{11}, 5505\relax
+\bibitem[Stocker \latin{et~al.}()Stocker, Csányi, Reuter, and
+  Margraf]{stocker_machine_2020}
+Stocker,~S.; Csányi,~G.; Reuter,~K.; Margraf,~J.~T. Machine learning in
+  chemical reaction space. \emph{11}, 5505\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Timmermann \latin{et~al.}()Timmermann, Lee, Staacke, Margraf, Scheurer, and Reuter]{timmermann_data-efficient_2021}
-Timmermann,~J.; Lee,~Y.; Staacke,~C.~G.; Margraf,~J.~T.; Scheurer,~C.; Reuter,~K. Data-efficient iterative training of Gaussian approximation potentials: Application to surface structure determination of rutile {IrO}2 and {RuO}2. \emph{155}, 244107\relax
+\bibitem[Timmermann \latin{et~al.}()Timmermann, Lee, Staacke, Margraf,
+  Scheurer, and Reuter]{timmermann_data-efficient_2021}
+Timmermann,~J.; Lee,~Y.; Staacke,~C.~G.; Margraf,~J.~T.; Scheurer,~C.;
+  Reuter,~K. Data-efficient iterative training of Gaussian approximation
+  potentials: Application to surface structure determination of rutile {IrO}2
+  and {RuO}2. \emph{155}, 244107\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Hinuma()]{hinuma_hashing_2024}
-Hinuma,~Y. Hashing to detect identical ordering of species in a shared sublattice. \emph{4}, 2409626\relax
+Hinuma,~Y. Hashing to detect identical ordering of species in a shared
+  sublattice. \emph{4}, 2409626\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Valle and Oganov()Valle, and Oganov]{valle_crystal_2010}
-Valle,~M.; Oganov,~A.~R. Crystal fingerprint space – a novel paradigm for studying crystal-structure sets. \emph{66}, 507--517\relax
+Valle,~M.; Oganov,~A.~R. Crystal fingerprint space – a novel paradigm for
+  studying crystal-structure sets. \emph{66}, 507--517\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Yang and Ceder()Yang, and Ceder]{yang_data-mined_2013}
-Yang,~L.; Ceder,~G. Data-mined similarity function between material compositions. \emph{88}, 224107\relax
+Yang,~L.; Ceder,~G. Data-mined similarity function between material
+  compositions. \emph{88}, 224107\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Xiao \latin{et~al.}()Xiao, Li, Shi, Chen, Zhu, Chen, and Wang]{xiao_invertible_2023}
-Xiao,~H.; Li,~R.; Shi,~X.; Chen,~Y.; Zhu,~L.; Chen,~X.; Wang,~L. An invertible, invariant crystal representation for inverse design of solid-state materials using generative deep learning. \emph{14}, 7027\relax
+\bibitem[Xiao \latin{et~al.}()Xiao, Li, Shi, Chen, Zhu, Chen, and
+  Wang]{xiao_invertible_2023}
+Xiao,~H.; Li,~R.; Shi,~X.; Chen,~Y.; Zhu,~L.; Chen,~X.; Wang,~L. An invertible,
+  invariant crystal representation for inverse design of solid-state materials
+  using generative deep learning. \emph{14}, 7027\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Xu \latin{et~al.}()Xu, Zhu, and Viswanathan]{xu_cloud_2025}
-Xu,~C.; Zhu,~S.; Viswanathan,~V. {CLOUD}: A Scalable and Physics-Informed Foundation Model for Crystal Representation Learning. \url{http://arxiv.org/abs/2506.17345}\relax
+Xu,~C.; Zhu,~S.; Viswanathan,~V. {CLOUD}: A Scalable and Physics-Informed
+  Foundation Model for Crystal Representation Learning.
+  \url{http://arxiv.org/abs/2506.17345}\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Kulichenko \latin{et~al.}()Kulichenko, Barros, Lubbers, Li, Messerly, Tretiak, Smith, and Nebgen]{kulichenko_uncertainty-driven_2023}
-Kulichenko,~M.; Barros,~K.; Lubbers,~N.; Li,~Y.~W.; Messerly,~R.; Tretiak,~S.; Smith,~J.~S.; Nebgen,~B. Uncertainty-driven dynamics for active learning of interatomic potentials. \emph{3}, 230--239\relax
+\bibitem[Kulichenko \latin{et~al.}()Kulichenko, Barros, Lubbers, Li, Messerly,
+  Tretiak, Smith, and Nebgen]{kulichenko_uncertainty-driven_2023}
+Kulichenko,~M.; Barros,~K.; Lubbers,~N.; Li,~Y.~W.; Messerly,~R.; Tretiak,~S.;
+  Smith,~J.~S.; Nebgen,~B. Uncertainty-driven dynamics for active learning of
+  interatomic potentials. \emph{3}, 230--239\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Lonie and Zurek()Lonie, and Zurek]{lonie_identifying_2012}
-Lonie,~D.~C.; Zurek,~E. Identifying duplicate crystal structures: {XtalComp}, an open-source solution. \emph{183}, 690--697\relax
+Lonie,~D.~C.; Zurek,~E. Identifying duplicate crystal structures: {XtalComp},
+  an open-source solution. \emph{183}, 690--697\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[De \latin{et~al.}()De, Bartók, Csányi, and Ceriotti]{de_comparing_2016}
-De,~S.; Bartók,~A.~P.; Csányi,~G.; Ceriotti,~M. Comparing molecules and solids across structural and alchemical space. \emph{18}, 13754--13769\relax
+\bibitem[De \latin{et~al.}()De, Bartók, Csányi, and
+  Ceriotti]{de_comparing_2016}
+De,~S.; Bartók,~A.~P.; Csányi,~G.; Ceriotti,~M. Comparing molecules and
+  solids across structural and alchemical space. \emph{18}, 13754--13769\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Mavračić \latin{et~al.}()Mavračić, Mocanu, Deringer, Csányi, and Elliott]{mavracic_similarity_2018}
-Mavračić,~J.; Mocanu,~F.~C.; Deringer,~V.~L.; Csányi,~G.; Elliott,~S.~R. Similarity Between Amorphous and Crystalline Phases: The Case of {TiO}$_{\textrm{2}}$. \emph{9}, 2985--2990\relax
+\bibitem[Mavračić \latin{et~al.}()Mavračić, Mocanu, Deringer, Csányi, and
+  Elliott]{mavracic_similarity_2018}
+Mavračić,~J.; Mocanu,~F.~C.; Deringer,~V.~L.; Csányi,~G.; Elliott,~S.~R.
+  Similarity Between Amorphous and Crystalline Phases: The Case of
+  {TiO}$_{\textrm{2}}$. \emph{9}, 2985--2990\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Cheng \latin{et~al.}()Cheng, Griffiths, Wengert, Kunkel, Stenczel, Zhu, Deringer, Bernstein, Margraf, Reuter, and Csanyi]{cheng_mapping_2020}
-Cheng,~B.; Griffiths,~R.-R.; Wengert,~S.; Kunkel,~C.; Stenczel,~T.; Zhu,~B.; Deringer,~V.~L.; Bernstein,~N.; Margraf,~J.~T.; Reuter,~K.; Csanyi,~G. Mapping Materials and Molecules. \emph{53}, 1981--1991\relax
+\bibitem[Cheng \latin{et~al.}()Cheng, Griffiths, Wengert, Kunkel, Stenczel,
+  Zhu, Deringer, Bernstein, Margraf, Reuter, and Csanyi]{cheng_mapping_2020}
+Cheng,~B.; Griffiths,~R.-R.; Wengert,~S.; Kunkel,~C.; Stenczel,~T.; Zhu,~B.;
+  Deringer,~V.~L.; Bernstein,~N.; Margraf,~J.~T.; Reuter,~K.; Csanyi,~G.
+  Mapping Materials and Molecules. \emph{53}, 1981--1991\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Widdowson \latin{et~al.}()Widdowson, Mosca, Pulido, Cooper, and Kurlin]{widdowson_average_2022}
-Widdowson,~D.; Mosca,~M.~M.; Pulido,~A.; Cooper,~A.~I.; Kurlin,~V. Average minimum distances of periodic point sets – foundational invariants for mapping periodic crystals. \emph{87}, 529--559\relax
+\bibitem[Widdowson \latin{et~al.}()Widdowson, Mosca, Pulido, Cooper, and
+  Kurlin]{widdowson_average_2022}
+Widdowson,~D.; Mosca,~M.~M.; Pulido,~A.; Cooper,~A.~I.; Kurlin,~V. Average
+  minimum distances of periodic point sets – foundational invariants for
+  mapping periodic crystals. \emph{87}, 529--559\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Zhu \latin{et~al.}()Zhu, Amsler, Fuhrer, Schaefer, Faraji, Rostami, Ghasemi, Sadeghi, Grauzinyte, Wolverton, and Goedecker]{zhu_fingerprint_2016}
-Zhu,~L.; Amsler,~M.; Fuhrer,~T.; Schaefer,~B.; Faraji,~S.; Rostami,~S.; Ghasemi,~S.~A.; Sadeghi,~A.; Grauzinyte,~M.; Wolverton,~C.; Goedecker,~S. A fingerprint based metric for measuring similarities of crystalline structures. \emph{144}, 034203\relax
+\bibitem[Zhu \latin{et~al.}()Zhu, Amsler, Fuhrer, Schaefer, Faraji, Rostami,
+  Ghasemi, Sadeghi, Grauzinyte, Wolverton, and Goedecker]{zhu_fingerprint_2016}
+Zhu,~L.; Amsler,~M.; Fuhrer,~T.; Schaefer,~B.; Faraji,~S.; Rostami,~S.;
+  Ghasemi,~S.~A.; Sadeghi,~A.; Grauzinyte,~M.; Wolverton,~C.; Goedecker,~S. A
+  fingerprint based metric for measuring similarities of crystalline
+  structures. \emph{144}, 034203\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Siron \latin{et~al.}()Siron, Djafar, Ramlaoui, Fayette, Rossello, Fako, {McDermott}, Therrien, Barroso-Luque, Cipcigan, Schwaller, Wolf, and Duval]{siron_lemat-bulk_2025}
-Siron,~M.; Djafar,~I.; Ramlaoui,~A.; Fayette,~E.~d.; Rossello,~A.; Fako,~E.; {McDermott},~M.; Therrien,~F.; Barroso-Luque,~L.; Cipcigan,~F.; Schwaller,~P.; Wolf,~T.; Duval,~A. {LeMat}-Bulk: aggregating, and de-duplicating quantum chemistry materials databases. \url{http://arxiv.org/abs/2511.05178}\relax
+\bibitem[Siron \latin{et~al.}()Siron, Djafar, Ramlaoui, Fayette, Rossello,
+  Fako, {McDermott}, Therrien, Barroso-Luque, Cipcigan, Schwaller, Wolf, and
+  Duval]{siron_lemat-bulk_2025}
+Siron,~M.; Djafar,~I.; Ramlaoui,~A.; Fayette,~E.~d.; Rossello,~A.; Fako,~E.;
+  {McDermott},~M.; Therrien,~F.; Barroso-Luque,~L.; Cipcigan,~F.;
+  Schwaller,~P.; Wolf,~T.; Duval,~A. {LeMat}-Bulk: aggregating, and
+  de-duplicating quantum chemistry materials databases.
+  \url{http://arxiv.org/abs/2511.05178}\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Fang \latin{et~al.}()Fang, Wang, and Liu]{fang_movable_2002}
-Fang,~Q.; Wang,~R.; Liu,~C. Movable hash algorithm for search of the neighbor atoms in molecular dynamics simulation. \emph{24}, 453--456\relax
+Fang,~Q.; Wang,~R.; Liu,~C. Movable hash algorithm for search of the neighbor
+  atoms in molecular dynamics simulation. \emph{24}, 453--456\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Meyer \latin{et~al.}()Meyer, Duigou, Gricourt, and Faulon]{meyer_reverse_2025}
-Meyer,~P.; Duigou,~T.; Gricourt,~G.; Faulon,~J.-L. Reverse engineering molecules from fingerprints through deterministic enumeration and generative models. \emph{17}, 157\relax
+\bibitem[Meyer \latin{et~al.}()Meyer, Duigou, Gricourt, and
+  Faulon]{meyer_reverse_2025}
+Meyer,~P.; Duigou,~T.; Gricourt,~G.; Faulon,~J.-L. Reverse engineering
+  molecules from fingerprints through deterministic enumeration and generative
+  models. \emph{17}, 157\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[S.~Nair \latin{et~al.}()S.~Nair, Foppa, and Scheffler]{s_nair_interpretable_2025}
-S.~Nair,~A.; Foppa,~L.; Scheffler,~M. Interpretable Bayesian Optimization for Catalyst Discovery. \url{https://chemrxiv.org/doi/full/10.26434/chemrxiv-2025-p5cxv}\relax
+\bibitem[S.~Nair \latin{et~al.}()S.~Nair, Foppa, and
+  Scheffler]{s_nair_interpretable_2025}
+S.~Nair,~A.; Foppa,~L.; Scheffler,~M. Interpretable Bayesian Optimization for
+  Catalyst Discovery.
+  \url{https://chemrxiv.org/doi/full/10.26434/chemrxiv-2025-p5cxv}\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Bartók \latin{et~al.}()Bartók, Kondor, and Csányi]{bartok_representing_2013}
-Bartók,~A.~P.; Kondor,~R.; Csányi,~G. On representing chemical environments. \emph{87}, 184115\relax
+\bibitem[Bartók \latin{et~al.}()Bartók, Kondor, and
+  Csányi]{bartok_representing_2013}
+Bartók,~A.~P.; Kondor,~R.; Csányi,~G. On representing chemical environments.
+  \emph{87}, 184115\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Wang \latin{et~al.}()Wang, Xiao, Suzek, Zhang, Wang, and Bryant]{wang_pubchem_2009}
-Wang,~Y.; Xiao,~J.; Suzek,~T.~O.; Zhang,~J.; Wang,~J.; Bryant,~S.~H. {PubChem}: a public information system for analyzing bioactivities of small molecules. \emph{37}, W623--W633\relax
+\bibitem[Wang \latin{et~al.}()Wang, Xiao, Suzek, Zhang, Wang, and
+  Bryant]{wang_pubchem_2009}
+Wang,~Y.; Xiao,~J.; Suzek,~T.~O.; Zhang,~J.; Wang,~J.; Bryant,~S.~H. {PubChem}:
+  a public information system for analyzing bioactivities of small molecules.
+  \emph{37}, W623--W633\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Ruddigkeit \latin{et~al.}()Ruddigkeit, Van~Deursen, Blum, and Reymond]{ruddigkeit_enumeration_2012}
-Ruddigkeit,~L.; Van~Deursen,~R.; Blum,~L.~C.; Reymond,~J.-L. Enumeration of 166 Billion Organic Small Molecules in the Chemical Universe Database {GDB}-17. \emph{52}, 2864--2875\relax
+\bibitem[Ruddigkeit \latin{et~al.}()Ruddigkeit, Van~Deursen, Blum, and
+  Reymond]{ruddigkeit_enumeration_2012}
+Ruddigkeit,~L.; Van~Deursen,~R.; Blum,~L.~C.; Reymond,~J.-L. Enumeration of 166
+  Billion Organic Small Molecules in the Chemical Universe Database {GDB}-17.
+  \emph{52}, 2864--2875\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Probst and Reymond()Probst, and Reymond]{probst_probabilistic_2018}
-Probst,~D.; Reymond,~J.-L. A probabilistic molecular fingerprint for big data settings. \emph{10}, 66\relax
+Probst,~D.; Reymond,~J.-L. A probabilistic molecular fingerprint for big data
+  settings. \emph{10}, 66\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Charikar()]{charikar_similarity_2002}
-Charikar,~M.~S. Similarity estimation techniques from rounding algorithms. Proceedings of the thiry-fourth annual {ACM} symposium on Theory of computing. pp 380--388\relax
+Charikar,~M.~S. Similarity estimation techniques from rounding algorithms.
+  Proceedings of the thiry-fourth annual {ACM} symposium on Theory of
+  computing. pp 380--388\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Broder \latin{et~al.}(1998)Broder, Charikar, Frieze, and Mitzenmacher]{broder_min-wise_1998}
-Broder,~A.~Z.; Charikar,~M.; Frieze,~A.~M.; Mitzenmacher,~M. Min-wise independent permutations (extended abstract). Proceedings of the thirtieth annual {ACM} symposium on {Theory} of computing - {STOC} '98. Dallas, Texas, United States, 1998; pp 327--336\relax
+\bibitem[Broder \latin{et~al.}(1998)Broder, Charikar, Frieze, and
+  Mitzenmacher]{broder_min-wise_1998}
+Broder,~A.~Z.; Charikar,~M.; Frieze,~A.~M.; Mitzenmacher,~M. Min-wise
+  independent permutations (extended abstract). Proceedings of the thirtieth
+  annual {ACM} symposium on {Theory} of computing - {STOC} '98. Dallas, Texas,
+  United States, 1998; pp 327--336\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Therrien \latin{et~al.}()Therrien, Graf, and Stevanović]{therrien_matching_2020}
-Therrien,~F.; Graf,~P.; Stevanović,~V. Matching crystal structures atom-to-atom. \emph{152}, 074106\relax
+\bibitem[Therrien \latin{et~al.}()Therrien, Graf, and
+  Stevanović]{therrien_matching_2020}
+Therrien,~F.; Graf,~P.; Stevanović,~V. Matching crystal structures
+  atom-to-atom. \emph{152}, 074106\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Mighell()]{mighell_lattice_2002}
-Mighell,~A. Lattice matching ({LM}) - Prevention of inadvertent duplicate publications of crystal structures. \emph{107}, 425\relax
+Mighell,~A. Lattice matching ({LM}) - Prevention of inadvertent duplicate
+  publications of crystal structures. \emph{107}, 425\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Ongari \latin{et~al.}()Ongari, Talirz, Jablonka, Siderius, and Smit]{ongari_data-driven_2022}
-Ongari,~D.; Talirz,~L.; Jablonka,~K.~M.; Siderius,~D.~W.; Smit,~B. Data-Driven Matching of Experimental Crystal Structures and Gas Adsorption Isotherms of Metal–Organic Frameworks. \emph{67}, 1743--1756\relax
+\bibitem[Ongari \latin{et~al.}()Ongari, Talirz, Jablonka, Siderius, and
+  Smit]{ongari_data-driven_2022}
+Ongari,~D.; Talirz,~L.; Jablonka,~K.~M.; Siderius,~D.~W.; Smit,~B. Data-Driven
+  Matching of Experimental Crystal Structures and Gas Adsorption Isotherms of
+  Metal–Organic Frameworks. \emph{67}, 1743--1756\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
@@ -241,26 +331,41 @@ Gordon,~A.~D. Constructing dissimilarity measures. \emph{7}, 257--269\relax
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Martirossyan \latin{et~al.}()Martirossyan, Egg, Hoellmer, Karypis, Transtrum, Roitberg, Liu, Hennig, Tadmor, and Martiniani]{martirossyan_all_2025}
-Martirossyan,~M.~M.; Egg,~T.; Hoellmer,~P.; Karypis,~G.; Transtrum,~M.; Roitberg,~A.; Liu,~M.; Hennig,~R.~G.; Tadmor,~E.~B.; Martiniani,~S. All that structure matches does not glitter. \url{http://arxiv.org/abs/2509.12178}\relax
+\bibitem[Martirossyan \latin{et~al.}()Martirossyan, Egg, Hoellmer, Karypis,
+  Transtrum, Roitberg, Liu, Hennig, Tadmor, and
+  Martiniani]{martirossyan_all_2025}
+Martirossyan,~M.~M.; Egg,~T.; Hoellmer,~P.; Karypis,~G.; Transtrum,~M.;
+  Roitberg,~A.; Liu,~M.; Hennig,~R.~G.; Tadmor,~E.~B.; Martiniani,~S. All that
+  structure matches does not glitter.
+  \url{http://arxiv.org/abs/2509.12178}\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Pickard()]{pickard_airss_2020}
-Pickard,~C.~J. {AIRSS} data for carbon at 10GPa and the C+N+H+O system at 1GPa. \url{https://archive.materialscloud.org/doi/10.24435/materialscloud:2020.0026/v1}, Artwork Size: 107934833 Pages: 107934833\relax
+Pickard,~C.~J. {AIRSS} data for carbon at 10GPa and the C+N+H+O system at 1GPa.
+  \url{https://archive.materialscloud.org/doi/10.24435/materialscloud:2020.0026/v1},
+  Artwork Size: 107934833 Pages: 107934833\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Ong \latin{et~al.}()Ong, Richards, Jain, Hautier, Kocher, Cholia, Gunter, Chevrier, Persson, and Ceder]{ong_python_2013}
-Ong,~S.~P.; Richards,~W.~D.; Jain,~A.; Hautier,~G.; Kocher,~M.; Cholia,~S.; Gunter,~D.; Chevrier,~V.~L.; Persson,~K.~A.; Ceder,~G. Python Materials Genomics (pymatgen): A robust, open-source python library for materials analysis. \emph{68}, 314--319\relax
+\bibitem[Ong \latin{et~al.}()Ong, Richards, Jain, Hautier, Kocher, Cholia,
+  Gunter, Chevrier, Persson, and Ceder]{ong_python_2013}
+Ong,~S.~P.; Richards,~W.~D.; Jain,~A.; Hautier,~G.; Kocher,~M.; Cholia,~S.;
+  Gunter,~D.; Chevrier,~V.~L.; Persson,~K.~A.; Ceder,~G. Python Materials
+  Genomics (pymatgen): A robust, open-source python library for materials
+  analysis. \emph{68}, 314--319\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Pozdnyakov \latin{et~al.}(2020)Pozdnyakov, Willatt, and Ceriotti]{pozdnyakov_randomly-displaced_2020}
-Pozdnyakov,~S.; Willatt,~M.; Ceriotti,~M. Randomly-displaced methane configurations. 2020; \url{https://archive.materialscloud.org/doi/10.24435/materialscloud:qy-dp}, Artwork Size: 1218141351 Pages: 1218141351\relax
+\bibitem[Pozdnyakov \latin{et~al.}(2020)Pozdnyakov, Willatt, and
+  Ceriotti]{pozdnyakov_randomly-displaced_2020}
+Pozdnyakov,~S.; Willatt,~M.; Ceriotti,~M. Randomly-displaced methane
+  configurations. 2020;
+  \url{https://archive.materialscloud.org/doi/10.24435/materialscloud:qy-dp},
+  Artwork Size: 1218141351 Pages: 1218141351\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax

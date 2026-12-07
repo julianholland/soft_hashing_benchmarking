@@ -6,7 +6,8 @@
 \providecommand{\doi@aux}[1]{\endgroup\texttt{#1}}
 \makeatother
 \providecommand*\mcitethebibliography{\thebibliography}
-\csname @ifundefined\endcsname{endmcitethebibliography}  {\let\endmcitethebibliography\endthebibliography}{}
+\csname @ifundefined\endcsname{endmcitethebibliography}
+  {\let\endmcitethebibliography\endthebibliography}{}
 \begin{mcitethebibliography}{23}
 \providecommand*\natexlab[1]{#1}
 \providecommand*\mciteSetBstSublistMode[1]{}
@@ -25,7 +26,8 @@
   {\relax}
   {\relax}
 
-\bibitem[Christiansen \latin{et~al.}()Christiansen, Rønne, and Hammer]{christiansen_atomistic_2022}
+\bibitem[Christiansen \latin{et~al.}()Christiansen, Rønne, and
+  Hammer]{christiansen_atomistic_2022}
 Christiansen,~M.-P.~V.; Rønne,~N.; Hammer,~B. \emph{157}, 054701\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
@@ -37,68 +39,91 @@ Lv,~J.; Wang,~Y.; Zhu,~L.; Ma,~Y. \emph{137}, 084104\relax
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Holland \latin{et~al.}()Holland, Makos, Zhang, Kollias, Lee, Rousseau, Glezakou, and Skylaris]{holland_asynchronous_2024}
-Holland,~J.; Makos,~M.; Zhang,~D.; Kollias,~L.; Lee,~M.-s.; Rousseau,~R.; Glezakou,~V.; Skylaris,~C.-K. Asynchronous Swarm-Based Global Optimisation: Overcoming Premature Convergence to Produce Realistic Pt Nanoparticle Ensembles. \url{https://chemrxiv.org/engage/chemrxiv/article-details/672a915f5a82cea2fa27e6a2}\relax
+\bibitem[Holland \latin{et~al.}()Holland, Makos, Zhang, Kollias, Lee, Rousseau,
+  Glezakou, and Skylaris]{holland_asynchronous_2024}
+Holland,~J.; Makos,~M.; Zhang,~D.; Kollias,~L.; Lee,~M.-s.; Rousseau,~R.;
+  Glezakou,~V.; Skylaris,~C.-K. Asynchronous Swarm-Based Global Optimisation:
+  Overcoming Premature Convergence to Produce Realistic Pt Nanoparticle
+  Ensembles.
+  \url{https://chemrxiv.org/engage/chemrxiv/article-details/672a915f5a82cea2fa27e6a2}\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Donaldson \latin{et~al.}()Donaldson, Lawrence, and Probert]{donaldson_genetic_2024}
-Donaldson,~S.; Lawrence,~R.~A.; Probert,~M. I.~J. A Genetic Algorithm For Convex Hull Optimisation. \url{http://arxiv.org/abs/2404.14354}\relax
+\bibitem[Donaldson \latin{et~al.}()Donaldson, Lawrence, and
+  Probert]{donaldson_genetic_2024}
+Donaldson,~S.; Lawrence,~R.~A.; Probert,~M. I.~J. A Genetic Algorithm For
+  Convex Hull Optimisation. \url{http://arxiv.org/abs/2404.14354}\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[De \latin{et~al.}()De, Bartók, Csányi, and Ceriotti]{de_comparing_2016}
+\bibitem[De \latin{et~al.}()De, Bartók, Csányi, and
+  Ceriotti]{de_comparing_2016}
 De,~S.; Bartók,~A.~P.; Csányi,~G.; Ceriotti,~M. \emph{18}, 13754--13769\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Mavračić \latin{et~al.}()Mavračić, Mocanu, Deringer, Csányi, and Elliott]{mavracic_similarity_2018}
-Mavračić,~J.; Mocanu,~F.~C.; Deringer,~V.~L.; Csányi,~G.; Elliott,~S.~R. \emph{9}, 2985--2990\relax
+\bibitem[Mavračić \latin{et~al.}()Mavračić, Mocanu, Deringer, Csányi, and
+  Elliott]{mavracic_similarity_2018}
+Mavračić,~J.; Mocanu,~F.~C.; Deringer,~V.~L.; Csányi,~G.; Elliott,~S.~R.
+  \emph{9}, 2985--2990\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Cheng \latin{et~al.}()Cheng, Griffiths, Wengert, Kunkel, Stenczel, Zhu, Deringer, Bernstein, Margraf, Reuter, and Csanyi]{cheng_mapping_2020}
-Cheng,~B.; Griffiths,~R.-R.; Wengert,~S.; Kunkel,~C.; Stenczel,~T.; Zhu,~B.; Deringer,~V.~L.; Bernstein,~N.; Margraf,~J.~T.; Reuter,~K.; Csanyi,~G. \emph{53}, 1981--1991\relax
+\bibitem[Cheng \latin{et~al.}()Cheng, Griffiths, Wengert, Kunkel, Stenczel,
+  Zhu, Deringer, Bernstein, Margraf, Reuter, and Csanyi]{cheng_mapping_2020}
+Cheng,~B.; Griffiths,~R.-R.; Wengert,~S.; Kunkel,~C.; Stenczel,~T.; Zhu,~B.;
+  Deringer,~V.~L.; Bernstein,~N.; Margraf,~J.~T.; Reuter,~K.; Csanyi,~G.
+  \emph{53}, 1981--1991\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Zhu \latin{et~al.}()Zhu, Amsler, Fuhrer, Schaefer, Faraji, Rostami, Ghasemi, Sadeghi, Grauzinyte, Wolverton, and Goedecker]{zhu_fingerprint_2016}
-Zhu,~L.; Amsler,~M.; Fuhrer,~T.; Schaefer,~B.; Faraji,~S.; Rostami,~S.; Ghasemi,~S.~A.; Sadeghi,~A.; Grauzinyte,~M.; Wolverton,~C.; Goedecker,~S. \emph{144}, 034203\relax
+\bibitem[Zhu \latin{et~al.}()Zhu, Amsler, Fuhrer, Schaefer, Faraji, Rostami,
+  Ghasemi, Sadeghi, Grauzinyte, Wolverton, and Goedecker]{zhu_fingerprint_2016}
+Zhu,~L.; Amsler,~M.; Fuhrer,~T.; Schaefer,~B.; Faraji,~S.; Rostami,~S.;
+  Ghasemi,~S.~A.; Sadeghi,~A.; Grauzinyte,~M.; Wolverton,~C.; Goedecker,~S.
+  \emph{144}, 034203\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Therrien \latin{et~al.}()Therrien, Graf, and Stevanović]{therrien_matching_2020}
+\bibitem[Therrien \latin{et~al.}()Therrien, Graf, and
+  Stevanović]{therrien_matching_2020}
 Therrien,~F.; Graf,~P.; Stevanović,~V. \emph{152}, 074106\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Karabin and Perez()Karabin, and Perez]{karabin_entropy-maximization_2020}
+\bibitem[Karabin and Perez()Karabin, and
+  Perez]{karabin_entropy-maximization_2020}
 Karabin,~M.; Perez,~D. \emph{153}, 094110\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Stocker \latin{et~al.}()Stocker, Csányi, Reuter, and Margraf]{stocker_machine_2020}
+\bibitem[Stocker \latin{et~al.}()Stocker, Csányi, Reuter, and
+  Margraf]{stocker_machine_2020}
 Stocker,~S.; Csányi,~G.; Reuter,~K.; Margraf,~J.~T. \emph{11}, 5505\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Timmermann \latin{et~al.}()Timmermann, Lee, Staacke, Margraf, Scheurer, and Reuter]{timmermann_data-efficient_2021}
-Timmermann,~J.; Lee,~Y.; Staacke,~C.~G.; Margraf,~J.~T.; Scheurer,~C.; Reuter,~K. \emph{155}, 244107\relax
+\bibitem[Timmermann \latin{et~al.}()Timmermann, Lee, Staacke, Margraf,
+  Scheurer, and Reuter]{timmermann_data-efficient_2021}
+Timmermann,~J.; Lee,~Y.; Staacke,~C.~G.; Margraf,~J.~T.; Scheurer,~C.;
+  Reuter,~K. \emph{155}, 244107\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Holland \latin{et~al.}()Holland, Demeyere, Bhandari, Hanke, Milman, and Skylaris]{holland_workflow_2023}
-Holland,~J.; Demeyere,~T.; Bhandari,~A.; Hanke,~F.; Milman,~V.; Skylaris,~C.-K. 10257--10262\relax
+\bibitem[Holland \latin{et~al.}()Holland, Demeyere, Bhandari, Hanke, Milman,
+  and Skylaris]{holland_workflow_2023}
+Holland,~J.; Demeyere,~T.; Bhandari,~A.; Hanke,~F.; Milman,~V.; Skylaris,~C.-K.
+  10257--10262\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
@@ -109,8 +134,11 @@ Hinuma,~Y. \emph{4}, 2409626\relax
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Ong \latin{et~al.}()Ong, Richards, Jain, Hautier, Kocher, Cholia, Gunter, Chevrier, Persson, and Ceder]{ong_python_2013}
-Ong,~S.~P.; Richards,~W.~D.; Jain,~A.; Hautier,~G.; Kocher,~M.; Cholia,~S.; Gunter,~D.; Chevrier,~V.~L.; Persson,~K.~A.; Ceder,~G. \emph{68}, 314--319\relax
+\bibitem[Ong \latin{et~al.}()Ong, Richards, Jain, Hautier, Kocher, Cholia,
+  Gunter, Chevrier, Persson, and Ceder]{ong_python_2013}
+Ong,~S.~P.; Richards,~W.~D.; Jain,~A.; Hautier,~G.; Kocher,~M.; Cholia,~S.;
+  Gunter,~D.; Chevrier,~V.~L.; Persson,~K.~A.; Ceder,~G. \emph{68},
+  314--319\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
@@ -127,20 +155,30 @@ Mighell,~A. \emph{107}, 425\relax
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Widdowson \latin{et~al.}()Widdowson, Mosca, Pulido, Cooper, and Kurlin]{widdowson_average_2022}
-Widdowson,~D.; Mosca,~M.~M.; Pulido,~A.; Cooper,~A.~I.; Kurlin,~V. \emph{87}, 529--559\relax
+\bibitem[Widdowson \latin{et~al.}()Widdowson, Mosca, Pulido, Cooper, and
+  Kurlin]{widdowson_average_2022}
+Widdowson,~D.; Mosca,~M.~M.; Pulido,~A.; Cooper,~A.~I.; Kurlin,~V. \emph{87},
+  529--559\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Ongari \latin{et~al.}()Ongari, Talirz, Jablonka, Siderius, and Smit]{ongari_data-driven_2022}
-Ongari,~D.; Talirz,~L.; Jablonka,~K.~M.; Siderius,~D.~W.; Smit,~B. \emph{67}, 1743--1756\relax
+\bibitem[Ongari \latin{et~al.}()Ongari, Talirz, Jablonka, Siderius, and
+  Smit]{ongari_data-driven_2022}
+Ongari,~D.; Talirz,~L.; Jablonka,~K.~M.; Siderius,~D.~W.; Smit,~B. \emph{67},
+  1743--1756\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Siron \latin{et~al.}()Siron, Djafar, Ramlaoui, Fayette, Rossello, Fako, {McDermott}, Therrien, Barroso-Luque, Cipcigan, Schwaller, Wolf, and Duval]{siron_lemat-bulk_2025}
-Siron,~M.; Djafar,~I.; Ramlaoui,~A.; Fayette,~E.~d.; Rossello,~A.; Fako,~E.; {McDermott},~M.; Therrien,~F.; Barroso-Luque,~L.; Cipcigan,~F.; Schwaller,~P.; Wolf,~T.; Duval,~A. {LeMat}-Bulk: aggregating, and de-duplicating quantum chemistry materials databases. \url{http://arxiv.org/abs/2511.05178}\relax
+\bibitem[Siron \latin{et~al.}()Siron, Djafar, Ramlaoui, Fayette, Rossello,
+  Fako, {McDermott}, Therrien, Barroso-Luque, Cipcigan, Schwaller, Wolf, and
+  Duval]{siron_lemat-bulk_2025}
+Siron,~M.; Djafar,~I.; Ramlaoui,~A.; Fayette,~E.~d.; Rossello,~A.; Fako,~E.;
+  {McDermott},~M.; Therrien,~F.; Barroso-Luque,~L.; Cipcigan,~F.;
+  Schwaller,~P.; Wolf,~T.; Duval,~A. {LeMat}-Bulk: aggregating, and
+  de-duplicating quantum chemistry materials databases.
+  \url{http://arxiv.org/abs/2511.05178}\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
