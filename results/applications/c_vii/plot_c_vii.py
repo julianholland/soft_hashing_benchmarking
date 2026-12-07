@@ -1,7 +1,7 @@
-"""C-VII tolerance probes: one panel per DDA (SH, MH, DM in their palette colours), one line per global descriptor
-(line style), unique structures against relative tolerance (tolerance / the pair's sweep maximum, where under 5%
-of structures are unique). Reads ``output/tolerances.csv`` and the sweep
-CSVs it lists; writes ``output/c_vii_tolerance_probe.png``."""
+"""C-VII tolerance probes: one panel per DDA (Single Hashing, Multi Hashing, Distance Matrix; lines in the SH/MH/DM
+palette colours), one line per global descriptor (line style, one shared key), structures removed per sweep step
+against relative tolerance (tolerance / the pair's sweep maximum, where under 5% of structures are unique). Reads
+``output/tolerances.csv`` and the sweep CSVs it lists; writes ``output/c_vii_tolerance_probe.png``."""
 
 from pathlib import Path
 
