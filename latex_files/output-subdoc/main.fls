@@ -373,9 +373,6 @@ INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmr17.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmbx12.tfm
 OUTPUT output-subdoc/main.pdf
 INPUT /var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/tcrm0800.tfm
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/tcrm0700.tfm
-INPUT /usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmcsc10.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmr10.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmmi10.tfm
@@ -391,6 +388,8 @@ INPUT ./images/new_dda_cartoon.png
 INPUT ./images/new_dda_cartoon.png
 INPUT ./images/new_dda_cartoon.png
 INPUT ./images/new_dda_cartoon.png
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmbx8.tfm
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmbx6.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmbx12.tfm
 INPUT ../results/benchmarks/saddlepoint/output/saddlepoint_cartoon_isomers.png
 INPUT ../results/benchmarks/saddlepoint/output/saddlepoint_cartoon_isomers.png
@@ -432,11 +431,11 @@ INPUT ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n
 INPUT ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png
 INPUT ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png
 INPUT ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png
-INPUT /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png
-INPUT /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png
-INPUT /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png
-INPUT /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png
-INPUT /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png
+INPUT ../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png
+INPUT ../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png
+INPUT ../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png
+INPUT ../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png
+INPUT ../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png
 INPUT ./main.bbl
 INPUT ./main.bbl
 INPUT main.bbl
@@ -444,6 +443,7 @@ INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmtt12.tfm
 INPUT output-subdoc/main.aux
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb
+INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb
@@ -456,6 +456,4 @@ INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb
-INPUT /usr/share/texmf/fonts/type1/public/cm-super/sfrm0700.pfb
-INPUT /usr/share/texmf/fonts/type1/public/cm-super/sfrm0800.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/urw/zapfding/uzdr.pfb

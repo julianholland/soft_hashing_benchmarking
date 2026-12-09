@@ -363,12 +363,12 @@ INPUT ../results/benchmarks/structure_reclustering/output/structure_reclustering
 INPUT ../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png
 INPUT ../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/tcrm1000.tfm
+INPUT ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png
+INPUT ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png
+INPUT ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png
+INPUT ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png
+INPUT ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png
 INPUT /usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc
-INPUT ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png
-INPUT ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png
-INPUT ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png
-INPUT ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png
-INPUT ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png
 INPUT output-subdoc/SI.bbl
 INPUT output-subdoc/SI.bbl
 INPUT output-subdoc/SI.bbl

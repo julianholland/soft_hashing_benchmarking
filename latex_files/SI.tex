@@ -148,10 +148,10 @@
 For each paper we record the global descriptor, the type of DDA, and what the DDA was used for (table~\ref{tab:lit_ddas}). We assign the DDA type as follows: \emph{distance matrix} when structures are compared through pairwise distances between their global descriptors and called duplicates below a tolerance; \emph{single hash} when one hash (or exact key) of the descriptor is looked up; and \emph{locality-sensitive hash} when several hashes of parts of the descriptor are compared. DDAs that do not fit these categories (atom-to-atom matching, box-based niching, exact lattice matching) are listed with their own description and are left out of the summary table in the main text.
 
 \begin{table}[H]
-\small
+\footnotesize
 \caption{Examples of literature usage of duplicate detection algorithms (DDAs) along with the global descriptor and the primary algorithm they were used with.}\label{tab:lit_ddas}
-\setlength{\extrarowheight}{8pt}
-\begin{tabu} to \linewidth {X[c] X[c] X[c] X[c]}
+\setlength{\extrarowheight}{4pt}
+\begin{tabu} to \linewidth {X[1,c] X[1.5,c] X[1.1,c] X[0.9,c]}
 
 \hline
 Author(s) & Global Descriptor & Type of DDA & Use of DDA \\
@@ -713,6 +713,39 @@ For the MBTR and \textsc{GlobalSOAP} descriptors, DM and MH are essentially equi
     \caption{Bar chart for the LJ38 dataset, with each DDA at its own maximum tolerance (the largest tolerance that keeps all 100 original structures unique).}
     \label{fig:lj38_bars}
 \end{figure}
+
+\section{C-VII Supplementary Timings}\label{sec:cvii_si}
+Table~\ref{tab:cvii_sweep_timings} gives the time taken by each GD and DDA combination to run the tolerance probe on the C-VII dataset (c.f. section~\ref{sec:cvii}). Each run first searches for the tolerance at which fewer than 5\% of the 11,371 structures remain unique, then evaluates 30 tolerances from 0.01 to 1 times that value. The GDs were computed beforehand, so these times cover only the DDA. Table~\ref{tab:cvii_gd_timings} gives the time taken to compute each GD, for the 500 rattled structures used to tune the tolerance and for the 11,371 structures of the probe. Computing the MBTR GD takes far longer than any tolerance probe.
+
+\begin{table}[H]
+\centering
+\caption{Wall-clock time of the C-VII tolerance probe over 11,371 structures for each GD and DDA (SH, MH, DM). Times are for a single process on one workstation (Intel Xeon Platinum 8360Y), with the GDs precomputed.}\label{tab:cvii_sweep_timings}
+\setlength{\extrarowheight}{4pt}
+\begin{tabular}{l c c c}
+\hline
+GD & SH (s) & MH (s) & DM (s) \\
+\hline
+ADV & 0.3 & 23.5 & 63.5 \\
+MBTR & 0.3 & 21.5 & 53.9 \\
+\textsc{GlobalSOAP} & 0.2 & 19.9 & 51.7 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Wall-clock time to compute each 128-dimensional GD for the C-VII dataset: the 500 rattled structures used for tolerance tuning and the 11,371 structures of the tolerance probe. Times are for a single process on one workstation (Intel Xeon Platinum 8360Y).}\label{tab:cvii_gd_timings}
+\setlength{\extrarowheight}{4pt}
+\begin{tabular}{l c c c}
+\hline
+GD & Tuning set (500) & Probe set (11,371) & Total \\
+\hline
+ADV & \(<\)1 s & 10 s & 10 s \\
+MBTR & 20 min & 6.2 h & 6.5 h \\
+\textsc{GlobalSOAP} & 6 s & 2 min & 2 min \\
+\hline
+\end{tabular}
+\end{table}
 
 \section{Large-Scale Timings and MH-hybrid}\label{sec:big_hash}
 \subsection{MH-hybrid}

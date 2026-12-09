@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2024.12.13)  8 DEC 2026 00:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2024.12.13)  9 DEC 2026 15:57
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -722,11 +722,11 @@ Document Style algorithmicx 1.2 - a greatly improved `algorithmic' style
 )
 Document Style - pseudocode environments for use with the `algorithmicx' style
 )
-Package xr Info: IMPORTING LABELS FROM SI.aux on input line 106.
+Package xr Info: IMPORTING LABELS FROM SI.aux on input line 107.
 
 (SI.tex)
 (SI.aux)
-Package translations Info: No language package found. I am going to use `english' as default language. on input line 107.
+Package translations Info: No language package found. I am going to use `english' as default language. on input line 108.
 (output-subdoc/main.aux
 
 Package natbib Warning: Citation `holland_workflow_2023' multiply defined.
@@ -800,20 +800,20 @@ Package natbib Warning: Citation `ong_python_2013' multiply defined.
 )
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 107.
-LaTeX Font Info:    ... okay on input line 107.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 107.
-LaTeX Font Info:    ... okay on input line 107.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 107.
-LaTeX Font Info:    ... okay on input line 107.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 107.
-LaTeX Font Info:    ... okay on input line 107.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 107.
-LaTeX Font Info:    ... okay on input line 107.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 107.
-LaTeX Font Info:    ... okay on input line 107.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 107.
-LaTeX Font Info:    ... okay on input line 107.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
 \openout3 = `acs-main.bib'.
 
 
@@ -875,100 +875,99 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 48
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
 ))
 
-Package chemgreek Info: Activating mapping `default' on line 107.
+Package chemgreek Info: Activating mapping `default' on line 108.
 
 
 
-Package todonotes Warning: The length marginparwidth is less than 2cm and will most likely cause issues with the appearance of inserted todonotes. The issue can be solved by adding a line like \setlength {\marginparwidth }{2cm} prior to loading the todonotes package. on input line 107.
+Package todonotes Warning: The length marginparwidth is less than 2cm and will most likely cause issues with the appearance of inserted todonotes. The issue can be solved by adding a line like \setlength {\marginparwidth }{2cm} prior to loading the todonotes package. on input line 108.
 
 (/usr/share/texlive/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl
 File: translations-basic-dictionary-english.trsl (english translation file `translations-basic-dictionary')
 )
-Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 107.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 107.
+Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 108.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 108.
  (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 107.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 108.
  (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-LaTeX Font Info:    Trying to load font information for U+esint on input line 107.
+LaTeX Font Info:    Trying to load font information for U+esint on input line 108.
  (/usr/share/texlive/texmf-dist/tex/latex/esint/uesint.fd
 File: uesint.fd 
 ) [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
-Overfull \hbox (16.33473pt too wide) in paragraph at lines 115--116
+Overfull \hbox (16.33473pt too wide) in paragraph at lines 116--117
 \OT1/cmr/m/n/12 rithms. Global op-ti-miza-tion,$[]$ ac-tive learn-ing for MLIPs,$[]$ ex-haus-tive struc-tural searches,$[]$
  []
 
-[2] [3{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
-Overfull \hbox (1.93225pt too wide) in paragraph at lines 161--161
+[2] [3]
+Overfull \hbox (1.93225pt too wide) in paragraph at lines 164--164
  \OT1/cmr/m/n/10.95 trix$[]$| 
  []
 
 [4]
-<images/new_dda_cartoon.png, id=30, 778.40813pt x 364.36125pt>
+<images/new_dda_cartoon.png, id=27, 778.40813pt x 364.36125pt>
 File: images/new_dda_cartoon.png Graphic file (type png)
 <use images/new_dda_cartoon.png>
-Package pdftex.def Info: images/new_dda_cartoon.png  used on input line 170.
+Package pdftex.def Info: images/new_dda_cartoon.png  used on input line 174.
 (pdftex.def)             Requested size: 446.26617pt x 208.89452pt.
  [5] [6 <./images/new_dda_cartoon.png>] [7] [8] [9]
 <../results/benchmarks/saddlepoint/output/saddlepoint_cartoon_isomers.png, id=52, 1445.4pt x 624.8946pt>
 File: ../results/benchmarks/saddlepoint/output/saddlepoint_cartoon_isomers.png Graphic file (type png)
 <use ../results/benchmarks/saddlepoint/output/saddlepoint_cartoon_isomers.png>
-Package pdftex.def Info: ../results/benchmarks/saddlepoint/output/saddlepoint_cartoon_isomers.png  used on input line 335.
+Package pdftex.def Info: ../results/benchmarks/saddlepoint/output/saddlepoint_cartoon_isomers.png  used on input line 337.
 (pdftex.def)             Requested size: 446.26617pt x 192.93344pt.
  [10 <../results/benchmarks/saddlepoint/output/saddlepoint_cartoon_isomers.png>]
 <../results/benchmarks/saddlepoint/output/paper_saddlepoint_mean_q2gi.png, id=57, 1517.67pt x 469.755pt>
 File: ../results/benchmarks/saddlepoint/output/paper_saddlepoint_mean_q2gi.png Graphic file (type png)
 <use ../results/benchmarks/saddlepoint/output/paper_saddlepoint_mean_q2gi.png>
-Package pdftex.def Info: ../results/benchmarks/saddlepoint/output/paper_saddlepoint_mean_q2gi.png  used on input line 344.
+Package pdftex.def Info: ../results/benchmarks/saddlepoint/output/paper_saddlepoint_mean_q2gi.png  used on input line 346.
 (pdftex.def)             Requested size: 446.26617pt x 138.12494pt.
  [11 <../results/benchmarks/saddlepoint/output/paper_saddlepoint_mean_q2gi.png>]
 <../results/benchmarks/structure_reclustering/output/paper_structure_reclustering_q_lj38_tolerance_1.png, id=62, 1517.67pt x 469.755pt>
 File: ../results/benchmarks/structure_reclustering/output/paper_structure_reclustering_q_lj38_tolerance_1.png Graphic file (type png)
 <use ../results/benchmarks/structure_reclustering/output/paper_structure_reclustering_q_lj38_tolerance_1.png>
-Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/paper_structure_reclustering_q_lj38_tolerance_1.png  used on input line 356.
+Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/paper_structure_reclustering_q_lj38_tolerance_1.png  used on input line 359.
 (pdftex.def)             Requested size: 446.26617pt x 138.12494pt.
 <../results/benchmarks/timings/output/paper_timings_and_memory_addition.png, id=63, 1734.48pt x 578.16pt>
 File: ../results/benchmarks/timings/output/paper_timings_and_memory_addition.png Graphic file (type png)
 <use ../results/benchmarks/timings/output/paper_timings_and_memory_addition.png>
-Package pdftex.def Info: ../results/benchmarks/timings/output/paper_timings_and_memory_addition.png  used on input line 367.
+Package pdftex.def Info: ../results/benchmarks/timings/output/paper_timings_and_memory_addition.png  used on input line 369.
 (pdftex.def)             Requested size: 422.77698pt x 140.92262pt.
  [12 <../results/benchmarks/structure_reclustering/output/paper_structure_reclustering_q_lj38_tolerance_1.png>]
-<../results/benchmarks/large_scale_hashing/output/paper_large_scale_hashing.png, id=69, 1156.32pt x 542.025pt>
+<../results/benchmarks/large_scale_hashing/output/paper_large_scale_hashing.png, id=68, 1156.32pt x 542.025pt>
 File: ../results/benchmarks/large_scale_hashing/output/paper_large_scale_hashing.png Graphic file (type png)
 <use ../results/benchmarks/large_scale_hashing/output/paper_large_scale_hashing.png>
-Package pdftex.def Info: ../results/benchmarks/large_scale_hashing/output/paper_large_scale_hashing.png  used on input line 379.
+Package pdftex.def Info: ../results/benchmarks/large_scale_hashing/output/paper_large_scale_hashing.png  used on input line 381.
 (pdftex.def)             Requested size: 422.77698pt x 198.17244pt.
  [13 <../results/benchmarks/timings/output/paper_timings_and_memory_addition.png>] [14 <../results/benchmarks/large_scale_hashing/output/paper_large_scale_hashing.png>]
-<../results/applications/c_vii/output/c_vii_tolerance_probe.png, id=79, 1770.615pt x 469.755pt>
+<../results/applications/c_vii/output/c_vii_tolerance_probe.png, id=78, 1770.615pt x 469.755pt>
 File: ../results/applications/c_vii/output/c_vii_tolerance_probe.png Graphic file (type png)
 <use ../results/applications/c_vii/output/c_vii_tolerance_probe.png>
-Package pdftex.def Info: ../results/applications/c_vii/output/c_vii_tolerance_probe.png  used on input line 396.
+Package pdftex.def Info: ../results/applications/c_vii/output/c_vii_tolerance_probe.png  used on input line 398.
 (pdftex.def)             Requested size: 469.75539pt x 124.62784pt.
- [15 <../results/applications/c_vii/output/c_vii_tolerance_probe.png>]
-<../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png, id=84, 2168.1pt x 578.16pt>
+ [15 <../results/applications/c_vii/output/c_vii_tolerance_probe.png>] [16]
+<../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png, id=86, 2168.1pt x 578.16pt>
 File: ../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png Graphic file (type png)
 <use ../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png>
-Package pdftex.def Info: ../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png  used on input line 415.
+Package pdftex.def Info: ../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png  used on input line 419.
 (pdftex.def)             Requested size: 469.75539pt x 125.26357pt.
- [16]
-<../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png, id=88, 2168.1pt x 614.295pt>
+<../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png, id=87, 2168.1pt x 614.295pt>
 File: ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png Graphic file (type png)
 <use ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png>
-Package pdftex.def Info: ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png  used on input line 425.
+Package pdftex.def Info: ../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png  used on input line 429.
 (pdftex.def)             Requested size: 469.75539pt x 133.09254pt.
  [17 <../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png>]
-</home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png, id=93, 1084.05pt x 448.074pt>
-File: /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png Graphic file (type png)
-<use /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png>
-Package pdftex.def Info: /home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png  used on input line 435.
+<../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png, id=92, 1084.05pt x 448.074pt>
+File: ../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png Graphic file (type png)
+<use ../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png>
+Package pdftex.def Info: ../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png  used on input line 440.
 (pdftex.def)             Requested size: 469.75539pt x 194.16537pt.
- [18 <../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png>] [19 </home/holland/repos/soft_hashing_benchmarking/results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png>] [20] (./main.bbl [21] [22] [23] [24]
-Underfull \hbox (badness 10000) in paragraph at lines 281--286
+ [18 <../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png>] [19 <../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png>] (./main.bbl [20] [21] [22] [23] [24]
+Underfull \hbox (badness 10000) in paragraph at lines 287--292
 \OT1/cmr/m/n/12 2020; $\OT1/cmtt/m/n/12 https : / / archive . materialscloud . org / doi / 10 . 24435 / materialscloud :
  []
 
@@ -983,18 +982,18 @@ L3 programming layer <2024-01-22>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 29615 strings out of 474222
- 656673 string characters out of 5748732
- 1936975 words of memory out of 5000000
- 51383 multiletter control sequences out of 15000+600000
- 573620 words of font info for 100 fonts, out of 8000000 for 9000
+ 29623 strings out of 474222
+ 656630 string characters out of 5748732
+ 1937975 words of memory out of 5000000
+ 51392 multiletter control sequences out of 15000+600000
+ 573565 words of font info for 100 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  99i,17n,131p,2250b,695s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0800.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/zapfding/uzdr.pfb>
-Output written on output-subdoc/main.pdf (25 pages, 10202635 bytes).
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/zapfding/uzdr.pfb>
+Output written on output-subdoc/main.pdf (25 pages, 10202235 bytes).
 PDF statistics:
- 196 PDF objects out of 1000 (max. 8388607)
- 113 compressed objects within 2 object streams
+ 190 PDF objects out of 1000 (max. 8388607)
+ 109 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  63 words of extra memory for PDF output out of 10000 (max. 10000000)
 

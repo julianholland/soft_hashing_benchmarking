@@ -4,7 +4,8 @@
 \providecommand{\mciteSetMaxWidth}[3]{\relax}
 \providecommand{\mciteSetMaxCount}[3]{\relax}
 \citation{fletcher_optimal_2025}
-\citation{fletcher_optimal_2025}
+\citation{riccius_finite-temperature_2026}
+\citation{fletcher_optimal_2025,riccius_finite-temperature_2026}
 \citation{holland_workflow_2023}
 \citation{holland_workflow_2023}
 \citation{liu_automated_2025}
@@ -82,30 +83,30 @@
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Collection of duplicate detection algorithm (DDA) types. For each DDA we predict a scaling law (actual implementations in the respective codes will likely vary) for the construction of the distance matrix/hash array and the cost of adding to the distance matrix/hash addition, the ability to give a similarity estimate (not just a binary same or not same), whether small fluctuations to input data of the global descriptor can be tolerated, and whether this algorithm has been applied to atomistic materials before. A full breakdown of how we assigned each paper to the respective categories can be found in section~\ref {sec:lit_ddas}, some papers' DDAs were too different to properly categorize (\mciteCiteA  {\@auxout }{main}{\relax }{\relax }{\citenum  }{zhu_fingerprint_2016, donaldson_genetic_2024, therrien_matching_2020, mighell_lattice_2002} ), they are instead included in the full table~\ref {tab:lit_ddas}.}}{5}{}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
 \newlabel{tab:summary_requirments}{{1}{5}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Cartoon demonstrating the common duplicate detection algorithms include our new algorithm Multi Hashing.}}{6}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Cartoon demonstrating the common duplicate detection algorithms and our new algorithm Multi Hashing. Each path demonstrates how a global descriptors relative uniqueness is evaluated against a database of global descriptor. \(\mathbf  {v_{ij}}\) is the database of global descriptors, \(v_i\) is the candidate global descriptor vector, \(t\) is the tolerance of the DDA, \(d_i\) is the distance of the descriptor from the dataset, and \(N\) is the number of perturbed versions of the candidate we create which corrsesponds to the hash vector length.}}{6}{}\protected@file@percent }
 \newlabel{fig:dda_comparison}{{1}{6}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {2}Methodology}{6}{}\protected@file@percent }
-\newlabel{sec:methodology}{{2}{6}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Global Descriptors}{6}{}\protected@file@percent }
-\newlabel{sec:gds}{{2.1}{6}{}{}{}}
 \citation{de_comparing_2016}
 \citation{gordon_constructing_1990}
 \citation{gordon_constructing_1990}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Methodology}{7}{}\protected@file@percent }
+\newlabel{sec:methodology}{{2}{7}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Global Descriptors}{7}{}\protected@file@percent }
+\newlabel{sec:gds}{{2.1}{7}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Duplicate Detection Algorithms}{7}{}\protected@file@percent }
 \newlabel{sec:ddas}{{2.2}{7}{}{}{}}
 \@writefile{toc}{\contentsline {paragraph}{Distance Matrix}{7}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Single Hashing}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Single Hashing}{8}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Multi Hashing}{8}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Tuning the Tolerance}{8}{}\protected@file@percent }
-\newlabel{sec:tuning}{{2.3}{8}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Tuning the Tolerance}{9}{}\protected@file@percent }
+\newlabel{sec:tuning}{{2.3}{9}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {3}Benchmarks}{10}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces (left) Depiction of the transition point accuracy benchmark. Structure A and B are two distinct atomic structures connected by a geometric transformation of their coordinates. The circles surrounding these points represent the radii proportional to the tolerance value of the DDA. They effectively represent the volume in which a DDA should consider equivalent to the original structure. Outside of these spheres a DDA should classify these structures as unique. (right) The low-x isomer and equidistant-x isomer for LJ clusters 2 to 10 used in the transition point accuracy benchmark. The orange atom is the one that is moved to interpolate between both isomers.}}{10}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces (left) Depiction of the transition point accuracy benchmark. Structures A and B are two distinct atomic structures connected by a geometric transformation of their coordinates. The circles surrounding these points represent the radii proportional to the tolerance value of the DDA. They effectively represent the volume in which a DDA should consider an equivalency to the original structure. Outside of these spheres, a DDA should classify these structures as unique. (right) The low-x isomer and equidistant-x isomer for LJ clusters 2 to 10 used in the transition point accuracy benchmark. The orange atom is the one that is moved to interpolate between both isomers.}}{10}{}\protected@file@percent }
 \newlabel{fig:lj_lxi_exi}{{2}{10}{}{}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Average score of the transition point accuracy benchmark for Lennard-Jones clusters 2-10 for the MBTR, ADV and \textsc  {GlobalSOAP} descriptors and the SH, MH, and DM DDAs. }}{11}{}\protected@file@percent }
 \newlabel{fig:cumulative_q2gi}{{3}{11}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the ADV global descriptor. The tolerance was set so that a dataset containing only the original structures would label them all as unique, the maximum value that allows this was chosen.}}{12}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \(Q_{LJ38}\) scores for the SH (blue), MH (orange), and DM (green) DDAs using the ADV, MBTR, and \textsc  {GlobalSOAP} global descriptors. The tolerance was set so that a dataset containing only the original structures would label them all as unique, the maximum value that allows this was chosen.}}{12}{}\protected@file@percent }
 \newlabel{fig:lj38_benchmark}{{4}{12}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Time to add a global descriptor vector to the dataset (left), the total time it takes to construct the full dataset (middle), and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomized atomic structures in the dataset. We take the average time to repeat this process in 200 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. For DM, the memory shown is the filled part of the \textsf  {numpy} array distance matrix, in practice this is constantly reserved at the user determined maximum level.}}{13}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Time to add a global descriptor vector to the dataset (left), the total time it takes to construct the full dataset (middle), and the memory required to store the distance matrix or the hash table for each (right). This process was done by assigning global descriptors to randomized atomic structures in the dataset. We take the average time to repeat this process for 200 structure steps. We repeat this process 5 times with different random seeds for the structure generation to get a standard deviation shown by the filled area in the plots. For DM, the memory shown is the filled part of the \textsf  {numpy} array distance matrix; in practice, this is constantly reserved at the user-determined maximum level.}}{13}{}\protected@file@percent }
 \newlabel{fig:timings_and_memory}{{5}{13}{}{}{}}
 \citation{martirossyan_all_2025}
 \citation{martirossyan_all_2025}
@@ -115,75 +116,76 @@
 \citation{pickard_airss_2020}
 \citation{ong_python_2013}
 \citation{ong_python_2013}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces (left) time to add a global descriptor vector to the dataset at large scales. (right) memory usage for the same. MH-hybrid's total RAM and storage requirements are shown. MH stops at around 18.5 million structures as it runs out of RAM. }}{14}{}\protected@file@percent }
+\citation{ong_python_2013}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces (left) time to add a global descriptor vector to the dataset at large scales. (right) memory usage for the same. MH-hybrid's total RAM and storage requirements are shown. MH stops at around 18.8 million structures as it runs out of RAM. }}{14}{}\protected@file@percent }
 \newlabel{fig:big_hash}{{6}{14}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}Application}{14}{}\protected@file@percent }
 \newlabel{sec:application}{{4}{14}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Carbon-VII}{14}{}\protected@file@percent }
 \newlabel{sec:cvii}{{4.1}{14}{}{}{}}
 \citation{martirossyan_all_2025}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Number of structures eliminated using deduplication with changing tolerance value for the single hashing (SH), multi hashing (MH), and distance matrix (DM) duplicate detection algorithms (DDAs) for the ADV, MBTR, and \textsc  {GlobalSOAP} global descriptors. The tolerances used were from 0 to the value that returns approximately 5\% of the total number of structures. The range of these tolerance values were normalized so that they can be directly compared.}}{15}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Number of structures eliminated using deduplication with a changing tolerance value for the single hashing (SH), multi hashing (MH), and distance matrix (DM) duplicate detection algorithms (DDAs) for the ADV, MBTR, and \textsc  {GlobalSOAP} global descriptors. The tolerances used were from 0 to the value that returns approximately 5\% of the total number of structures. The range of these tolerance values was normalized so that they can be directly compared.}}{15}{}\protected@file@percent }
 \newlabel{fig:cvii-probe}{{7}{15}{}{}{}}
 \citation{pozdnyakov_randomly-displaced_2020}
 \citation{pozdnyakov_randomly-displaced_2020}
 \citation{pozdnyakov_randomly-displaced_2020}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Methane}{16}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces (left) The distribution of the relative uniqueness of the 20 million randomly generated trial structures, with the 100 most unique structures highlighted in orange. (middle) The most unique structure found carbon is gray and hydrogen atoms are white, and (right) a PCA representation of 64-dimensional ADV global descriptor in 60x60 hexagonal buckets. The darkness indicates the population density and the orange points are the 100 most unique trial structures.}}{17}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces (left) The distribution of the relative uniqueness of the 20 million randomly generated trial structures, with the 100 most unique structures highlighted in orange. (middle) The most unique structure found: carbon is gray and hydrogen atoms are white; and (right) a PCA representation of a 64-dimensional ADV global descriptor in 60x60 hexagonal buckets. The darkness indicates the population density, and the orange points are the 100 most unique trial structures.}}{17}{}\protected@file@percent }
 \newlabel{fig:methane_res}{{8}{17}{}{}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Each panel shows the PCA representation of the 64-dimensional ADV global descriptors of the \ce {CH4} structures, with the overlap between the trial and dataset structures (left), exclusively trial (middle), and exclusively dataset (right) structures.}}{18}{}\protected@file@percent }
 \newlabel{fig:methane_pca_overlap}{{9}{18}{}{}{}}
-\@writefile{toc}{\contentsline {paragraph}{Author note: This can be expanded upon but I don't think this is the right example. We should possibly use this for a future paper.}{18}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces (left) The PCA representation of the 64-dimensional ADV global descriptors of the methane structures, overlaid are the paths taken through this space. Thin blue lines indicate the 200 sampled Boltzmann walks, the orange line indicates the Boltzmann path with the highest probability and the green lines shows the path with the least amount of uphill steps. (right) is the same paths but projected onto a relative energy scale. The median energy of all the Boltzmann walks is also shown}}{19}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces (left) The PCA representation of the 64-dimensional ADV global descriptors of the methane structures, with the paths taken through this space. Thin blue lines indicate the 200 sampled Boltzmann walks, the orange line indicates the Boltzmann path with the highest probability and the green lines shows the path with the least amount of uphill steps. (right) is the same paths but projected onto a relative energy scale. The median energy of all the Boltzmann walks is also shown.}}{19}{}\protected@file@percent }
 \newlabel{fig:methane_path}{{10}{19}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Conclusions}{20}{}\protected@file@percent }
-\newlabel{sec:conclusions}{{5}{20}{}{}{}}
 \bibdata{acs-main,references}
 \bibcite{fletcher_optimal_2025}{{1}{}{{Fletcher et~al.}}{{Fletcher, Bartók, and Pártay}}}
-\bibcite{holland_workflow_2023}{{2}{}{{Holland et~al.}}{{Holland, Demeyere, Bhandari, Hanke, Milman, and Skylaris}}}
-\bibcite{liu_automated_2025}{{3}{}{{Liu et~al.}}{{Liu, Morrow, Ertural, Fragapane, Gardner, Naik, Zhou, George, and Deringer}}}
-\bibcite{holland_asynchronous_2024}{{4}{}{{Holland et~al.}}{{Holland, Makos, Zhang, Kollias, Lee, Rousseau, Glezakou, and Skylaris}}}
-\bibcite{donaldson_genetic_2024}{{5}{}{{Donaldson et~al.}}{{Donaldson, Lawrence, and Probert}}}
-\bibcite{christiansen_atomistic_2022}{{6}{}{{Christiansen et~al.}}{{Christiansen, Rønne, and Hammer}}}
-\bibcite{lv_particle-swarm_2012}{{7}{}{{Lv et~al.}}{{Lv, Wang, Zhu, and Ma}}}
-\bibcite{karabin_entropy-maximization_2020}{{8}{}{{Karabin and Perez}}{{Karabin, and Perez}}}
-\bibcite{stocker_machine_2020}{{9}{}{{Stocker et~al.}}{{Stocker, Csányi, Reuter, and Margraf}}}
-\@writefile{toc}{\contentsline {section}{Acknowledgments}{21}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{References}{21}{}\protected@file@percent }
-\bibcite{timmermann_data-efficient_2021}{{10}{}{{Timmermann et~al.}}{{Timmermann, Lee, Staacke, Margraf, Scheurer, and Reuter}}}
-\bibcite{hinuma_hashing_2024}{{11}{}{{Hinuma}}{{}}}
-\bibcite{valle_crystal_2010}{{12}{}{{Valle and Oganov}}{{Valle, and Oganov}}}
-\bibcite{yang_data-mined_2013}{{13}{}{{Yang and Ceder}}{{Yang, and Ceder}}}
-\bibcite{xiao_invertible_2023}{{14}{}{{Xiao et~al.}}{{Xiao, Li, Shi, Chen, Zhu, Chen, and Wang}}}
-\bibcite{xu_cloud_2025}{{15}{}{{Xu et~al.}}{{Xu, Zhu, and Viswanathan}}}
-\bibcite{lombardi_ezga_2026}{{16}{2026}{{Lombardi et~al.}}{{Lombardi, Riccius, Pare, Heenen, Reuter, and Scheurer}}}
-\bibcite{lombardi_ezga_2027}{{17}{2027}{{Lombardi et~al.}}{{Lombardi, Ducci, Panosetti, Heenen, Holland, Jakob, Riccius, Reuter, and Scheurer}}}
-\bibcite{bauer_systematic_2022}{{18}{2022}{{Bauer et~al.}}{{Bauer, Probert, and Panosetti}}}
-\bibcite{kulichenko_uncertainty-driven_2023}{{19}{}{{Kulichenko et~al.}}{{Kulichenko, Barros, Lubbers, Li, Messerly, Tretiak, Smith, and Nebgen}}}
-\bibcite{lonie_identifying_2012}{{20}{}{{Lonie and Zurek}}{{Lonie, and Zurek}}}
-\bibcite{de_comparing_2016}{{21}{}{{De et~al.}}{{De, Bartók, Csányi, and Ceriotti}}}
-\bibcite{mavracic_similarity_2018}{{22}{}{{Mavračić et~al.}}{{Mavračić, Mocanu, Deringer, Csányi, and Elliott}}}
-\bibcite{cheng_mapping_2020}{{23}{}{{Cheng et~al.}}{{Cheng, Griffiths, Wengert, Kunkel, Stenczel, Zhu, Deringer, Bernstein, Margraf, Reuter, and Csanyi}}}
-\bibcite{widdowson_average_2022}{{24}{}{{Widdowson et~al.}}{{Widdowson, Mosca, Pulido, Cooper, and Kurlin}}}
-\bibcite{zhu_fingerprint_2016}{{25}{}{{Zhu et~al.}}{{Zhu, Amsler, Fuhrer, Schaefer, Faraji, Rostami, Ghasemi, Sadeghi, Grauzinyte, Wolverton, and Goedecker}}}
-\bibcite{siron_lemat-bulk_2025}{{26}{}{{Siron et~al.}}{{Siron, Djafar, Ramlaoui, Fayette, Rossello, Fako, {McDermott}, Therrien, Barroso-Luque, Cipcigan, Schwaller, Wolf, and Duval}}}
-\bibcite{fang_movable_2002}{{27}{}{{Fang et~al.}}{{Fang, Wang, and Liu}}}
-\bibcite{meyer_reverse_2025}{{28}{}{{Meyer et~al.}}{{Meyer, Duigou, Gricourt, and Faulon}}}
-\bibcite{s_nair_interpretable_2025}{{29}{}{{S.~Nair et~al.}}{{S.~Nair, Foppa, and Scheffler}}}
-\bibcite{bartok_representing_2013}{{30}{}{{Bartók et~al.}}{{Bartók, Kondor, and Csányi}}}
-\bibcite{wang_pubchem_2009}{{31}{}{{Wang et~al.}}{{Wang, Xiao, Suzek, Zhang, Wang, and Bryant}}}
-\bibcite{ruddigkeit_enumeration_2012}{{32}{}{{Ruddigkeit et~al.}}{{Ruddigkeit, Van~Deursen, Blum, and Reymond}}}
-\bibcite{probst_probabilistic_2018}{{33}{}{{Probst and Reymond}}{{Probst, and Reymond}}}
-\bibcite{charikar_similarity_2002}{{34}{}{{Charikar}}{{}}}
-\bibcite{broder_min-wise_1998}{{35}{1998}{{Broder et~al.}}{{Broder, Charikar, Frieze, and Mitzenmacher}}}
-\bibcite{therrien_matching_2020}{{36}{}{{Therrien et~al.}}{{Therrien, Graf, and Stevanović}}}
-\bibcite{mighell_lattice_2002}{{37}{}{{Mighell}}{{}}}
-\bibcite{ongari_data-driven_2022}{{38}{}{{Ongari et~al.}}{{Ongari, Talirz, Jablonka, Siderius, and Smit}}}
-\bibcite{gordon_constructing_1990}{{39}{}{{Gordon}}{{}}}
-\bibcite{martirossyan_all_2025}{{40}{}{{Martirossyan et~al.}}{{Martirossyan, Egg, Hoellmer, Karypis, Transtrum, Roitberg, Liu, Hennig, Tadmor, and Martiniani}}}
-\bibcite{pickard_airss_2020}{{41}{}{{Pickard}}{{}}}
-\bibcite{ong_python_2013}{{42}{}{{Ong et~al.}}{{Ong, Richards, Jain, Hautier, Kocher, Cholia, Gunter, Chevrier, Persson, and Ceder}}}
-\bibcite{pozdnyakov_randomly-displaced_2020}{{43}{2020}{{Pozdnyakov et~al.}}{{Pozdnyakov, Willatt, and Ceriotti}}}
-\mciteSetMaxCount{main}{bibitem}{43}
+\bibcite{riccius_finite-temperature_2026}{{2}{2026}{{Riccius et~al.}}{{Riccius, Reuter, Heenen, and Rogal}}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Conclusions}{20}{}\protected@file@percent }
+\newlabel{sec:conclusions}{{5}{20}{}{}{}}
+\@writefile{toc}{\contentsline {section}{Acknowledgments}{20}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{20}{}\protected@file@percent }
+\bibcite{holland_workflow_2023}{{3}{}{{Holland et~al.}}{{Holland, Demeyere, Bhandari, Hanke, Milman, and Skylaris}}}
+\bibcite{liu_automated_2025}{{4}{}{{Liu et~al.}}{{Liu, Morrow, Ertural, Fragapane, Gardner, Naik, Zhou, George, and Deringer}}}
+\bibcite{holland_asynchronous_2024}{{5}{}{{Holland et~al.}}{{Holland, Makos, Zhang, Kollias, Lee, Rousseau, Glezakou, and Skylaris}}}
+\bibcite{donaldson_genetic_2024}{{6}{}{{Donaldson et~al.}}{{Donaldson, Lawrence, and Probert}}}
+\bibcite{christiansen_atomistic_2022}{{7}{}{{Christiansen et~al.}}{{Christiansen, Rønne, and Hammer}}}
+\bibcite{lv_particle-swarm_2012}{{8}{}{{Lv et~al.}}{{Lv, Wang, Zhu, and Ma}}}
+\bibcite{karabin_entropy-maximization_2020}{{9}{}{{Karabin and Perez}}{{Karabin, and Perez}}}
+\bibcite{stocker_machine_2020}{{10}{}{{Stocker et~al.}}{{Stocker, Csányi, Reuter, and Margraf}}}
+\bibcite{timmermann_data-efficient_2021}{{11}{}{{Timmermann et~al.}}{{Timmermann, Lee, Staacke, Margraf, Scheurer, and Reuter}}}
+\bibcite{hinuma_hashing_2024}{{12}{}{{Hinuma}}{{}}}
+\bibcite{valle_crystal_2010}{{13}{}{{Valle and Oganov}}{{Valle, and Oganov}}}
+\bibcite{yang_data-mined_2013}{{14}{}{{Yang and Ceder}}{{Yang, and Ceder}}}
+\bibcite{xiao_invertible_2023}{{15}{}{{Xiao et~al.}}{{Xiao, Li, Shi, Chen, Zhu, Chen, and Wang}}}
+\bibcite{xu_cloud_2025}{{16}{}{{Xu et~al.}}{{Xu, Zhu, and Viswanathan}}}
+\bibcite{lombardi_ezga_2026}{{17}{2026}{{Lombardi et~al.}}{{Lombardi, Riccius, Pare, Heenen, Reuter, and Scheurer}}}
+\bibcite{lombardi_ezga_2027}{{18}{2027}{{Lombardi et~al.}}{{Lombardi, Ducci, Panosetti, Heenen, Holland, Jakob, Riccius, Reuter, and Scheurer}}}
+\bibcite{bauer_systematic_2022}{{19}{2022}{{Bauer et~al.}}{{Bauer, Probert, and Panosetti}}}
+\bibcite{kulichenko_uncertainty-driven_2023}{{20}{}{{Kulichenko et~al.}}{{Kulichenko, Barros, Lubbers, Li, Messerly, Tretiak, Smith, and Nebgen}}}
+\bibcite{lonie_identifying_2012}{{21}{}{{Lonie and Zurek}}{{Lonie, and Zurek}}}
+\bibcite{de_comparing_2016}{{22}{}{{De et~al.}}{{De, Bartók, Csányi, and Ceriotti}}}
+\bibcite{mavracic_similarity_2018}{{23}{}{{Mavračić et~al.}}{{Mavračić, Mocanu, Deringer, Csányi, and Elliott}}}
+\bibcite{cheng_mapping_2020}{{24}{}{{Cheng et~al.}}{{Cheng, Griffiths, Wengert, Kunkel, Stenczel, Zhu, Deringer, Bernstein, Margraf, Reuter, and Csanyi}}}
+\bibcite{widdowson_average_2022}{{25}{}{{Widdowson et~al.}}{{Widdowson, Mosca, Pulido, Cooper, and Kurlin}}}
+\bibcite{zhu_fingerprint_2016}{{26}{}{{Zhu et~al.}}{{Zhu, Amsler, Fuhrer, Schaefer, Faraji, Rostami, Ghasemi, Sadeghi, Grauzinyte, Wolverton, and Goedecker}}}
+\bibcite{siron_lemat-bulk_2025}{{27}{}{{Siron et~al.}}{{Siron, Djafar, Ramlaoui, Fayette, Rossello, Fako, {McDermott}, Therrien, Barroso-Luque, Cipcigan, Schwaller, Wolf, and Duval}}}
+\bibcite{fang_movable_2002}{{28}{}{{Fang et~al.}}{{Fang, Wang, and Liu}}}
+\bibcite{meyer_reverse_2025}{{29}{}{{Meyer et~al.}}{{Meyer, Duigou, Gricourt, and Faulon}}}
+\bibcite{s_nair_interpretable_2025}{{30}{}{{S.~Nair et~al.}}{{S.~Nair, Foppa, and Scheffler}}}
+\bibcite{bartok_representing_2013}{{31}{}{{Bartók et~al.}}{{Bartók, Kondor, and Csányi}}}
+\bibcite{wang_pubchem_2009}{{32}{}{{Wang et~al.}}{{Wang, Xiao, Suzek, Zhang, Wang, and Bryant}}}
+\bibcite{ruddigkeit_enumeration_2012}{{33}{}{{Ruddigkeit et~al.}}{{Ruddigkeit, Van~Deursen, Blum, and Reymond}}}
+\bibcite{probst_probabilistic_2018}{{34}{}{{Probst and Reymond}}{{Probst, and Reymond}}}
+\bibcite{charikar_similarity_2002}{{35}{}{{Charikar}}{{}}}
+\bibcite{broder_min-wise_1998}{{36}{1998}{{Broder et~al.}}{{Broder, Charikar, Frieze, and Mitzenmacher}}}
+\bibcite{therrien_matching_2020}{{37}{}{{Therrien et~al.}}{{Therrien, Graf, and Stevanović}}}
+\bibcite{mighell_lattice_2002}{{38}{}{{Mighell}}{{}}}
+\bibcite{ongari_data-driven_2022}{{39}{}{{Ongari et~al.}}{{Ongari, Talirz, Jablonka, Siderius, and Smit}}}
+\bibcite{gordon_constructing_1990}{{40}{}{{Gordon}}{{}}}
+\bibcite{martirossyan_all_2025}{{41}{}{{Martirossyan et~al.}}{{Martirossyan, Egg, Hoellmer, Karypis, Transtrum, Roitberg, Liu, Hennig, Tadmor, and Martiniani}}}
+\bibcite{pickard_airss_2020}{{42}{}{{Pickard}}{{}}}
+\bibcite{ong_python_2013}{{43}{}{{Ong et~al.}}{{Ong, Richards, Jain, Hautier, Kocher, Cholia, Gunter, Chevrier, Persson, and Ceder}}}
+\bibcite{pozdnyakov_randomly-displaced_2020}{{44}{2020}{{Pozdnyakov et~al.}}{{Pozdnyakov, Willatt, and Ceriotti}}}
+\mciteSetMaxCount{main}{bibitem}{44}
 \mciteSetMaxCount{main}{subitem}{1}
 \mciteSetMaxWidth{main}{bibitem}{770040}
 \mciteSetMaxWidth{main}{subitem}{0}
