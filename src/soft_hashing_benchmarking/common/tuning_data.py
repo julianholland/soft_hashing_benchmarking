@@ -56,7 +56,7 @@ def optimize_structure(structure, calculator, fmax, verbose=0) -> Atoms | None:
         return None
 
 def generate_rattle_tuning_data(
-    global_descriptor_object,  # ADV or readysetgo descriptor (see common.descriptors)
+    global_descriptor_object,  # ADV, MBTR or GlobalSOAP descriptor (see common.descriptors)
     atoms_list: list[Atoms],
     output_file_path: str | Path,
     number_of_rattled_strucs: int,
@@ -66,7 +66,7 @@ def generate_rattle_tuning_data(
     """generates a number of rattled structures based off an atoms list
 
     Args:
-        global_descriptor_object: an ADV or readysetgo descriptor (see common.descriptors)
+        global_descriptor_object: an ADV, MBTR or GlobalSOAP descriptor (see common.descriptors)
         atoms_list (list[Atoms]): a list of ase atoms objects
         output_file_path (str | Path): the file path to where the rattled structures will be written
         number_of_rattled_strucs (int): the number of rattled strucutres to generate per atom in the atoms list
@@ -111,7 +111,7 @@ def generate_rattle_tuning_data(
     return rattled_atoms_list
 
 def generate_tuning_data(
-    global_descriptor_object,  # ADV or readysetgo descriptor (see common.descriptors)
+    global_descriptor_object,  # ADV, MBTR or GlobalSOAP descriptor (see common.descriptors)
     calculator: BaseCalculator,
     atoms_list: list[Atoms],
     output_file_path: str | Path,

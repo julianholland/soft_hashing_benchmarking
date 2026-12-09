@@ -8,7 +8,7 @@ Changes, all for deduplicate_lib >= 1.0 or this repo:
   (deduplicate_lib's binary search, same target / threshold / steps).
 - ``get_interpolation_distances_array``: dropped ``compute_hash_vector_dictionary()`` (removed in 1.0; hash tables are
   built by ``pre_dda_processing``).
-- Descriptors go through ``common.descriptors`` so readysetgo MBTR / GlobalSOAP work as well as ADV.
+- Descriptors go through ``common.descriptors`` so MBTR / GlobalSOAP work as well as ADV.
 - ``interpolation_steps`` / ``binary_search_steps`` are constructor arguments (defaults 10000 / 30, as hard-coded in the
   paper) so tests can run small; ``structure_directory`` defaults to ``data/lj_all/xyz`` (identical files).
 - ``compute_temperature``: ``structure.calc = ...`` instead of the deprecated ``set_calculator()``.
@@ -237,7 +237,7 @@ class TwoGroupInterpolation:
         return lxi_structures, exi_structures
 
     def compute_global_descriptor(self, structure: Atoms) -> np.ndarray:
-        if not is_paper_style(self.global_descriptor):  # readysetgo MBTR / GlobalSOAP
+        if not is_paper_style(self.global_descriptor):  # MBTR / GlobalSOAP
             self.global_descriptor.set_attribute("structure", structure)
             return np.asarray(self.global_descriptor.make_char_vec(), dtype=float)
         self.global_descriptor.structure = structure

@@ -5,49 +5,45 @@ The style file: achemso.bst
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: acs-main.bib
 Database file #2: references.bib
-Warning--I didn't find a database entry for "bauer_systematic_2022c"
-Warning--I didn't find a database entry for "lombardi"
-Warning--I didn't find a database entry for "ape_paper_if_done"
 achemso 2024-01-30 v3.13g
-You've used 41 entries,
+You've used 45 entries,
             2538 wiz_defined-function locations,
-            1021 strings with 17999 characters,
-and the built_in function-call counts, 14543 in all, are:
-= -- 1106
-> -- 1052
+            1052 strings with 19447 characters,
+and the built_in function-call counts, 16164 in all, are:
+= -- 1228
+> -- 1174
 < -- 14
-+ -- 414
-- -- 373
-* -- 1414
-:= -- 2075
-add.period$ -- 82
-call.type$ -- 41
++ -- 462
+- -- 417
+* -- 1598
+:= -- 2301
+add.period$ -- 90
+call.type$ -- 45
 change.case$ -- 4
 chr.to.int$ -- 1
-cite$ -- 41
-duplicate$ -- 799
-empty$ -- 834
-format.name$ -- 422
-if$ -- 2775
+cite$ -- 45
+duplicate$ -- 891
+empty$ -- 923
+format.name$ -- 470
+if$ -- 3081
 int.to.chr$ -- 0
 int.to.str$ -- 1
 missing$ -- 0
-newline$ -- 268
-num.names$ -- 120
-pop$ -- 136
+newline$ -- 292
+num.names$ -- 132
+pop$ -- 144
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 0
-skip$ -- 32
+skip$ -- 35
 stack$ -- 0
-substring$ -- 681
-swap$ -- 896
-text.length$ -- 82
+substring$ -- 747
+swap$ -- 1008
+text.length$ -- 90
 text.prefix$ -- 0
 top$ -- 1
-type$ -- 284
+type$ -- 312
 warning$ -- 0
-while$ -- 131
+while$ -- 143
 width$ -- 0
-write$ -- 463
-(There were 3 warnings)
+write$ -- 514

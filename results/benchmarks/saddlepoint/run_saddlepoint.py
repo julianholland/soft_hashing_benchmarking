@@ -23,10 +23,9 @@ import numpy as np
 import polars as pl
 from deduplicate_lib.plugins.duplicate_detection_algorithms.distance_matrix import DistanceMatrix
 from deduplicate_lib.plugins.duplicate_detection_algorithms.multi_hashing import MultiHashing
-from readysetgo.structure_clustering.global_descriptors.global_soap_descriptor import GlobalSOAPDescriptor
-from readysetgo.structure_clustering.global_descriptors.mbtr_descriptor import MBTRDescriptor
 from tqdm import tqdm
 
+from soft_hashing_benchmarking.common.dscribe_descriptors import GlobalSOAPDescriptor, MBTRDescriptor
 from soft_hashing_benchmarking.benchmarks.two_group_interpolation import TwoGroupInterpolation
 from soft_hashing_benchmarking.common.adv_descriptor import ADVDescriptor
 from soft_hashing_benchmarking.common.descriptors import set_descriptor_dimensions
@@ -56,7 +55,7 @@ COLUMNS = [
 
 
 def default_global_descriptors(names: list[str] | None = None) -> list:
-    """ADV (paper's ADVDescriptor, natural size) plus readysetgo MBTR and GlobalSOAP (``MBTR_SOAP_DIMENSIONS``).
+    """ADV (paper's ADVDescriptor, natural size) plus MBTR and GlobalSOAP (``MBTR_SOAP_DIMENSIONS``).
     ``names`` keeps only those descriptors (by ``str(gd)``), in this order."""
     mbtr, soap = MBTRDescriptor(), GlobalSOAPDescriptor()
     for gd in (mbtr, soap):

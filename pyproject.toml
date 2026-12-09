@@ -21,7 +21,6 @@ dependencies = [
     "pandas>=3.1.1",
     "polars>=2.1.0",
     "pympler>=1.1",
-    "readysetgo",
     "sage-lib>=0.1.10.5",
     "scipy>=1.17.1",
     "tqdm>=4.70.1",
@@ -32,7 +31,6 @@ requires = ["uv_build>=0.12.3,<0.13.0"]
 build-backend = "uv_build"
 
 [tool.uv.sources]
-readysetgo = { path = "../ReadySetGO", editable = true }
 deduplicate-lib = { path = "../deduplicate", editable = true }
 
 [dependency-groups]

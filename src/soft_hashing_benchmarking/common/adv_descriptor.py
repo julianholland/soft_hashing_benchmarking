@@ -1,5 +1,5 @@
 """ADV (atomic distance vector) descriptor, copied verbatim from multi_hash_paper_data
-(src/multi_hash_paper_data/vector_production/global_descriptor.py). Replaces readysetgo's AtomicDistancesDescriptor.
+(src/multi_hash_paper_data/vector_production/global_descriptor.py).
 
 Interface: set ``descriptor.structure = atoms`` then call ``compute_descriptor()``. ``gd_dimensions=None`` gives the
 natural size (one sorted, ``max_distance``-normalised distance per atom pair); otherwise the sorted distances are

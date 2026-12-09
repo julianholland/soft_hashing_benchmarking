@@ -7,7 +7,7 @@
 \makeatother
 \providecommand*\mcitethebibliography{\thebibliography}
 \csname @ifundefined\endcsname{endmcitethebibliography}  {\let\endmcitethebibliography\endthebibliography}{}
-\begin{mcitethebibliography}{41}
+\begin{mcitethebibliography}{45}
 \providecommand*\natexlab[1]{#1}
 \providecommand*\mciteSetBstSublistMode[1]{}
 \providecommand*\mciteSetBstMaxWidthForm[2]{}
@@ -27,6 +27,12 @@
 
 \bibitem[Fletcher \latin{et~al.}()Fletcher, Bartók, and Pártay]{fletcher_optimal_2025}
 Fletcher,~V.~G.; Bartók,~A.~P.; Pártay,~L.~B. Optimal Autonomous {MLIP} Dataset Building. \url{http://arxiv.org/abs/2508.08864}\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Riccius \latin{et~al.}(2026)Riccius, Reuter, Heenen, and Rogal]{riccius_finite-temperature_2026}
+Riccius,~F.; Reuter,~K.; Heenen,~H.~H.; Rogal,~J. Finite-{Temperature} {Thermodynamics} of {Cu}(100) {Oxidation}: {Missing}-{Row} {Reconstruction}, {Defect} {States}, and {Order}-{Disorder} {Transition} from {Nested} {Sampling}. 2026; \url{http://arxiv.org/abs/2608.12787}, arXiv:2608.12787 [cond-mat.mtrl-sci]\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
@@ -111,6 +117,24 @@ Xiao,~H.; Li,~R.; Shi,~X.; Chen,~Y.; Zhu,~L.; Chen,~X.; Wang,~L. An invertible, 
 \EndOfBibitem
 \bibitem[Xu \latin{et~al.}()Xu, Zhu, and Viswanathan]{xu_cloud_2025}
 Xu,~C.; Zhu,~S.; Viswanathan,~V. {CLOUD}: A Scalable and Physics-Informed Foundation Model for Crystal Representation Learning. \url{http://arxiv.org/abs/2506.17345}\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Lombardi \latin{et~al.}(2026)Lombardi, Riccius, Pare, Heenen, Reuter, and Scheurer]{lombardi_ezga_2026}
+Lombardi,~J.~M.; Riccius,~F.; Pare,~C.~W.; Heenen,~H.~H.; Reuter,~K.; Scheurer,~C. {EZGA}: {An} evolutionary structure exploration framework. \emph{Computer Physics Communications} \textbf{2026}, \emph{328}, 110354\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Lombardi \latin{et~al.}(2027)Lombardi, Ducci, Panosetti, Heenen, Holland, Jakob, Riccius, Reuter, and Scheurer]{lombardi_ezga_2027}
+Lombardi,~J.~M.; Ducci,~G.; Panosetti,~C.; Heenen,~H.~H.; Holland,~J.; Jakob,~K.; Riccius,~F.; Reuter,~K.; Scheurer,~C. {EZGA} transition kernels bridge structure discovery and thermodynamic sampling in one engine. \emph{SoftwareX} \textbf{2027}, \emph{37}, 103286\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Bauer \latin{et~al.}(2022)Bauer, Probert, and Panosetti]{bauer_systematic_2022}
+Bauer,~M.~N.; Probert,~M. I.~J.; Panosetti,~C. Systematic {Comparison} of {Genetic} {Algorithm} and {Basin} {Hopping} {Approaches} to the {Global} {Optimization} of {Si}(111) {Surface} {Reconstructions}. \emph{The Journal of Physical Chemistry A} \textbf{2022}, \emph{126}, 3043--3056\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax

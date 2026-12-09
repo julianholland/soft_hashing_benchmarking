@@ -13,7 +13,7 @@ legacy/                          old scripts, notebooks and results, kept for re
 
 ## Setup
 
-Expects `../ReadySetGO` and `../deduplicate` checkouts next to this repo (linked as editable uv sources).
+Expects a `../deduplicate` checkout next to this repo (linked as an editable uv source).
 
 ```bash
 uv sync

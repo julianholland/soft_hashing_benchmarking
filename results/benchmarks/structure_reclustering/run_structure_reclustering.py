@@ -13,10 +13,9 @@ import logging
 from pathlib import Path
 
 from ase.io import read
-from readysetgo.structure_clustering.global_descriptors.global_soap_descriptor import GlobalSOAPDescriptor
-from readysetgo.structure_clustering.global_descriptors.mbtr_descriptor import MBTRDescriptor
 from tqdm import tqdm
 
+from soft_hashing_benchmarking.common.dscribe_descriptors import GlobalSOAPDescriptor, MBTRDescriptor
 from soft_hashing_benchmarking.benchmarks.structure_reclustering import (
     LOGGER_NAME,
     run_structure_reclustering_benchmark,

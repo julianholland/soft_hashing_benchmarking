@@ -24,6 +24,7 @@ from deduplicate_lib.plugins.duplicate_detection_algorithms.multi_hashing import
 
 from soft_hashing_benchmarking.common.adv_descriptor import ADVDescriptor
 from soft_hashing_benchmarking.common.dda_setup import make_dda, paper_label
+from soft_hashing_benchmarking.common.dscribe_descriptors import GlobalSOAPDescriptor, MBTRDescriptor
 from soft_hashing_benchmarking.common.descriptors import (
     compute_descriptor_matrix,
     descriptor_matrix,
@@ -56,17 +57,13 @@ def load_c24_structures(
 
 
 def make_global_descriptor(name: str, dimensions: int = 128):
-    """``ADV`` (as in multi_hash_paper_data's c-vii_probe), ``MBTR`` or ``GlobalSOAP`` (readysetgo; species and
-    periodicity are taken from each structure), all ``dimensions`` long."""
+    """``ADV`` (as in multi_hash_paper_data's c-vii_probe), ``MBTR`` or ``GlobalSOAP`` (``common.dscribe_descriptors``;
+    species and periodicity are taken from each structure), all ``dimensions`` long."""
     if name == "ADV":
         return ADVDescriptor(structure=None, max_distance=10.0, gd_dimensions=dimensions)
     if name == "MBTR":
-        from readysetgo.structure_clustering.global_descriptors.mbtr_descriptor import MBTRDescriptor
-
         gd = MBTRDescriptor()
     elif name == "GlobalSOAP":
-        from readysetgo.structure_clustering.global_descriptors.global_soap_descriptor import GlobalSOAPDescriptor
-
         gd = GlobalSOAPDescriptor()
     else:
         raise ValueError(f"Unknown global descriptor {name!r}; choose from {GLOBAL_DESCRIPTORS}.")

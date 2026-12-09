@@ -1,15 +1,14 @@
 """Every descriptor the studies use must compute through common.descriptors.
 
-ADV is multi_hash_paper_data's ADVDescriptor (paper-style interface); MBTR and GlobalSOAP are readysetgo's and
+ADV is multi_hash_paper_data's ADVDescriptor (paper-style interface); MBTR and GlobalSOAP (common.dscribe_descriptors)
 go through dscribe, which breaks with ASE >= 3.27 (Atoms' positional signature changed), hence the ase<3.27 pin.
 """
 
 import numpy as np
 import pytest
 from ase.cluster import Icosahedron
-from readysetgo.structure_clustering.global_descriptors.global_soap_descriptor import GlobalSOAPDescriptor
-from readysetgo.structure_clustering.global_descriptors.mbtr_descriptor import MBTRDescriptor
 
+from soft_hashing_benchmarking.common.dscribe_descriptors import GlobalSOAPDescriptor, MBTRDescriptor
 from soft_hashing_benchmarking.common.adv_descriptor import ADVDescriptor
 from soft_hashing_benchmarking.common.descriptors import (
     compute_descriptor_matrix,
@@ -44,3 +43,17 @@ def test_adv_natural_size_is_one_sorted_distance_per_pair():
     assert vector.shape == (78,)
     assert np.all(np.diff(vector) >= 0)  # sorted
     assert np.isclose(vector.max(), cluster.get_all_distances().max() / 10.0)
+
+
+@pytest.mark.parametrize("name", ["MBTR", "GlobalSOAP"])
+def test_dscribe_descriptors_fit_dimensions_for_periodic_multi_element(name):
+    from ase.build import bulk
+
+    from soft_hashing_benchmarking.common.dscribe_descriptors import GlobalSOAPDescriptor, MBTRDescriptor
+
+    gd = {"MBTR": MBTRDescriptor, "GlobalSOAP": GlobalSOAPDescriptor}[name](dimensions=100)
+    assert str(gd) == name
+    with pytest.raises(TypeError):
+        gd.set_attribute("dimensions", 1.5)
+    matrix = compute_descriptor_matrix(gd, [bulk("NaCl", "rocksalt", a=5.6)])
+    assert matrix.shape == (1, 100) and np.isfinite(matrix).all() and matrix.any()

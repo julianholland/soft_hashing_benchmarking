@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2024.12.13)  3 DEC 2026 23:05
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2024.12.13)  8 DEC 2026 01:03
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -669,18 +669,6 @@ Package: xr 2023-07-04 v5.06 eXternal References (DPC)
 )
 Package xr Info: IMPORTING LABELS FROM main.aux on input line 119.
 
-
-LaTeX Warning: Label `fig:lj_lxi_exi' multiply defined.
-
-
-LaTeX Warning: Label `fig:cumulative_q2gi' multiply defined.
-
-
-LaTeX Warning: Label `fig:lj38_benchmark' multiply defined.
-
-
-LaTeX Warning: Label `fig:timings_and_memory' multiply defined.
-
 (main.tex)
 (main.aux)
 (/usr/share/texlive/texmf-dist/tex/latex/algorithms/algorithm.sty
@@ -784,13 +772,13 @@ Package natbib Warning: Citation `ongari_data-driven_2022' multiply defined.
 Package natbib Warning: Citation `siron_lemat-bulk_2025' multiply defined.
 
 
-LaTeX Warning: Label `fig:big_hash' multiply defined.
-
-
 Package natbib Warning: Citation `probst_probabilistic_2018' multiply defined.
 
 
 Package natbib Warning: Citation `valle_crystal_2010' multiply defined.
+
+
+Package natbib Warning: Citation `bartok_representing_2013' multiply defined.
 
 )
 \openout1 = `SI.aux'.
@@ -913,116 +901,112 @@ Overfull \vbox (71.2346pt too high) has occurred while \output is active []
 
  [2]
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on input line 279.
-<images/adv_schematic.png, id=236, 1972.36874pt x 1059.96pt>
+<images/adv_schematic.png, id=271, 1972.36874pt x 1059.96pt>
 File: images/adv_schematic.png Graphic file (type png)
 <use images/adv_schematic.png>
-Package pdftex.def Info: images/adv_schematic.png  used on input line 296.
+Package pdftex.def Info: images/adv_schematic.png  used on input line 297.
 (pdftex.def)             Requested size: 430.31812pt x 231.25108pt.
-<images/adv_sigma.png, id=237, 1262.7175pt x 965.6075pt>
+<images/adv_sigma.png, id=272, 1262.7175pt x 965.6075pt>
 File: images/adv_sigma.png Graphic file (type png)
 <use images/adv_sigma.png>
-Package pdftex.def Info: images/adv_sigma.png  used on input line 304.
+Package pdftex.def Info: images/adv_sigma.png  used on input line 305.
 (pdftex.def)             Requested size: 430.31812pt x 329.06837pt.
- [3 <./images/adv_schematic.png>] [4 <./images/adv_sigma.png>]
-LaTeX Font Info:    Calculating math sizes for size <11> on input line 357.
+ [3 <./images/adv_schematic.png>]
+LaTeX Font Info:    Trying to load font information for T1+cmss on input line 317.
+ (/usr/share/texlive/texmf-dist/tex/latex/base/t1cmss.fd
+File: t1cmss.fd 2023/04/13 v2.5m Standard LaTeX font definitions
+) [4 <./images/adv_sigma.png>]
+LaTeX Font Info:    Calculating math sizes for size <11> on input line 384.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <5.5> not available
-(Font)              size <5> substituted on input line 357.
+(Font)              size <5> substituted on input line 384.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <5.5> not available
-(Font)              size <5> substituted on input line 357.
+(Font)              size <5> substituted on input line 384.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <5.5> not available
-(Font)              size <5> substituted on input line 357.
+(Font)              size <5> substituted on input line 384.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 357.
+(hyperref)                removing `math shift' on input line 384.
 
-<../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png, id=264, 433.62pt x 289.08pt>
+<../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png, id=313, 433.62pt x 289.08pt>
 File: ../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png Graphic file (type png)
 <use ../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png>
-Package pdftex.def Info: ../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png  used on input line 365.
+Package pdftex.def Info: ../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png  used on input line 392.
 (pdftex.def)             Requested size: 430.31812pt x 286.89142pt.
 [5]
-<../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png, id=274, 1156.32pt x 289.08pt>
+<../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png, id=324, 1156.32pt x 289.08pt>
 File: ../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png Graphic file (type png)
 <use ../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png>
-Package pdftex.def Info: ../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png  used on input line 382.
+Package pdftex.def Info: ../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png  used on input line 408.
 (pdftex.def)             Requested size: 430.31812pt x 107.57986pt.
- [6 <../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png> <../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png>]
+ [6 <../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png>]
 
-Package hyperref Warning: Suppressing link with empty target on input line 426.
+Package hyperref Warning: Suppressing link with empty target on input line 452.
 
+[7 <../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png>] [8]
 
-Package natbib Warning: Citation `cedrics_paper' on page 7 undefined on input line 442.
-
-
-Package natbib Warning: Citation `TODO' on page 7 undefined on input line 442.
-
-
-Package natbib Warning: Citation `TODO' on page 7 undefined on input line 442.
-
-[7] [8]
-
-Package siunitx Warning: Unit macro \angstrom has been deprecated in this
-(siunitx)                release.
-(siunitx)                
-(siunitx)                The BIPM have removed this unit from the SI Brochure.
-(siunitx)                You should define it yourself using \DeclareSIUnit in
-(siunitx)                your source. The current definition is
-(siunitx)                
-(siunitx)                \DeclareSIUnit\angstrom{\text {Å}}
-
-
-Package hyperref Warning: Suppressing link with empty target on input line 577.
-
-
-Package hyperref Warning: Suppressing link with empty target on input line 602.
+Package hyperref Warning: Suppressing link with empty target on input line 567.
 
 [9] [10]
-<../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png, id=327, 621.522pt x 585.387pt>
+
+Package hyperref Warning: Suppressing link with empty target on input line 622.
+
+<../results/benchmarks/saddlepoint/output/ADV/final_q2gi_bar_chart_size_2.png, id=393, 423.7431pt x 281.853pt>
+File: ../results/benchmarks/saddlepoint/output/ADV/final_q2gi_bar_chart_size_2.png Graphic file (type png)
+<use ../results/benchmarks/saddlepoint/output/ADV/final_q2gi_bar_chart_size_2.png>
+Package pdftex.def Info: ../results/benchmarks/saddlepoint/output/ADV/final_q2gi_bar_chart_size_2.png  used on input line 626.
+(pdftex.def)             Requested size: 339.72592pt x 225.97728pt.
+<../results/benchmarks/saddlepoint/output/ADV/cumulative_q2gi_bar_chart_all_sizes.png, id=398, 425.1885pt x 281.853pt>
+File: ../results/benchmarks/saddlepoint/output/ADV/cumulative_q2gi_bar_chart_all_sizes.png Graphic file (type png)
+<use ../results/benchmarks/saddlepoint/output/ADV/cumulative_q2gi_bar_chart_all_sizes.png>
+Package pdftex.def Info: ../results/benchmarks/saddlepoint/output/ADV/cumulative_q2gi_bar_chart_all_sizes.png  used on input line 636.
+(pdftex.def)             Requested size: 235.54523pt x 156.1421pt.
+<../results/benchmarks/saddlepoint/output/MBTR/cumulative_q2gi_bar_chart_all_sizes.png, id=399, 425.1885pt x 281.853pt>
+File: ../results/benchmarks/saddlepoint/output/MBTR/cumulative_q2gi_bar_chart_all_sizes.png Graphic file (type png)
+<use ../results/benchmarks/saddlepoint/output/MBTR/cumulative_q2gi_bar_chart_all_sizes.png>
+Package pdftex.def Info: ../results/benchmarks/saddlepoint/output/MBTR/cumulative_q2gi_bar_chart_all_sizes.png  used on input line 640.
+(pdftex.def)             Requested size: 235.54523pt x 156.1421pt.
+<../results/benchmarks/saddlepoint/output/GlobalSOAP/cumulative_q2gi_bar_chart_all_sizes.png, id=400, 425.1885pt x 281.6121pt>
+File: ../results/benchmarks/saddlepoint/output/GlobalSOAP/cumulative_q2gi_bar_chart_all_sizes.png Graphic file (type png)
+<use ../results/benchmarks/saddlepoint/output/GlobalSOAP/cumulative_q2gi_bar_chart_all_sizes.png>
+Package pdftex.def Info: ../results/benchmarks/saddlepoint/output/GlobalSOAP/cumulative_q2gi_bar_chart_all_sizes.png  used on input line 644.
+(pdftex.def)             Requested size: 235.54523pt x 156.00867pt.
+[11 <../results/benchmarks/saddlepoint/output/ADV/final_q2gi_bar_chart_size_2.png>] [12 <../results/benchmarks/saddlepoint/output/ADV/cumulative_q2gi_bar_chart_all_sizes.png> <../results/benchmarks/saddlepoint/output/MBTR/cumulative_q2gi_bar_chart_all_sizes.png> <../results/benchmarks/saddlepoint/output/GlobalSOAP/cumulative_q2gi_bar_chart_all_sizes.png>]
+
+Package hyperref Warning: Suppressing link with empty target on input line 701.
+
+[13]
+<../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png, id=437, 621.522pt x 585.387pt>
 File: ../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png Graphic file (type png)
 <use ../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png>
-Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png  used on input line 638.
+Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png  used on input line 705.
 (pdftex.def)             Requested size: 226.48395pt x 213.31165pt.
-<../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png, id=328, 997.326pt x 549.252pt>
+<../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png, id=438, 997.326pt x 549.252pt>
 File: ../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png Graphic file (type png)
 <use ../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png>
-Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png  used on input line 645.
+Package pdftex.def Info: ../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png  used on input line 712.
 (pdftex.def)             Requested size: 226.48395pt x 124.72455pt.
-<../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png, id=329, 1156.32pt x 346.896pt>
+ [14{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc} <../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png> <../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png>]
+<../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png, id=446, 1156.32pt x 346.896pt>
 File: ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png Graphic file (type png)
 <use ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png>
-Package pdftex.def Info: ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png  used on input line 653.
-(pdftex.def)             Requested size: 407.66833pt x 122.29938pt.
- [11 <../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png> <../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png>] (output-subdoc/SI.bbl
+Package pdftex.def Info: ../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png  used on input line 733.
+(pdftex.def)             Requested size: 430.31812pt x 129.09584pt.
+ (output-subdoc/SI.bbl
 LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 41.
  (/usr/share/texlive/texmf-dist/tex/latex/base/t1cmtt.fd
 File: t1cmtt.fd 2023/04/13 v2.5m Standard LaTeX font definitions
-) [12 <../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png>]
-
-! Package mciteplus Error: Entry Status for cite key `hjorth_larsen_atomic_2017' under tracking ID `main' is undefined, treating it as a head entry.
-
-See the mciteplus package documentation for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.160 ... and Jacobsen]{hjorth_larsen_atomic_2017}
-                                                  
-I don't have a record of the head/tail status of this citation. Possible reasons include the use of a cite command that is not mciteplus aware, the use of `\nocite{*}', or a problem with the tracking ID and/or aux file handles. `\mciteErrorOnUnknownfalse' can be used to disable this error message.
-
-)
-
-Package natbib Warning: There were undefined citations.
-
+) [15 <../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png>])
 
 Package natbib Warning: There were multiply defined citations.
 
-[13] (output-subdoc/SI.aux)
+[16] (output-subdoc/SI.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1032,25 +1016,22 @@ L3 programming layer <2024-01-22>
 LaTeX Font Warning: Size substitutions with differences
 (Font)              up to 0.5pt have occurred.
 
-
-LaTeX Warning: There were multiply-defined labels.
-
 Package rerunfilecheck Info: File `SI.out' has not changed.
-(rerunfilecheck)             Checksum: A4952DA7779469E985603C76E98CEB22;3076.
+(rerunfilecheck)             Checksum: B7293C78D1B4E2ED805B46AB93CF86C7;4055.
  ) 
 Here is how much of TeX's memory you used:
- 24143 strings out of 474222
- 465252 string characters out of 5748732
- 1949975 words of memory out of 5000000
- 45980 multiletter control sequences out of 15000+600000
- 579610 words of font info for 91 fonts, out of 8000000 for 9000
+ 24260 strings out of 474222
+ 469732 string characters out of 5748732
+ 1950975 words of memory out of 5000000
+ 46068 multiletter control sequences out of 15000+600000
+ 580614 words of font info for 93 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 79i,19n,93p,1126b,1141s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfcc0900.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfcc1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0500.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0600.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0800.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0900.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sftt1000.pfb>
-Output written on output-subdoc/SI.pdf (13 pages, 2366282 bytes).
+ 79i,19n,93p,1241b,1079s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfcc0900.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfcc1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0500.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0600.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0700.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0800.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0900.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfss1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sftt1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfxc1000.pfb>
+Output written on output-subdoc/SI.pdf (16 pages, 2733924 bytes).
 PDF statistics:
- 470 PDF objects out of 1000 (max. 8388607)
- 309 compressed objects within 4 object streams
- 79 named destinations out of 1000 (max. 500000)
- 148 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 581 PDF objects out of 1000 (max. 8388607)
+ 405 compressed objects within 5 object streams
+ 102 named destinations out of 1000 (max. 500000)
+ 232 words of extra memory for PDF output out of 10000 (max. 10000000)
 

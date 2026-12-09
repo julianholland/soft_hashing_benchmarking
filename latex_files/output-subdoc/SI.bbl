@@ -7,7 +7,7 @@
 \makeatother
 \providecommand*\mcitethebibliography{\thebibliography}
 \csname @ifundefined\endcsname{endmcitethebibliography}  {\let\endmcitethebibliography\endthebibliography}{}
-\begin{mcitethebibliography}{24}
+\begin{mcitethebibliography}{27}
 \providecommand*\natexlab[1]{#1}
 \providecommand*\mciteSetBstSublistMode[1]{}
 \providecommand*\mciteSetBstMaxWidthForm[2]{}
@@ -153,6 +153,24 @@ Probst,~D.; Reymond,~J.-L. \emph{10}, 66\relax
 \EndOfBibitem
 \bibitem[Valle and Oganov()Valle, and Oganov]{valle_crystal_2010}
 Valle,~M.; Oganov,~A.~R. \emph{66}, 507--517\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Laakso \latin{et~al.}(2023)Laakso, Himanen, Homm, Morooka, J{\"a}ger, Todorovi{\'c}, and Rinke]{dscribe2}
+Laakso,~J.; Himanen,~L.; Homm,~H.; Morooka,~E.~V.; J{\"a}ger,~M.~O.; Todorovi{\'c},~M.; Rinke,~P. \emph{The Journal of Chemical Physics} \textbf{2023}, \emph{158}\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Huo and Rupp()Huo, and Rupp]{huo_unified_2022}
+Huo,~H.; Rupp,~M. \emph{3}, 045017\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Bartók \latin{et~al.}()Bartók, Kondor, and Csányi]{bartok_representing_2013}
+Bartók,~A.~P.; Kondor,~R.; Csányi,~G. \emph{87}, 184115\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax

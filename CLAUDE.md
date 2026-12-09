@@ -9,19 +9,17 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
   `env -u VIRTUAL_ENV uv run <cmd>`.
 - **Never** pass `--active` to uv and never touch `~/.venvs/*` or the global pip environment. The user's
   shell may have an unrelated venv active; `uv run --active` once deleted and recreated one.
-- Add dependencies with `uv add <pkg>` (dev-only: `uv add --dev`). `readysetgo` (`../ReadySetGO`) and
-  `deduplicate_lib>=1.1.0` (`../deduplicate`) are editable path sources in `pyproject.toml`. After the
+- Add dependencies with `uv add <pkg>` (dev-only: `uv add --dev`). `deduplicate_lib>=1.1.0`
+  (`../deduplicate`) is an editable path source in `pyproject.toml`. After the
   deduplicate checkout changes version, run `env -u VIRTUAL_ENV uv sync --reinstall-package deduplicate-lib`
   (hatch-vcs records the version only at install time).
 - **deduplicate_lib** provides all DDAs and tolerance search. **ADV** comes from `common/adv_descriptor.py` (copied
-  from `../multi_hash_paper_data`); **readysetgo** provides only MBTR / GlobalSOAP (until descriptors move to their
-  own repo). Never import `readysetgo...duplicate_detection_algorithms` or readysetgo's `AtomicDistancesDescriptor`.
+  from `../multi_hash_paper_data`); **MBTR / GlobalSOAP** come from `common/dscribe_descriptors.py`
+  (moved out of ReadySetGO, numerically identical). Don't depend on or mention ReadySetGO: it is not public.
 - Plotting is `plotting/plot_benchmark_results.py`, a **verbatim copy** of multi_hash_paper_data's plotting module
   (polars, SH/MH/DM palette `#004C97/#E87722/#009B77`). Don't edit it to fit our data. Instead, make the
   run/plot scripts write the CSV layouts it reads (see "Paper CSV layouts" below), and record any change in its
   module docstring.
-- ReadySetGO's own pyproject declares no dependencies, so its runtime deps (e.g. `dscribe`, `numba`)
-  must be listed here.
 - **`ase` is pinned `<3.27`.** ASE 3.27 made `Atoms(calculator=...)` keyword-only. dscribe 2.1.2 (the latest)
   still builds `System(...)` positionally, so with newer ASE every MBTR/GlobalSOAP descriptor fails with
   `TypeError: Use only one of "momenta" and "velocities"`. Only lift the pin once dscribe is fixed;
@@ -31,7 +29,7 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
 
 - `src/soft_hashing_benchmarking/`: all logic.
   - `common/`: `paths.py` (`REPO_ROOT`, `DATA_DIR`), `descriptors.py` (structures -> descriptor arrays; handles both
-    the paper-style ADV interface and readysetgo's), `adv_descriptor.py`, `dataset_duplicate_analysis.py`
+    the paper-style ADV interface and the dscribe one), `adv_descriptor.py`, `dscribe_descriptors.py` (MBTR, GlobalSOAP), `dataset_duplicate_analysis.py`
     (the paper's `DatabaseAnalyser` tolerance probe, no longer used by any study), `logging_utils.py` (both copied from the paper repo),
     `dda_setup.py` (deduplicate_lib DDAs from names like `hash_gauss_200` / `distance_matrix`; stable labels via
     `dda_name()`), `tuning.py` (`PrecomputedTuningSet`, `tune_tolerance`, `quick_tune`, `count_unique`,
@@ -98,7 +96,7 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
   `"loose"` / `"tight"` / `"average"`. deduplicate_lib's `PerturbedDatasetReclustering` perturbs vectors
   instead, which is not what these studies measure.
 - MultiHashing acceptance is `sigma_accepatnce_threshold` (sic) in {1..4} = 68.3/95.4/99.7/99.99% of hashes.
-  There is no free acceptance rate any more (readysetgo used 0.5).
+  There is no free acceptance rate any more (the legacy code used 0.5).
 - `DistanceMatrix` preallocates `max_vector_array_size`² floats. Never rely on deduplicate_lib's default of 10000.
 - Placeholders raise `NotImplementedError`; tests assert that.
 - Long runs: show nested tqdm bars that persist (create once, `reset()` per loop; see `Progress` in

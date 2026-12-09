@@ -1,54 +1,42 @@
-# SI to-do
+# Paper to-do (updated 2026-12-07, after the SI fill-in)
 
-SI order (2026-12-02): S1 literature DDAs, S2 global descriptors (ADV), S3 DDAs step by step, S4 convergence of N
-(MH vs Euclidean), S5 tuning the tolerances (NTPP, PDR, binary search, temperature), S6 2GI, S7 LJ38,
-S8 large-scale timings.
-Algorithms: S1 ADV, S2 DM, S3 MH, S4 NTPP, S5 PDR, S6 binary search, S7 2GI, S8 2GI LJ.
+## Done 2026-12-07
+- SI 2GI section renamed "Unique-Duplicate Transition Point" (label `sec:2gi_si` kept). It now has: construction,
+  discrete q_in / q_out (the reversed integral limits are gone), `eq:q2gi`, `eq:mu_q2gi`, corrected
+  Algorithms S7/S8 (cell 20 + w, 2250 copies, 10^4 steps, tight PDR target 2, LJ units), and results: the ADV
+  size-2 q_in/q_out chart plus the per-size charts for all three GDs, with discussion from the commented main text.
+- SI LJ38 section ("LJ38 Cluster Recovery"): motivation, method steps, `eq:q_lj38`, tolerance-ceiling table,
+  discussion (checked against confusion.csv: only 2 FP in 48000 queries).
+- SI "Large-Scale Timings and MH-hybrid": how MH-hybrid works (from deduplicate_lib's CLAUDE.md), benchmark set-up,
+  caption, results. SI figure label is now `fig:big_hash_si` (no clash with main's `fig:big_hash`).
+- SI NTPP and PDR algorithms written out (from the main text, SI text and code); the PDR rattle method was moved out
+  of its comment.
+- SI MH algorithm (S3) rewritten: scale factors |N(0,1)|, consistent indices, erf acceptance threshold.
+- SI global descriptor settings section (`sec:gd_settings`) with a lengths table; ADV "Return" step completed;
+  literature-table intro sentence written.
+- main.tex: references fixed (sec:timings, gd_settings) and added (eq:q2gi, eq:q_lj38, sec:pdr, sec:ntpp,
+  sec:big_hash); about 25 spelling fixes. No other text changed.
 
-## Done 2026-12-02
-- [x] Broken main.tex refs: `sec:gd_settings` -> Alg. S1 (ADV), `sec:2gi_metric` -> `sec:2gi_plots`,
-  `sec:converging_mh` -> `sec:mh_convergence`, `sec:q2gi` label added to the main-text 2GI subsection.
-- [x] "Hamming" -> Euclidean in main.tex. The first mention now points to `sec:mh_convergence`.
-- [x] PDR is "perturbed dataset recovery" everywhere.
-- [x] "Not rotationally equivariant" removed from the ADV paragraph.
-- [x] NTPP example-plot self-reference -> main-text `fig:cvii-probe`.
-- [x] LJ38: main figure caption is ADV only; placeholder figures `fig:lj38_globalsoap` / `fig:lj38_mbtr` in SI S7
-  (referenced from main.tex). Confusion / bar captions no longer say "tolerance of 1.0".
-- [x] Old 100K timings run (paragraph + `fig:timings_100k`) commented out.
-- [x] Orphan EH equation `eq:log_member_conversion` commented out with the rest of its old EH section.
+## Done 2026-12-07 (second round)
+- MBTR / GlobalSOAP code moved into the repo (`common/dscribe_descriptors.py`, bit-identical output); ReadySetGO
+  dependency removed; tests pass. SI `sec:gd_settings` now gives the actual MBTR / GlobalSOAP parameters.
+- main.tex: lombardi -> `lombardi_ezga_2026, lombardi_ezga_2027`; `ape_paper_if_done` removed; "using PDR" removed
+  from the LJ38 paragraph; timings caption 250 -> 200 structure steps.
+- SI: LJ38 placeholder figures deleted; "(2250 in this work)" removed from the 2GI algorithm.
 
-## Still to write
-- [ ] **Add the GlobalSOAP and MBTR LJ38 plots** in place of the placeholder boxes in SI S7. The main-text image
-  `structure_reclustering_q_lj38_tolerance_1.png` still has all three panels; it needs to be ADV only.
-- [ ] **Algorithm S4 (NTPP) and S5 (PDR)** are placeholders ("Initialize / Perform ... / Return"). Write out the steps.
-- [ ] **PDR text** describes only the inspiration and has undefined citations `cedrics_paper` / `TODO`. Our own
-  method (rattle instead of MD, no local optimization) is only in a commented-out paragraph (SI.tex ~l.617,
-  just before the LJ38 section).
-- [ ] **MH-hybrid:** the only explanation is the main.tex paragraph (sec:timings). It isn't commented out anywhere
-  in SI.tex, main.tex, old_main.tex or their git history. main.tex says "we ... discuss further how this was
-  achieved", but the SI only has results. `fig:big_hash` caption is "to be filled" and the paragraph under it
-  stops at "at the 20 million mark".
-- [ ] **`sec:lit_ddas`:** main.tex promises a breakdown of how each paper was categorized; the SI has only
-  "For each paper we observe". Five papers are commented out of the table.
-- [ ] **Global descriptor settings:** refs now point to Alg. S1, which covers the ADV length only. The MBTR /
-  GlobalSOAP settings and how they were cut to 128 dimensions (C-VII) are still not described anywhere.
-- [ ] **Convergence of N:** "However, we find that for a large vector of" is unfinished, and "The model curve in the
-  plots includes both ends exactly." needs context. main.tex footnote says Q_2-GI was used to choose N = 200,
-  but the SI section uses the rank RMSE.
-- [ ] **Algorithm S1 (ADV):** final step "Return" has no object. `fig:adv_schematic` is never referenced.
-- [ ] **Algorithm S3 (MH):** the indices mix g_i and x_j. Acceptance "one standard deviation of h look-ups" should
-  match the implementation (sigma acceptance threshold 1-4). State the distribution of the noise values n.
-- [ ] **2GI equations:** the first integral in q_in runs from s_A + sigma_A down to s_A (reversed limits), and sigma_A(x)
-  is written as a function of x. The notation alternates Q_2GI / Q_2-GI.
-- [ ] **2GI results for MBTR and GlobalSOAP:** main.tex says all three GDs were run but shows only ADV.
-- [ ] **main.tex l.316:** "As mentioned in section~\ref{sec:ddas} one can eventually run out of RAM": sec:ddas
-  never mentions RAM.
-- [ ] **Undefined citations in main.tex:** `bauer_systematic_2022c`, `ape_paper_if_done`.
+## Needs input from Julian
+- [ ] **Citations:** the PDR inspiration
+  (`cedrics_paper` / `TODO`), the source of the 100 LJ38 minima (TODO comment in SI).
+- [ ] **Convergence section:** unfinished sentence "However, we find that for a large vector of" (you will fix).
+- [ ] Main LJ38 caption still says "using the ADV GD" but the figure shows all three GDs.
 
-## Worth adding
-- [ ] Methane: the DM estimate (2.5 years, 444 TB) and the tolerance sweep behind tol = 0.19
-  (`results/applications/methane/output/ADV/tolerance_probe_results_MultiHashing_perturbations_200.png`).
-- [ ] Methane graph / Boltzmann walk settings (N = 200, tol = 1, min shared = 10, cap = 200, k = 5, kT = 0.025,
-  alpha = 0.1), if that section stays.
-- [ ] C-VII tuned tolerances per GD/DDA (`results/applications/c_vii/output/tolerances.csv`).
-- [ ] SI title ("Soft Hashing Clustering For Chemical Physics") vs main title ("Soft Hashing").
+## Still open (main text, yours to edit)
+- [ ] Section title "Benchmarks but Short"; "in terms of these goals" (goals list commented out); O(0) (l.123).
+- [ ] Methane: "just over 100 minutes" vs the Conclusions' "under an hour"; Conclusions say *memory* becomes logarithmic
+  (the text says *time*).
+- [ ] Methane graph "Author note" paragraph: keep or cut (its figure uses an absolute path).
+- [ ] JCTC extras: Acknowledgments, Supporting Information paragraph, data/code availability, TOC graphic.
+
+## Still open (SI)
+- [ ] The literature table is too tall for page 1 (overfull, was there before).
+- [ ] Methane / C-VII extras (DM estimate derivation, tol = 0.19 sweep, C-VII tolerances), optional.

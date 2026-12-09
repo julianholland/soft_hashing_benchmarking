@@ -7,14 +7,13 @@
 2. **Retire the odd class inheritance.** *(Done 2026-11-17: `benchmarks/_base.py` deleted;
    `SaddlePointBenchmark` is a standalone class.)*
 3. **Port to the new `deduplicate_lib`** (`>=1.0.0`). *(Done 2026-11-17: all DDAs and tolerance searches come
-   from deduplicate_lib; readysetgo is used only for descriptors.)* Follow-ups:
-   - MultiHashing's acceptance is now a sigma band (68.3% by default) instead of readysetgo's 0.5, so
+   from deduplicate_lib; descriptors live in this repo.)* Follow-ups:
+   - MultiHashing's acceptance is now a sigma band (68.3% by default) instead of the legacy 0.5, so
      results are not directly comparable with the legacy ones.
    - Felix could use deduplicate_lib's out-of-core datasets (`dataset=` .npy/HDF5, `index_dir`) instead of
      loading all descriptors in memory.
-4. **Move global descriptors to their own repo.** AtomicDistances / GlobalSOAP / MBTR currently live in
-   `readysetgo.structure_clustering.global_descriptors`. Create a standalone descriptor package, depend on it
-   here, and drop the `readysetgo` dependency once goals 3 and 4 are done.
+4. **Own the global descriptors.** *(Done 2026-12-07: MBTR / GlobalSOAP moved into
+   `common/dscribe_descriptors.py`, ADV is `common/adv_descriptor.py`; the external dependency is gone.)*
 
 ## TODO
 
@@ -61,6 +60,6 @@
 
 ### Housekeeping
 - [x] Remove `_base.py` (goal 2).
-- [x] Replace `readysetgo` DDA imports with `deduplicate_lib` (goal 3).
-- [ ] Replace `readysetgo` descriptor imports with the new descriptor repo (goal 4).
+- [x] Replace the legacy DDA imports with `deduplicate_lib` (goal 3).
+- [x] Move the descriptors into this repo (goal 4).
 - [ ] Decide which `legacy/` material can be deleted outright (`legacy/archive/` alone is ~114 GB).

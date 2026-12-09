@@ -1,9 +1,8 @@
 import numpy as np
 import polars as pl
 import pytest
-from readysetgo.structure_clustering.global_descriptors.global_soap_descriptor import GlobalSOAPDescriptor
-from readysetgo.structure_clustering.global_descriptors.mbtr_descriptor import MBTRDescriptor
 
+from soft_hashing_benchmarking.common.dscribe_descriptors import GlobalSOAPDescriptor, MBTRDescriptor
 from soft_hashing_benchmarking.common.adv_descriptor import ADVDescriptor
 from soft_hashing_benchmarking.common.descriptors import set_descriptor_dimensions
 
@@ -64,7 +63,7 @@ def test_default_descriptors():
 
 
 @pytest.mark.parametrize("make_descriptor", [MBTRDescriptor, GlobalSOAPDescriptor], ids=["MBTR", "GlobalSOAP"])
-def test_readysetgo_descriptors_run(tmp_path, make_descriptor):
+def test_dscribe_descriptors_run(tmp_path, make_descriptor):
     gd = make_descriptor()
     set_descriptor_dimensions(gd, 32)
     run = load_script("benchmarks/saddlepoint/run_saddlepoint.py")
