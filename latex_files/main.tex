@@ -438,11 +438,11 @@ Finally, each descriptor is represented by \(N\) hashes. The number of hashes ea
 
 \begin{figure}[H]
     \includegraphics[width=1\linewidth]{../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png}
-    \caption{(left) The PCA representation of the 64-dimensional ADV global descriptors of the methane structures, with the paths taken through this space. Thin blue lines indicate the 200 sampled Boltzmann walks, the orange line indicates the Boltzmann path with the highest probability and the green lines shows the path with the least amount of uphill steps. (right) is the same paths but projected onto a relative energy scale. The median energy of all the Boltzmann walks is also shown.}
+    \caption{(left) The PCA representation of the 64-dimensional ADV global descriptors of the methane structures, with the paths taken through this space. Thin blue lines indicate the 200 sampled, loop-erased Boltzmann-weighted random walks, and the orange line indicates the single most probable path. (right) The energy along the same paths relative to the lowest-energy structure, with each path rescaled to the same length. The median energy of all the sampled walks is also shown.}
     \label{fig:methane_path}
 \end{figure}
 
-The `Dijkstra lowest barrier' path seeks to minimize the number of uphill steps even if it means going through higher energy jumps, whereas the `Boltzmann most probable' path will seek to go through the lowest energy jumps possible. The former represents potential paths at higher temperature and the latter jumps at lower temperature. We also run a very simple Markov chain process to map out possible routes taken to relaxation. We run 200 probabilistic runs and display them as well as their median energy.
+We sample 200 Boltzmann-weighted random walks on the hash graph. From each structure, a walker moves to a neighbor with probability proportional to \(\exp\left(-[\max(0, \Delta E) + \alpha(1 - s/N)]/k_BT\right)\), where \(s\) is the number of hashes the two structures share, so that uphill moves and moves between dissimilar structures are penalized. Each walker continues until it reaches the lowest-energy structure. We erase the loops from each walk and show the resulting routes together with their median energy profile. The `Boltzmann most probable' path is the single route with the highest probability under this transition rule, found with Dijkstra's algorithm on \(-\log P\). These walks are a heuristic exploration of the graph rather than a kinetic model: edges connect structurally similar structures rather than known transitions, and the transition rule does not satisfy detailed balance.
 
 With a well-sampled potential energy surface, we could envision using this method to rapidly extract energy barrier estimates and recover approximate kinetic data from large datasets, such as nested sampling runs, previously constrained to only giving thermodynamic data. We will investigate this in future work.
 
@@ -454,5 +454,9 @@ We demonstrate the utility of the MH algorithm on two large datasets and find th
 Finally, we demonstrate that the MH algorithm can be used to rapidly construct a graph of connected structures and find paths through this graph. This allows for the estimation of kinetic pathways through a well-sampled potential energy surface.
 We provide the code for the MH and our fast DM implementation in the open-source Python package: \textsc{deduplicate\_lib} 
 \section*{Acknowledgments}
+We would like to acknowledge Damian Balaz, Dr. Patricia Poths, and Dr. Tom Demeyere for the discussions around this work. 
+
+\section{AI Usage}
+We used Anthropic's Claude to assist with the writing of the SI and the generation of plots. We also used it to assist with the development of the MH-hybrid algorithm. We  
 \bibliography{references}
 \end{document}
