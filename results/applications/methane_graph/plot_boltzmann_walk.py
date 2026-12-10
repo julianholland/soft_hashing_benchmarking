@@ -7,7 +7,7 @@ from pathlib import Path
 from run_boltzmann_walk import PCA_GRIDSIZE
 from run_methane_graph import GD_DIMENSIONS, METHANE_DIR, OUTPUT_DIR, SEED, SUBSET_SIZE, descriptor_npy_for, subset_files
 
-from soft_hashing_benchmarking.plotting.methane_walk import plot_boltzmann_walk
+from soft_hashing_benchmarking.plotting.methane_walk import plot_boltzmann_walk, plot_path_structures
 
 
 def main(output_dir: Path = OUTPUT_DIR, dummy: bool = False, subset_size: int = SUBSET_SIZE,
@@ -24,6 +24,7 @@ def main(output_dir: Path = OUTPUT_DIR, dummy: bool = False, subset_size: int = 
                                          logging.getLogger(__name__))
     for label in labels:
         plot_boltzmann_walk(output_dir, label, descriptor_npy, pca_gridsize)
+        plot_path_structures(output_dir, label)
     return labels
 
 

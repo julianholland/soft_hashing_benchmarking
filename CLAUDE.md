@@ -154,7 +154,7 @@ combinations (multi-hash vs distance matrix). See `README.md`, `results/README.m
   Loop Erased Length, Barrier, Uphill Steps, Uphill Total`), `walk_visits_<wlabel>.npy` (expected visits per core row), `walk_core_<wlabel>.npy`
   (core rows -> frame indices), `walk_flux_<wlabel>.npz` (strongest edges' expected traffic), `walk_profiles_<wlabel>.npy`
   (arrived walks' energies on 101 path fractions), `path_<path>_<wlabel>.extxyz` and `boltzmann_walk_<wlabel>.png`
-  (PCA hexes of the core + sampled walks + the most probable path; the Dijkstra path is saved but not drawn (`PLOTTED_PATHS`); text at the benchmark paper size, `WALK_STYLE`; energy profiles rescaled to the same length, legend: uphill steps and their summed rise).
+  (PCA hexes of the core + sampled walks + the most probable path; the Dijkstra path is saved but not drawn (`PLOTTED_PATHS`); text at the benchmark paper size, `WALK_STYLE`; energy profiles rescaled to the same length, legend: uphill steps and their summed rise); `boltzmann_path_structures_<wlabel>.png`: every structure on the most probable path in snaking rows of `STRIP_COLUMNS` (row ends turn down through the margin), arrows with ΔE (red uphill / blue downhill) and $\nu_{ij}$ = shared hashes, key values (`path_key_values`) underneath; drawn by `plot_boltzmann_walk.py` and on its own, in seconds, by `plot_path_structures.py`).
 
 ## Testing
 

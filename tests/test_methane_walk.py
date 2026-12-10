@@ -104,3 +104,20 @@ def test_best_walk_and_profile():
 def test_uphill_counts_and_sums_only_the_rises():
     assert uphill(np.array([0.3, 0.1, 0.25, 0.2, 0.4, 0.0])) == (2, pytest.approx(0.35))
     assert uphill(np.array([0.5, 0.4, 0.1])) == (0, 0.0)
+
+
+def test_path_key_values_summarises_a_path():
+    import pandas as pd
+
+    from soft_hashing_benchmarking.plotting.methane_walk import path_key_values
+
+    rows = pd.DataFrame({"Step": [2, 0, 1], "Energy": [-1.5, -1.0, -0.8],
+                         "Shared With Previous": pd.array([20, pd.NA, 10], dtype="Int64"),
+                         "Move Probability": [0.1, np.nan, 0.01]})
+    values = path_key_values(rows)
+    assert values["hops"] == 2
+    assert values["total_change"] == pytest.approx(-0.5)
+    assert values["barrier"] == pytest.approx(0.2)
+    assert (values["uphill_steps"], values["uphill_total"]) == (1, pytest.approx(0.2))
+    assert values["log10_probability"] == pytest.approx(-3.0)
+    assert (values["mean_shared"], values["min_shared"]) == (15.0, 10.0)

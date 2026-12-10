@@ -41,3 +41,8 @@ def test_boltzmann_walk_on_the_dummy_graph(tmp_path):
     assert load_script("applications/methane_graph/plot_boltzmann_walk.py").main(
         output_dir=tmp_path, dummy=True, subset_size=-1, pca_gridsize=15) == [files["png"].stem.removeprefix(
             "boltzmann_walk_")]
+    assert files["structures_png"].exists()
+    files["structures_png"].unlink()
+    assert load_script("applications/methane_graph/plot_path_structures.py").main(output_dir=tmp_path) == [
+        files["structures_png"]]
+    assert files["structures_png"].exists()

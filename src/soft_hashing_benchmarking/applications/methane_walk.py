@@ -279,6 +279,7 @@ def walk_files(output_dir: Path, wlabel: str) -> dict[str, Path]:
         "profiles": output_dir / f"walk_profiles_{wlabel}.npy",
         "samples": output_dir / f"walk_samples_{wlabel}.npz",
         "png": output_dir / f"boltzmann_walk_{wlabel}.png",
+        "structures_png": output_dir / f"boltzmann_path_structures_{wlabel}.png",
     }
     for name in WALK_PATH_NAMES:
         files[f"{name}_extxyz"] = output_dir / f"path_{name}_{wlabel}.extxyz"
