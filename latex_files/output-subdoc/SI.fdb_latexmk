@@ -1,20 +1,20 @@
 # Fdb version 4
-["bibtex output-subdoc/SI"] 1796830039.56166 "output-subdoc/SI.aux" "output-subdoc/SI.bbl" "output-subdoc/SI" 1796830051.92388 0
+["bibtex output-subdoc/SI"] 1796833817.16592 "output-subdoc/SI.aux" "output-subdoc/SI.bbl" "output-subdoc/SI" 1796833829.35933 0
   "./references.bib" 1796819474.22732 110402 5f25af32c71e76c4fe07bfab271ee4e7 ""
   "/usr/share/texlive/texmf-dist/bibtex/bst/achemso/achemso.bst" 1706648895 30297 0d4b978c4715fa18885b8ce88af7a399 ""
-  "output-subdoc/SI.aux" 1796830050.6468 23623 2adb1e1ac9cf40a3055ff266a5e83aec "pdflatex"
-  "output-subdoc/acs-SI.bib" 1796830050.6388 305 3d5fce250070da22c2a8fa6fdc431fe4 "pdflatex"
+  "output-subdoc/SI.aux" 1796833828.23954 25809 5fc16c09948935882c5a03870501e76b "pdflatex"
+  "output-subdoc/acs-SI.bib" 1796833828.23254 305 3d5fce250070da22c2a8fa6fdc431fe4 "pdflatex"
   (generated)
   "output-subdoc/SI.bbl"
   "output-subdoc/SI.blg"
   (rewritten before read)
-["cusdep tex aux main"] 1796830028.00147 "main.tex" "main.aux" "main" 1796830051.92438 0
-  "main.tex" 1796830026.65631 64770 3e970f44f3dad47cf965162800bc6989 ""
+["cusdep tex aux main"] 1796833817.51366 "main.tex" "main.aux" "main" 1796833829.35985 0
+  "main.tex" 1796833817.1875 65116 163ddc0a587da33756d8161617886139 ""
   (generated)
   "main.aux"
   "output-subdoc/main.aux"
   (rewritten before read)
-["pdflatex"] 1796830039.99427 "SI.tex" "output-subdoc/SI.pdf" "SI" 1796830051.92444 0
+["pdflatex"] 1796833817.52161 "SI.tex" "output-subdoc/SI.pdf" "SI" 1796833829.35992 0
   "../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png" 1796313935.70427 703488 cb7c727bc4298592650babf467b6b405 ""
   "../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png" 1796313935.70505 230420 1308b052ebf13dd7e91c525c7c6cd042 ""
   "../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png" 1795597980.85718 319596 a2a8087faa73a6cfeacb096d3e8a8171 ""
@@ -202,14 +202,14 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1734091564.82468 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1734091608 8213646 71220f60fd5b4004615d46e40aca3b19 ""
-  "SI.tex" 1796828464.02339 66040 618446ccc58caa41b3343dee1b7bf6dc ""
+  "SI.tex" 1796833805.40033 74681 86731faf5b7a8d632cc7ddd437838639 ""
   "images/adv_schematic.png" 1794900770 44675 c4da4999dc837f2b6fc7901dbc2885bc ""
   "images/adv_sigma.png" 1794900770 193934 83717585b203cb08289703e3475567cd ""
-  "main.aux" 1796828442.88545 18079 79da187b7c67b50358d9dfb254520dd9 "cusdep tex aux main"
-  "main.tex" 1796830026.65631 64770 3e970f44f3dad47cf965162800bc6989 ""
-  "output-subdoc/SI.aux" 1796830050.6468 23623 2adb1e1ac9cf40a3055ff266a5e83aec "pdflatex"
-  "output-subdoc/SI.bbl" 1796830039.96741 10478 16f44dc8866eeb217c5969638d262b47 "bibtex output-subdoc/SI"
-  "output-subdoc/SI.out" 1796830050.6498 4240 1afae33bca57b0b0c70e900eb64af185 "pdflatex"
+  "main.aux" 1796833174.39578 18097 f06bab7c08dea969358ef540c338fe46 "cusdep tex aux main"
+  "main.tex" 1796833817.1875 65116 163ddc0a587da33756d8161617886139 ""
+  "output-subdoc/SI.aux" 1796833828.23954 25809 5fc16c09948935882c5a03870501e76b "pdflatex"
+  "output-subdoc/SI.bbl" 1796833817.49526 10478 16f44dc8866eeb217c5969638d262b47 "bibtex output-subdoc/SI"
+  "output-subdoc/SI.out" 1796833828.24354 5639 e9f9fb8463717361a607cef3ea85d4f7 "pdflatex"
   "output-subdoc/main.aux" 1796828264.91405 18079 79da187b7c67b50358d9dfb254520dd9 "cusdep tex aux main"
   (generated)
   "output-subdoc/SI.aux"

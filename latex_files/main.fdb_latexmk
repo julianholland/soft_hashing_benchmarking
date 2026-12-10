@@ -1,24 +1,24 @@
 # Fdb version 4
-["bibtex main"] 1796830667.33644 "main.aux" "main.bbl" "main" 1796830696.3002 0
-  "./acs-main.bib" 1796830694.96049 305 37ed46a5b6a5a18cb66b7b48b4072122 ""
+["bibtex main"] 1796834351.91495 "main.aux" "main.bbl" "main" 1796834376.00477 0
+  "./acs-main.bib" 1796834374.73851 305 37ed46a5b6a5a18cb66b7b48b4072122 ""
   "./references.bib" 1796819474.22732 110402 5f25af32c71e76c4fe07bfab271ee4e7 ""
   "/usr/share/texlive/texmf-dist/bibtex/bst/achemso/achemso.bst" 1706648895 30297 0d4b978c4715fa18885b8ce88af7a399 ""
-  "main.aux" 1796830694.96249 18171 4f0684adafa6d05ffdb0bf5af1e8c741 "pdflatex"
+  "main.aux" 1796834374.74056 18097 f06bab7c08dea969358ef540c338fe46 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["cusdep tex aux SI"] 1796830027.80958 "SI.tex" "SI.aux" "SI" 1796830696.30065 0
-  "SI.tex" 1796828464.02339 66040 618446ccc58caa41b3343dee1b7bf6dc ""
+["cusdep tex aux SI"] 1796833805.79249 "SI.tex" "SI.aux" "SI" 1796834376.00524 0
+  "SI.tex" 1796833805.40033 74681 86731faf5b7a8d632cc7ddd437838639 ""
   (generated)
   "SI.aux"
   "output-subdoc/SI.aux"
   (rewritten before read)
-["pdflatex"] 1796830667.70875 "main.tex" "main.pdf" "main" 1796830696.30073 0
+["pdflatex"] 1796834352.14348 "main.tex" "main.pdf" "main" 1796834376.00531 0
   "../results/applications/c_vii/output/c_vii_tolerance_probe.png" 1796650178.14731 620492 c7eaee5cb48fee5640945c0b38fcff7b ""
   "../results/applications/methane/output/ADV/trial_overview_N200_tol0.19_r3_n20000000.png" 1796650178.1629 1087687 07a26c193d7a81a0a08a2110c9dbd6ab ""
   "../results/applications/methane/output/ADV/trial_regions_N200_tol0.19_r3_n20000000.png" 1796650178.18061 1524545 1beada425751582a2657693c09a7a506 ""
-  "../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png" 1795769413.81956 3967534 fd4027ba9e8b56e8ec5fb88580de94a9 ""
+  "../results/applications/methane_graph/output/boltzmann_walk_N200_tol1_min10_cap200_k5_kT0.025_a0.1.png" 1796833149.42025 3770475 152064e8031ced0eb4eebd6157061904 ""
   "../results/benchmarks/large_scale_hashing/output/paper_large_scale_hashing.png" 1796313935.70662 458341 b9890daa8c4d53c0f586ca0c5d2533fc ""
   "../results/benchmarks/saddlepoint/output/paper_saddlepoint_mean_q2gi.png" 1796313935.77832 551701 3e0fc22f1f41a6c4f1d4c75b3dc5e7fb ""
   "../results/benchmarks/saddlepoint/output/saddlepoint_cartoon_isomers.png" 1796318452.93707 1478899 22b32cd369827b5de91e331bcb909a9c ""
@@ -64,6 +64,7 @@
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb" 1248133631 32080 340ef9bf63678554ee606688e7b5339d ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb" 1248133631 32166 b0c356b15f19587482a9217ce1d8fa67 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb" 1248133631 32001 6aeea3afe875097b1eb0da29acd61e28 ""
+  "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb" 1248133631 30251 6afa5cb1d0204815a708a080681d4674 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb" 1248133631 36299 5f9df58c2139e7edcf37c8fca4bd384d ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb" 1248133631 36741 fa121aac0049305630cf160b86157ee4 ""
   "/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb" 1248133631 35469 70d41d2b9ea31d5d813066df7c99281c ""
@@ -241,12 +242,12 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1734091564.82468 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1734091608 8213646 71220f60fd5b4004615d46e40aca3b19 ""
-  "SI.aux" 1796830051.94349 23623 2adb1e1ac9cf40a3055ff266a5e83aec "cusdep tex aux SI"
-  "SI.tex" 1796828464.02339 66040 618446ccc58caa41b3343dee1b7bf6dc ""
-  "images/new_dda_cartoon.png" 1796684781.05354 149587 d831b069132e3613249ca891e660c4b5 ""
-  "main.aux" 1796830694.96249 18171 4f0684adafa6d05ffdb0bf5af1e8c741 "pdflatex"
-  "main.bbl" 1796830667.68955 20367 b46345efda5fa799f81dddc725835358 "bibtex main"
-  "main.tex" 1796830513.78885 65160 007fdb96e84015bcaf322068ce22900c ""
+  "SI.aux" 1796834118.31607 25809 5fc16c09948935882c5a03870501e76b "cusdep tex aux SI"
+  "SI.tex" 1796833805.40033 74681 86731faf5b7a8d632cc7ddd437838639 ""
+  "images/new_dda_cartoon.png" 1796831223.40656 149963 93c7f11bb75a006897f6ce40bae897ad ""
+  "main.aux" 1796834374.74056 18097 f06bab7c08dea969358ef540c338fe46 "pdflatex"
+  "main.bbl" 1796834352.12465 20367 b46345efda5fa799f81dddc725835358 "bibtex main"
+  "main.tex" 1796833817.1875 65116 163ddc0a587da33756d8161617886139 ""
   (generated)
   "acs-main.bib"
   "main.aux"

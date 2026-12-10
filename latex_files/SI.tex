@@ -715,15 +715,15 @@ For the MBTR and \textsc{GlobalSOAP} descriptors, DM and MH are essentially equi
 \end{figure}
 
 \section{C-VII Supplementary Timings}\label{sec:cvii_si}
-Table~\ref{tab:cvii_sweep_timings} gives the time taken by each GD and DDA combination to run the tolerance probe on the C-VII dataset (c.f. section~\ref{sec:cvii}). Each run first searches for the tolerance at which fewer than 5\% of the 11,371 structures remain unique, then evaluates 30 tolerances from 0.01 to 1 times that value. The GDs were computed beforehand, so these times cover only the DDA. Table~\ref{tab:cvii_gd_timings} gives the time taken to compute each GD, for the 500 rattled structures used to tune the tolerance and for the 11,371 structures of the probe. Computing the MBTR GD takes far longer than any tolerance probe.
+Table~\ref{tab:cvii_sweep_timings} gives the time taken by each global descriptor and DDA combination to run the tolerance probe on the C-VII dataset (c.f. section~\ref{sec:cvii}). Each run first searches for the tolerance at which fewer than 5\% of the 11,371 structures remain unique, then evaluates 30 tolerances from 0.01 to 1 times that value. The global descriptors were computed beforehand, so these times cover only the DDA. Table~\ref{tab:cvii_gd_timings} gives the time taken to compute each global descriptor, for the 500 rattled structures used to tune the tolerance and for the 11,371 structures of the probe. Computing the MBTR global descriptor takes far longer than any tolerance probe.
 
 \begin{table}[H]
 \centering
-\caption{Wall-clock time of the C-VII tolerance probe over 11,371 structures for each GD and DDA (SH, MH, DM). Times are for a single process on one workstation (Intel Xeon Platinum 8360Y), with the GDs precomputed.}\label{tab:cvii_sweep_timings}
+\caption{Wall-clock time of the C-VII tolerance probe over 11,371 structures for each global descriptor and DDA (SH, MH, DM). Times are for a single process on one workstation (Intel Xeon Platinum 8360Y), with the global descriptors precomputed.}\label{tab:cvii_sweep_timings}
 \setlength{\extrarowheight}{4pt}
 \begin{tabular}{l c c c}
 \hline
-GD & SH (s) & MH (s) & DM (s) \\
+Global descriptor & SH (s) & MH (s) & DM (s) \\
 \hline
 ADV & 0.3 & 23.5 & 63.5 \\
 MBTR & 0.3 & 21.5 & 53.9 \\
@@ -734,11 +734,11 @@ MBTR & 0.3 & 21.5 & 53.9 \\
 
 \begin{table}[H]
 \centering
-\caption{Wall-clock time to compute each 128-dimensional GD for the C-VII dataset: the 500 rattled structures used for tolerance tuning and the 11,371 structures of the tolerance probe. Times are for a single process on one workstation (Intel Xeon Platinum 8360Y).}\label{tab:cvii_gd_timings}
+\caption{Wall-clock time to compute each 128-dimensional global descriptor for the C-VII dataset: the 500 rattled structures used for tolerance tuning and the 11,371 structures of the tolerance probe. Times are for a single process on one workstation (Intel Xeon Platinum 8360Y).}\label{tab:cvii_gd_timings}
 \setlength{\extrarowheight}{4pt}
 \begin{tabular}{l c c c}
 \hline
-GD & Tuning set (500) & Probe set (11,371) & Total \\
+Global descriptor & Tuning set (500) & Probe set (11,371) & Total \\
 \hline
 ADV & \(<\)1 s & 10 s & 10 s \\
 MBTR & 20 min & 6.2 h & 6.5 h \\
@@ -785,5 +785,83 @@ MH runs out of memory just below 19 million vectors (figure~\ref{fig:big_hash_si
 
 
 \bibstyle{achemso}
+\section{Methane Hash Graph and Boltzmann-Weighted Walks}\label{sec:methane_graph_si}
+Here we describe how we build the graph of methane structures from their MH hashes and how we explore it (figure~\ref{fig:methane_path} of the main text). Neither step evaluates any energies: the graph uses only the hashes of the ADV global descriptors, and the walks use only the energies already stored in the dataset.
+
+\subsection{Hashes and Buckets}
+
+Each structure is represented by its 64-dimensional ADV (table~\ref{tab:gd_settings}) and then by a vector of \(N=200\) hashes. Each hash identifies a `bucket': the grid cell of side \(t\) (the tolerance) that the scaled descriptor falls into. The fraction of buckets two structures share, \(\nu_{ij}/N\), is a measure of how close they are.
+
+To construct a graph of the full dataset, we use a much looser tolerance than when searching for holes in the dataset (1 instead of 0.19). This spreads the shared buckets over more pairs of structures instead of clustering them tightly. With this looser tolerance, however, many structures share all their buckets (\(\nu_{ij}/N=1\)). To separate them further, we split crowded buckets adaptively, separately in each of the \(N\) hash tables. Any bucket containing more than 200 structures is rehashed at half the tolerance, which divides it into sub-cells. We repeat this, halving the tolerance each time, up to 16 times or until no bucket holds more than 200 structures. Dense regions of the graph are therefore resolved more finely than sparse ones, while buckets with at most 200 structures, and so the connections in sparse regions, are unchanged.
+
+\subsection{Building the Graph}
+
+We construct our graph by connecting structures with an edge if they share at least 10 buckets out of 200. This can be done efficiently by sorting each of the \(N\) hash tables and counting the number of times each pair of structures appears in the same bucket.
+\subsection{Explored Region, Start Point and Target}
+
+For the exploration we prune the graph to only include nodes that have 5 or more edges (5-core). THis is done repeatedly to remove dead ends and weakly attached structures that the exploration can get stuck in. This process leaves 6,071,625 structures. The chosen start and end structures are within this sub-graph. THe start structure lies approximately 0.6~eV above the end structure which is the lowest-energy structure in the dataset.
+
+\subsection{Transition Rule}
+A walker at structure \(i\) moves to a neighbor \(j\) with probability
+\begin{equation}
+    P(i \to j) = \frac{w_{ij}}{\sum_{k \in \mathcal{N}(i)} w_{ik}}, \qquad
+    w_{ij} = \exp\left(-\frac{\max(0, E_j - E_i) + \alpha\,(1 - \nu_{ij}/N)}{k_B T}\right),
+    \label{eq:walk_transition}
+\end{equation}
+where \(\mathcal{N}(i)\) are the neighbors of \(i\) in the core. The first term penalizes uphill moves, as in the Metropolis criterion, and the second penalizes moves between dissimilar structures, so that the walker prefers small structural changes. We use \(k_B T = 0.025\)~eV (about 290~K) and \(\alpha = 0.1\)~eV. With these values, a move between structures that share only the minimum of 10 hashes costs \(0.095\)~eV more than a move between identical hash vectors, comparable to an uphill step of the same size. The target is absorbing: a walker stops when it reaches it.
+
+The walk is a discrete-time, absorbing Markov chain on the graph, but it is not a Markov chain Monte Carlo sampler or a kinetic model. Moves are chosen among the neighbors in proportion to \(w_{ij}\), without a rejection step. The normalization \(\sum_k w_{ik}\) differs between structures and the dissimilarity term is included, so the chain does not satisfy detailed balance with respect to \(\exp(-E/k_BT)\), and its stationary distribution is not the Boltzmann distribution. All downhill moves have the same energy weight, whatever their size. Steps have no physical time and the edges connect structurally similar structures, not known transitions on the potential energy surface. We therefore use the walks as a heuristic for exploring the graph and for finding plausible low-energy routes, not to estimate rates.
+
+\subsection{Most Probable Path}
+The probability of a route \(i_0 \to i_1 \to \dots \to i_K\) is \(\prod_{k} P(i_{k-1} \to i_k)\). The single most probable route from the start point to the target therefore minimizes \(\sum_k -\log P(i_{k-1} \to i_k)\), and we find it with Dijkstra's algorithm on the directed graph with edge costs \(-\log P(i \to j)\). This is the `Boltzmann most probable' path of figure~\ref{fig:methane_path} of the main text.
+
+\subsection{Sampled Walks}
+We start 200 walkers at the start point, each for at most \(10^6\) moves, and all 200 reach the target. A raw walk revisits the same structures many times, typically moving back and forth within a low-energy region before leaving it, so we erase the loops from each walk as it goes (algorithm~\ref{alg:loop_erased_walk}): whenever the walker returns to a structure already on its current path, the path is cut back to that structure. The result is the route each walker eventually took, with no structure visited twice. For the energy panel of figure~\ref{fig:methane_path}, each loop-erased route's energy profile is linearly interpolated onto 101 evenly spaced points of the path fraction (0 at the start point, 1 at the target), and we show the median over the walkers at each point.
+
+Loop erasure keeps where the walkers went but not how long they took: the erased loops are where the walkers spent most of their moves, and uphill steps inside an erased loop no longer appear in the profile. The plotted profiles can therefore look smoother than the raw walks.
+
+\begin{algorithm}
+\caption{Loop-erased Boltzmann-weighted walk from the start point \(a\) to the target \(b\)}\label{alg:loop_erased_walk}
+\begin{algorithmic}[1]
+\State Path \(\gamma \gets (a)\); current structure \(i \gets a\)
+\For{step \(= 1\) to \(10^6\)}
+    \State Draw a neighbor \(j\) of \(i\) with probability \(P(i \to j)\) (equation~\ref{eq:walk_transition})
+    \If{\(j\) is already in \(\gamma\)}
+        \State Remove every structure after \(j\) from \(\gamma\) \Comment{erase the loop}
+    \Else
+        \State Append \(j\) to \(\gamma\)
+    \EndIf
+    \State \(i \gets j\)
+    \If{\(i = b\)}
+        \State \Return \(\gamma\) \Comment{arrived}
+    \EndIf
+\EndFor
+\State \Return no route \Comment{did not arrive within \(10^6\) moves}
+\end{algorithmic}
+\end{algorithm}
+
+% \subsection{Settings}
+% \begin{table}[H]
+% \centering
+% \caption{Settings of the methane hash graph and the Boltzmann-weighted walks.}\label{tab:methane_graph_settings}
+% \setlength{\extrarowheight}{4pt}
+% \begin{tabular}{l l}
+% \hline
+% Setting & Value \\
+% \hline
+% GD & ADV, 64 dimensions \\
+% Number of hashes \(N\) & 200 \\
+% Starting tolerance \(t\) & 1 \\
+% Largest bucket \(m_{\text{max}}\) & 200 structures (halved tolerance at most 16 times) \\
+% Minimum shared hashes for an edge \(\nu_{\text{min}}\) & 10 \\
+% Core & 5-core, connected part holding the start point (6,071,625 structures) \\
+% \(k_B T\) & 0.025 eV \\
+% Dissimilarity penalty \(\alpha\) & 0.1 eV \\
+% Sampled walkers & 200, at most \(10^6\) moves each \\
+% Profile resolution & 101 points along the path fraction \\
+% \hline
+% \end{tabular}
+% \end{table}
+
 \bibliography{references}
 \end{document}

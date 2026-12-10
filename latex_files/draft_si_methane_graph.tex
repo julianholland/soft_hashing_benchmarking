@@ -1,0 +1,87 @@
+% DRAFT for review: SI section on the methane hash graph and the Boltzmann-weighted walks.
+% Not \input anywhere yet. Intended position: after "Large-Scale Timings and MH-hybrid" (end of SI.tex).
+% Every number below is taken from the code's settings (results/applications/methane_graph/run_*.py) or from the
+% current figure. Values marked \todo{...} were not available on this machine (the run logs are elsewhere).
+\providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\section{Methane Hash Graph and Boltzmann-Weighted Walks}\label{sec:methane_graph_si}
+Here we describe how we build the graph of methane structures from their MH hashes and how we explore it (figure~\ref{fig:methane_path} of the main text). Neither step evaluates any energies: the graph uses only the hashes of the ADV GDs, and the walks use only the energies already stored in the dataset.
+
+\subsection{Hashes and Buckets}
+Each of the 7.7 million structures is described by a 64-dimensional ADV (table~\ref{tab:gd_settings}). As in MH (algorithm~\ref{alg:eh_dda}), we draw \(N=200\) scale factors \(s_k = |z_k|\), \(z_k \sim \mathcal{N}(0,1)\). For scale factor \(s_k\), a vector \(\vec{g}\) is mapped to the grid cell \(\operatorname{round}(s_k \vec{g}/t)\) and the cell is hashed. We call the set of structures with the same hash under scale factor \(s_k\) a \emph{bucket}, so every structure belongs to \(N\) buckets, one per scale factor. Two structures \emph{share} hash \(k\) when they fall in the same bucket for that scale factor, and we write \(\nu_{ij} \in \{0, \dots, N\}\) for the number of hashes structures \(i\) and \(j\) share. Similar structures share many hashes and dissimilar ones few or none.
+
+The graph uses a tolerance of \(t=1\), much larger than the \(t=0.19\) used for scoring the trial structures, so that neighboring structures in this sparsely sampled space still share hashes. With a single tolerance, however, dense regions of the dataset produce very large buckets. A bucket of \(m\) structures contributes \(m(m-1)/2\) pairs, so a few such buckets would dominate both the cost and the graph while saying little about similarity. We therefore split buckets adaptively. Whenever a bucket holds more than \(m_{\text{max}} = 200\) structures, its members are rehashed at half the previous tolerance, and their label combines the coarse cell with the finer one. This is repeated, up to 16 times (\(t/2^{16}\)), until no bucket exceeds \(m_{\text{max}}\). Two structures therefore share a hash when they share the cell at every level their bucket was split to. Dense regions get finer cells, while sparse regions keep the original tolerance.
+
+\subsection{Building the Graph}
+An edge joins every pair of structures that share at least \(\nu_{\text{min}} = 10\) of the \(N=200\) hashes, and is weighted by \(\nu_{ij}\). Explicitly listing all pairs of 7.7 million structures is impossible, so we count only the pairs that share a bucket:
+\begin{enumerate}
+    \item For each scale factor, sort the structures by hash, so that every bucket is a contiguous run.
+    \item For every pair \((i, j)\), \(i<j\), within a bucket, write the key \(i\,n + j\) (\(n\) the number of structures) to an on-disk shard chosen by the block of \(i\). A pre-pass counts the pairs per block, so that each shard fits in memory.
+    \item For each shard, count how often each key occurs (the number of scale factors for which \(i\) and \(j\) share a bucket, i.e., \(\nu_{ij}\)), and keep the pairs with \(\nu_{ij} \geq \nu_{\text{min}}\).
+\end{enumerate}
+The result is a sparse, symmetric matrix of shared-hash counts with \todo{number of edges} edges. Both passes can be resumed if interrupted.
+
+\subsection{Explored Region, Start Point and Target}
+The walks run on the 5-core of the graph: structures with fewer than 5 neighbors are removed repeatedly, until every remaining structure has at least 5 neighbors among those that remain. This removes dead ends and weakly attached structures, where a walker would otherwise spend many steps. We keep the connected part of the 5-core that holds the start point, 6,071,625 structures. The start point is a fixed, higher-energy structure of the dataset (frame \todo{END\_DATASET\_FRAME}, \todo{energy} eV above the target), and the target is the lowest-energy structure in this core. \todo{state whether the target is also the dataset's lowest-energy structure; the log line ``target: frame ..., the core's lowest; dataset lowest ...'' gives both}
+
+\subsection{Transition Rule}
+A walker at structure \(i\) moves to a neighbor \(j\) with probability
+\begin{equation}
+    P(i \to j) = \frac{w_{ij}}{\sum_{k \in \mathcal{N}(i)} w_{ik}}, \qquad
+    w_{ij} = \exp\left(-\frac{\max(0, E_j - E_i) + \alpha\,(1 - \nu_{ij}/N)}{k_B T}\right),
+    \label{eq:walk_transition}
+\end{equation}
+where \(\mathcal{N}(i)\) are the neighbors of \(i\) in the core. The first term penalizes uphill moves, as in the Metropolis criterion, and the second penalizes moves between dissimilar structures, so that the walker prefers small structural changes. We use \(k_B T = 0.025\)~eV (about 290~K) and \(\alpha = 0.1\)~eV. With these values, a move between structures that share only the minimum of 10 hashes costs \(0.095\)~eV more than a move between identical hash vectors, comparable to an uphill step of the same size. The target is absorbing: a walker stops when it reaches it.
+
+The walk is a discrete-time, absorbing Markov chain on the graph, but it is not a Markov chain Monte Carlo sampler or a kinetic model. Moves are chosen among the neighbors in proportion to \(w_{ij}\), without a rejection step. The normalization \(\sum_k w_{ik}\) differs between structures and the dissimilarity term is included, so the chain does not satisfy detailed balance with respect to \(\exp(-E/k_BT)\), and its stationary distribution is not the Boltzmann distribution. All downhill moves have the same energy weight, whatever their size. Steps have no physical time and the edges connect structurally similar structures, not known transitions on the potential energy surface. We therefore use the walks as a heuristic for exploring the graph and for finding plausible low-energy routes, not to estimate rates.
+
+\subsection{Most Probable Path}
+The probability of a route \(i_0 \to i_1 \to \dots \to i_K\) is \(\prod_{k} P(i_{k-1} \to i_k)\). The single most probable route from the start point to the target therefore minimizes \(\sum_k -\log P(i_{k-1} \to i_k)\), and we find it with Dijkstra's algorithm on the directed graph with edge costs \(-\log P(i \to j)\). This is the `Boltzmann most probable' path of figure~\ref{fig:methane_path} of the main text.
+
+\subsection{Sampled Walks}
+We start 200 walkers at the start point, each for at most \(10^6\) moves, and all 200 reach the target. A raw walk revisits the same structures many times, typically moving back and forth within a low-energy region before leaving it, so we erase the loops from each walk as it goes (algorithm~\ref{alg:loop_erased_walk}): whenever the walker returns to a structure already on its current path, the path is cut back to that structure. The result is the route each walker eventually took, with no structure visited twice. For the energy panel of figure~\ref{fig:methane_path}, each loop-erased route's energy profile is linearly interpolated onto 101 evenly spaced points of the path fraction (0 at the start point, 1 at the target), and we show the median over the walkers at each point.
+
+Loop erasure keeps where the walkers went but not how long they took: the erased loops are where the walkers spent most of their moves, and uphill steps inside an erased loop no longer appear in the profile. The plotted profiles can therefore look smoother than the raw walks. For each walker we also record the number of raw moves before arriving and the length of its loop-erased route. \todo{optional: quote the median raw moves vs. loop-erased length from walks\_<label>.csv}
+
+\begin{algorithm}
+\caption{Loop-erased Boltzmann-weighted walk from the start point \(a\) to the target \(b\)}\label{alg:loop_erased_walk}
+\begin{algorithmic}[1]
+\State Path \(\gamma \gets (a)\); current structure \(i \gets a\)
+\For{step \(= 1\) to \(10^6\)}
+    \State Draw a neighbor \(j\) of \(i\) with probability \(P(i \to j)\) (equation~\ref{eq:walk_transition})
+    \If{\(j\) is already in \(\gamma\)}
+        \State Remove every structure after \(j\) from \(\gamma\) \Comment{erase the loop}
+    \Else
+        \State Append \(j\) to \(\gamma\)
+    \EndIf
+    \State \(i \gets j\)
+    \If{\(i = b\)}
+        \State \Return \(\gamma\) \Comment{arrived}
+    \EndIf
+\EndFor
+\State \Return no route \Comment{did not arrive within \(10^6\) moves}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Settings}
+\begin{table}[H]
+\centering
+\caption{Settings of the methane hash graph and the Boltzmann-weighted walks.}\label{tab:methane_graph_settings}
+\setlength{\extrarowheight}{4pt}
+\begin{tabular}{l l}
+\hline
+Setting & Value \\
+\hline
+GD & ADV, 64 dimensions \\
+Number of hashes \(N\) & 200 \\
+Starting tolerance \(t\) & 1 \\
+Largest bucket \(m_{\text{max}}\) & 200 structures (halved tolerance at most 16 times) \\
+Minimum shared hashes for an edge \(\nu_{\text{min}}\) & 10 \\
+Core & 5-core, connected part holding the start point (6,071,625 structures) \\
+\(k_B T\) & 0.025 eV \\
+Dissimilarity penalty \(\alpha\) & 0.1 eV \\
+Sampled walkers & 200, at most \(10^6\) moves each \\
+Profile resolution & 101 points along the path fraction \\
+\hline
+\end{tabular}
+\end{table}

@@ -1,19 +1,19 @@
 # Fdb version 4
-["bibtex SI"] 1796828505.49565 "SI.aux" "SI.bbl" "SI" 1796828519.47621 0
-  "./acs-SI.bib" 1796828517.76522 305 3d5fce250070da22c2a8fa6fdc431fe4 ""
+["bibtex SI"] 1796901252.96409 "SI.aux" "SI.bbl" "SI" 1796901256.37414 0
+  "./acs-SI.bib" 1796901256.06214 305 3d5fce250070da22c2a8fa6fdc431fe4 ""
   "./references.bib" 1796819474.22732 110402 5f25af32c71e76c4fe07bfab271ee4e7 ""
   "/usr/share/texlive/texmf-dist/bibtex/bst/achemso/achemso.bst" 1706648895 30297 0d4b978c4715fa18885b8ce88af7a399 ""
-  "SI.aux" 1796828517.77425 23623 2adb1e1ac9cf40a3055ff266a5e83aec "pdflatex"
+  "SI.aux" 1796901256.06339 25381 c0fc3a1e73ead400bd8967c05972b614 "pdflatex"
   (generated)
   "SI.bbl"
   "SI.blg"
   (rewritten before read)
-["cusdep tex aux main"] 0 "main.tex" "main.aux" "main" 1796828519.47602 -1
-  "main.tex" 1796828235.89313 64454 a664e399aa5e255e004745118f6bc7ca ""
+["cusdep tex aux main"] 0 "main.tex" "main.aux" "main" 1796901256.37409 -1
+  "main.tex" 1796833817.1875 65116 163ddc0a587da33756d8161617886139 ""
   (generated)
   "main.aux"
   (rewritten before read)
-["pdflatex"] 1796828505.7889 "/home/holland/repos/soft_hashing_benchmarking/latex_files/SI.tex" "SI.pdf" "SI" 1796828519.47666 0
+["pdflatex"] 1796901253.03801 "/home/holland/repos/soft_hashing_benchmarking/latex_files/SI.tex" "SI.pdf" "SI" 1796901256.3743 0
   "../results/benchmarks/hash_convergence/output/paper_mh_distance_vs_euclidean.png" 1796313935.70427 703488 cb7c727bc4298592650babf467b6b405 ""
   "../results/benchmarks/hash_convergence/output/paper_rank_rmse_vs_hashes.png" 1796313935.70505 230420 1308b052ebf13dd7e91c525c7c6cd042 ""
   "../results/benchmarks/large_scale_hashing/output/large_scale_hashing.png" 1795597980.85718 319596 a2a8087faa73a6cfeacb096d3e8a8171 ""
@@ -24,7 +24,7 @@
   "../results/benchmarks/structure_reclustering/output/structure_reclustering_confusion_tolerance_1.png" 1795534614.54266 397128 7918fd112a34981245db6c9eb5c12055 ""
   "../results/benchmarks/structure_reclustering/output/structure_reclustering_tolerance_1.png" 1795534614.54462 396441 4abc5cbbbfb8442aff459f6a261b2647 ""
   "/etc/texmf/web2c/texmf.cnf" 1734091549.34686 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/holland/repos/soft_hashing_benchmarking/latex_files/SI.tex" 1796828464.02339 66040 618446ccc58caa41b3343dee1b7bf6dc ""
+  "/home/holland/repos/soft_hashing_benchmarking/latex_files/SI.tex" 1796901249.44121 73492 9fb78f7f4bac6be77ed727d275634765 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecbx1000.tfm" 1136768653 3584 2d666ecf6d466d8b007246bc2f94d9da ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecbx1095.tfm" 1136768653 3584 21b378cca2e40816b0e6d74a4dc98f04 ""
@@ -202,14 +202,14 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1734091564.82468 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1734091608 8213646 71220f60fd5b4004615d46e40aca3b19 ""
-  "SI.aux" 1796828517.77425 23623 2adb1e1ac9cf40a3055ff266a5e83aec "pdflatex"
-  "SI.bbl" 1796828505.76726 10478 16f44dc8866eeb217c5969638d262b47 "bibtex SI"
-  "SI.out" 1796828517.77822 4240 1afae33bca57b0b0c70e900eb64af185 "pdflatex"
-  "SI.tex" 1796828464.02339 66040 618446ccc58caa41b3343dee1b7bf6dc ""
+  "SI.aux" 1796901256.06339 25381 c0fc3a1e73ead400bd8967c05972b614 "pdflatex"
+  "SI.bbl" 1796901253.03395 10478 16f44dc8866eeb217c5969638d262b47 "bibtex SI"
+  "SI.out" 1796901256.06439 5539 629a89a2f6ac772e38c5a551b0fd7aef "pdflatex"
+  "SI.tex" 1796901249.44121 73492 9fb78f7f4bac6be77ed727d275634765 ""
   "images/adv_schematic.png" 1794900770 44675 c4da4999dc837f2b6fc7901dbc2885bc ""
   "images/adv_sigma.png" 1794900770 193934 83717585b203cb08289703e3475567cd ""
-  "main.aux" 1796828442.88545 18079 79da187b7c67b50358d9dfb254520dd9 "cusdep tex aux main"
-  "main.tex" 1796828235.89313 64454 a664e399aa5e255e004745118f6bc7ca ""
+  "main.aux" 1796834374.74056 18097 f06bab7c08dea969358ef540c338fe46 "cusdep tex aux main"
+  "main.tex" 1796833817.1875 65116 163ddc0a587da33756d8161617886139 ""
   (generated)
   "SI.aux"
   "SI.log"
